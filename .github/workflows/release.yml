@@ -25,8 +25,6 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  # abinauv/dentalmedic — already lowercase, which GHCR requires.
-  IMAGE_NAME: ${{ github.repository }}
   DRY_RUN: ${{ github.event_name != 'push' }}
 
 jobs:
@@ -63,6 +61,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # GHCR requires the image name in lower case, and a repository name is
+      # not required to be lower case. Deriving it here instead of from
+      # `github.repository` keeps the workflow working for a repository whose
+      # name carries capitals.
+      - name: Resolve the image name
+        id: image
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Name this platform for cache and artifact keys
         run: echo "PLATFORM_PAIR=${PLATFORM//\//-}" >> "$GITHUB_ENV"
         env:
@@ -88,7 +94,7 @@ jobs:
         with:
           context: .
           platforms: ${{ matrix.platform }}
-          outputs: ${{ env.DRY_RUN == 'true' && 'type=cacheonly' || format('type=image,name={0}/{1},push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, env.IMAGE_NAME) }}
+          outputs: ${{ env.DRY_RUN == 'true' && 'type=cacheonly' || format('type=image,name={0}/{1},push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, steps.image.outputs.name) }}
           cache-from: type=gha,scope=${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,mode=max,scope=${{ env.PLATFORM_PAIR }}
           # Off because the digest handed to `imagetools create` below must be
@@ -130,6 +136,12 @@ jobs:
           pattern: digest-*
           merge-multiple: true
 
+      # Same lower-case requirement as the build job: the registry rejects an
+      # image name that carries capitals.
+      - name: Resolve the image name
+        id: image
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
@@ -143,7 +155,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -162,7 +174,7 @@ jobs:
             $(printf "${REGISTRY}/${IMAGE_NAME}@sha256:%s " *)
         env:
           REGISTRY: ${{ env.REGISTRY }}
-          IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
 
       - name: Confirm both architectures are in the published image
         run: |
@@ -176,7 +188,7 @@ jobs:
           grep -qx 'linux/arm64' /tmp/published-platforms
         env:
           REGISTRY: ${{ env.REGISTRY }}
-          IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
           VERSION: ${{ steps.meta.outputs.version }}
 
       - name: Summarise
