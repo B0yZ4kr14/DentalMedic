@@ -27,7 +27,7 @@
       "subheading": "Melden Sie sich bei Ihrem DentalMedic-Konto an",
       "email": "E-Mail",
       "password": "Passwort",
-      "emailPlaceholder": "admin@demo-dental.com",
+      "emailPlaceholder": "name@example.com",
       "passwordPlaceholder": "Geben Sie Ihr Passwort ein",
       "submit": "Anmelden",
       "ssoButton": "Mit SSO anmelden",
