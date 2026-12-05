@@ -2,6 +2,40 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.2.0 — 2026-12-05
+
+Implantação do código renomeado no alvo. A instalação deixou de servir o
+commit pré-rebrand e passou a servir o commit `1df36cfee836` do repositório
+`B0yZ4kr14/DentalMedic`, sem alterar o esquema do banco nem as credenciais.
+
+- Snapshot verificado antes da operação (`snapshot.bak.20261205-172701`).
+- Fonte sincronizada por `rsync` sem `--delete`, excluindo `.git`,
+  `node_modules`, `.next`, `lib/generated`, `.env`, `data/`, `browser/` e
+  `backups/`; a árvore de runtime ficou intacta.
+- Imagem de produção reconstruída a partir da fonte renomeada:
+  `dentalmedic-local:source-1df36cfee836`.
+- Manifesto de origem reescrito: origem
+  `https://github.com/B0yZ4kr14/DentalMedic.git`, commit
+  `1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d`, 895 arquivos verificados por
+  SHA-256. O patch local de login (remoção das credenciais de demonstração)
+  passou a fazer parte da árvore versionada, portanto esta implantação não
+  carrega patch local.
+- `prisma/` inalterado pelo rebrand: `migrate deploy` não encontrou migração
+  pendente e o banco continua com 86 tabelas e as mesmas credenciais.
+- Recriados `dentalmedic-app-1` e `dentalmedic-migrate-1`; `app` saudável e
+  `ready` com `database: ok`; `mysql` saudável.
+- Removidas as duas tags de imagem com a marca antiga
+  (`dental-erp-local:*`); as imagens idênticas permanecem sob
+  `dentalmedic-local:*` e a imagem anterior foi mantida para reversão.
+- Acrescentada evidência saneada do deploy
+  ([2026-12-05-rebrand-deploy.json](evidence/2026-12-05-rebrand-deploy.json)).
+- A evidência e o histórico das versões 1.0.0 e 1.1.0 permanecem sem
+  reescrita.
+- Os serviços DentalPin do mesmo host não foram tocados.
+- A pendência externa registrada na versão 1.1.0 — URL de origem que não
+  existia — ficou resolvida: o código foi publicado em `B0yZ4kr14/DentalMedic`
+  e o manifesto de origem aponta para essa URL.
+
 ## 1.1.0 — 2026-12-05
 
 Rebrand do DentalERP para DentalMedic no alvo. A instalação foi renomeada

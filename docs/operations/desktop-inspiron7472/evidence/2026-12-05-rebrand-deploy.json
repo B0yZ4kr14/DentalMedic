@@ -1,0 +1,78 @@
+{
+  "observed_at": "2026-12-05T17:35:00-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "operation": "rebrand-deploy",
+  "brand": "DentalMedic",
+  "previous_brand": "DentalERP",
+  "source_manifest": {
+    "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
+    "commit": "1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d",
+    "version": "3.2.0",
+    "deployment_image": "dentalmedic-local:source-1df36cfee836",
+    "files": 895,
+    "local_untracked_included": [],
+    "rebrand_carried_by_the_tree": true
+  },
+  "image": {
+    "reference": "dentalmedic-local:source-1df36cfee836",
+    "id": "sha256:a063bd479cbb18541f7c4650c80ccd2a5e844c0309a9c2b8c47ff0ddad0fd0d8",
+    "created": "2026-12-05T17:30:49.695622723-03:00",
+    "size_bytes": 676239955,
+    "node_runtime": "v24.23.0"
+  },
+  "containers": [
+    {
+      "name": "dentalmedic-app-1",
+      "image": "dentalmedic-local:source-1df36cfee836",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "dentalmedic-migrate-1",
+      "image": "dentalmedic-local:source-1df36cfee836",
+      "state": "exited",
+      "exit_code": 0,
+      "note": "prisma migrate deploy found no pending migration: prisma/ is unchanged by the rebrand"
+    },
+    {
+      "name": "dentalmedic-mysql-1",
+      "image": "mysql:8.4",
+      "state": "running",
+      "health": "healthy",
+      "server_version": "8.4.13"
+    }
+  ],
+  "database": {
+    "name": "dental_medic",
+    "tables": 86,
+    "schema_changed_by_this_deployment": false,
+    "credentials_rotated": false
+  },
+  "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+  "http_verified": ["/api/health", "/api/ready", "/login", "/signup"],
+  "procedure": {
+    "snapshot_before_deploy": "snapshot.bak.20261205-172701",
+    "release_backup": "/home/abilidebob/.config/dentalmedic/rebrand-deploy.bak.20261205-172818",
+    "build_log": "/home/abilidebob/.config/dentalmedic/rebrand-build-20261205-172818.log",
+    "source_sync": "rsync without --delete; .git, node_modules, .next, lib/generated, .env, data, browser and backups excluded",
+    "rollback": "the previous manifest, compose file and provisioner were kept and restored on any failure; the previous image stayed on disk"
+  },
+  "images_after": [
+    "dentalmedic-local:source-1df36cfee836",
+    "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "dentalmedic-local:source-b3fb958a277a"
+  ],
+  "images_removed": [
+    "dental-erp-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "dental-erp-local:source-b3fb958a277a"
+  ],
+  "notes": [
+    "The deployed tree is the rebranded source: the earlier local login-ui patch is already committed in the tree, so this deployment carries no local patch.",
+    "The old-brand image tags were removed; the identical images remain under the dentalmedic-local names, and the image used before this deployment was kept for rollback.",
+    "The only remaining occurrences of the old brand in the deployed tree are the dated evidence snapshots and the operations changelog, which are records of what happened.",
+    "The DentalPin deployment was not touched.",
+    "The evidence of the previous states stays in 2026-12-05.json and 2026-12-05-rebrand.json."
+  ]
+}

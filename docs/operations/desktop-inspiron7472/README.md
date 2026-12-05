@@ -1,6 +1,6 @@
 # DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.1.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.2.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
 
 Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
@@ -12,6 +12,8 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Runbook: operação, backup e recuperação](RUNBOOK.md).
 - [Histórico de versões da documentação](CHANGELOG.md).
 - [Evidência saneada de 05/12/2026](evidence/2026-12-05.json).
+- [Evidência do rebrand da instalação](evidence/2026-12-05-rebrand.json).
+- [Evidência do deploy do código renomeado](evidence/2026-12-05-rebrand-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
@@ -27,17 +29,43 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 | Aplicativo e versão           | DentalMedic 3.2.0                                                         |
 | Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                            |
 | Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
-| Commit-base da fonte          | `b3fb958a277a210af107531fb8b636007c92fd92`                                |
-| Imagem construída             | `dentalmedic-local:source-b3fb958a277a`                                   |
-| ID local da imagem            | `sha256:f4e5528000284065e14f016a8fcf383594efe98120f4baff729abca6801f95b8` |
+| Commit-base da fonte          | `1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d`                                |
+| Imagem construída             | `dentalmedic-local:source-1df36cfee836`                                   |
+| ID local da imagem            | `sha256:a063bd479cbb18541f7c4650c80ccd2a5e844c0309a9c2b8c47ff0ddad0fd0d8` |
 | Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
 | URL no desktop                | <http://localhost:3100>                                                   |
 | Projeto Compose               | `dentalmedic`                                                             |
 
 O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
 fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
-SHA-256 de 887 arquivos, incluindo o `AGENTS.md` local então não rastreado. Portanto,
-a instalação não deve ser descrita como checkout upstream estritamente sem adições.
+SHA-256 de 895 arquivos. Desde o deploy do código renomeado não há acréscimos
+locais: o patch que removeva as credenciais de demonstração da página de login
+passou a fazer parte da árvore versionada, portanto a instalação corresponde
+agora ao commit publicado, sem adições.
+
+## Implantação do código renomeado (2026-12-05)
+
+A instalação original servia o commit pré-rebrand `b3fb958a277a`, com um patch
+local de login. Esta implantação serve o código renomeado, publicado em
+`B0yZ4kr14/DentalMedic`:
+
+| Passo                      | Resultado                                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Snapshot antes da operação | `snapshot.bak.20261205-172701`, verificado                                                                                   |
+| Sincronização da fonte     | `rsync` sem `--delete`; runtime (`data/`, `browser/`, `backups/`) intacto                                                    |
+| Build de produção          | `dentalmedic-local:source-1df36cfee836`, Node `v24.23.0`                                                                     |
+| Manifesto de origem        | 895/895 hashes conferidos contra a árvore implantada                                                                         |
+| Migração                   | `migrate deploy` sem migração pendente; 86 tabelas; sem rotação de credenciais                                               |
+| Containers                 | `dentalmedic-app-1` e `dentalmedic-migrate-1` recriados; `app` saudável                                                      |
+| Readiness                  | `{"status":"ready","checks":{"database":"ok"}}`                                                                              |
+| Reversão                   | Manifesto, `compose.yaml` e provisionador anteriores guardados em `~/.config/dentalmedic/rebrand-deploy.bak.20261205-172818` |
+| Tags de imagem antigas     | `dental-erp-local:*` removidas; imagens idênticas mantidas sob `dentalmedic-local:*`                                         |
+
+O `prisma/` não foi alterado pelo rebrand, portanto o esquema do banco é o
+mesmo; o serviço `migrate` executou e encerrou com código zero sem alterar
+tabelas. A aplicação servida responde com a marca `DentalMedic`; as duas
+ocorrências de "dental ERP" que restam no HTML são a keyword de categoria
+mantida de propósito, não a marca antiga.
 
 ## Inventário inicial e serviços preservados
 
@@ -154,7 +182,7 @@ pessoal. Diagnósticos encerraram apenas processo identificado pelo perfil dedic
 
 | Verificação            | Resultado observado                                                       |
 | ---------------------- | ------------------------------------------------------------------------- |
-| Manifesto da fonte     | 887/887 hashes conferidos na implantação                                  |
+| Manifesto da fonte     | 895/895 hashes conferidos no deploy do código renomeado                   |
 | Build de produção      | Concluído após correção DNS                                               |
 | Migrações              | Serviço encerrado com código 0                                            |
 | Aplicação e banco      | `healthy`; reconfirmados na coleta documental                             |
@@ -166,6 +194,7 @@ pessoal. Diagnósticos encerraram apenas processo identificado pelo perfil dedic
 | Launcher               | Reiniciou stack parada; janela X11 `localhost` / `DentalMedic` observada  |
 | Registro gráfico       | GIO `should_show=True`, cache KDE e lookup GTK do ícone confirmados       |
 | Backup e restore       | Cinco checksums e arquivos tar válidos; 86 tabelas restauradas em sandbox |
+| Deploy do código novo  | Snapshot, build, manifesto e readiness conferidos; reversão preservada    |
 
 Registro/lançamento gráfico não significam inspeção manual de clique no menu.
 Restore lógico de 86 tabelas não comprova fluxos clínicos ou restauração completa
@@ -178,6 +207,11 @@ clínicos autenticados, integrações ou reboot completo do host.
   fonte e integração desktop no conjunto de backup.
 - Snapshot completo verificado: `snapshot.bak.20261205-065137`, em
   `~/.local/share/dentalmedic/backups/`; conteúdo e recuperação no [runbook](RUNBOOK.md).
+- Snapshot verificado antes do deploy do código renomeado:
+  `snapshot.bak.20261205-172701`.
+- Manifesto, `compose.yaml` e provisionador anteriores ao deploy do código
+  renomeado: `~/.config/dentalmedic/rebrand-deploy.bak.20261205-172818/`.
+  A imagem anterior foi mantida no host para reversão.
 - Configurações/scripts alterados tiveram cópias `*.bak.YYYYMMDD-HHMMSS` antes da
   substituição. A lista de nomes preservados está na evidência saneada.
 - Os backups ficam no mesmo disco e contêm segredos em texto/arquivos não cifrados.
