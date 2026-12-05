@@ -10,12 +10,12 @@ AI-powered practice management for dental clinics in India and beyond: patient
 records, dental charting, appointments, GST billing, a patient portal and
 tele-dentistry. Self-hosted, so patient data stays on your own server.
 
-[![Latest release](https://img.shields.io/github/v/release/abinauv/dentalmedic?sort=semver&label=release)](https://github.com/abinauv/dentalmedic/releases)
-[![CI](https://github.com/abinauv/dentalmedic/actions/workflows/ci.yml/badge.svg)](https://github.com/abinauv/dentalmedic/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/abinauv/dentalmedic/actions/workflows/codeql.yml/badge.svg)](https://github.com/abinauv/dentalmedic/actions/workflows/codeql.yml)
-[![Docker image](https://img.shields.io/badge/ghcr.io-dentalmedic-2496ED?logo=docker&logoColor=white)](https://github.com/abinauv/dentalmedic/pkgs/container/dentalmedic)
+[![Latest release](https://img.shields.io/github/v/release/B0yZ4kr14/DentalMedic?sort=semver&label=release)](https://github.com/B0yZ4kr14/DentalMedic/releases)
+[![CI](https://github.com/B0yZ4kr14/DentalMedic/actions/workflows/ci.yml/badge.svg)](https://github.com/B0yZ4kr14/DentalMedic/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/B0yZ4kr14/DentalMedic/actions/workflows/codeql.yml/badge.svg)](https://github.com/B0yZ4kr14/DentalMedic/actions/workflows/codeql.yml)
+[![Docker image](https://img.shields.io/badge/ghcr.io-dentalmedic-2496ED?logo=docker&logoColor=white)](https://github.com/B0yZ4kr14/DentalMedic/pkgs/container/dentalmedic)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/abinauv/dentalmedic?style=flat&logo=github)](https://github.com/abinauv/dentalmedic/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/B0yZ4kr14/DentalMedic?style=flat&logo=github)](https://github.com/B0yZ4kr14/DentalMedic/stargazers)
 
 [Quick start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Self-hosting guide](SELF_HOSTING.md) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
@@ -144,13 +144,13 @@ You need a server with Docker. There is nothing to build:
 
 ```bash
 mkdir -p /opt/dentalmedic && cd /opt/dentalmedic
-curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/abinauv/dentalmedic/main/.env.production.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/B0yZ4kr14/DentalMedic/main/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/B0yZ4kr14/DentalMedic/main/.env.production.example -o .env
 # fill in .env (each required value says how to generate it), then:
 docker compose up -d
 ```
 
-This pulls the published image from `ghcr.io/abinauv/dentalmedic`, waits for
+This pulls the published image from `ghcr.io/b0yz4kr14/dentalmedic`, waits for
 MySQL, applies the database migrations and starts the app on port 3000. Open it
 and sign up to create your clinic and its admin account. Add
 `-f docker-compose.caddy.yml` for HTTPS with automatic certificates.
@@ -161,7 +161,7 @@ email, backups and restores, upgrades and troubleshooting.
 ### Try it or develop locally
 
 ```bash
-git clone https://github.com/abinauv/dentalmedic.git && cd dentalmedic
+git clone https://github.com/B0yZ4kr14/DentalMedic.git && cd dentalmedic
 npm install && cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d   # MySQL, Redis, MinIO, Mailpit
 npx prisma migrate deploy && npx prisma db seed  # schema and a demo clinic
@@ -282,4 +282,4 @@ Built on [Next.js](https://nextjs.org/), [Prisma](https://www.prisma.io/),
 [Recharts](https://recharts.org/), with thanks to everyone who has reported
 issues and contributed code.
 
-[![Star history chart](https://api.star-history.com/svg?repos=abinauv/dentalmedic&type=Date)](https://star-history.com/#abinauv/dentalmedic&Date)
+[![Star history chart](https://api.star-history.com/svg?repos=B0yZ4kr14/DentalMedic&type=Date)](https://star-history.com/#B0yZ4kr14/DentalMedic&Date)
