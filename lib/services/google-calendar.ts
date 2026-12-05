@@ -188,9 +188,7 @@ export async function createCalendarEvent(
       timeZone: timezone,
     },
     extendedProperties: {
-      private: {
-        dentalMedicAppointmentId: appointment.id,
-      },
+      private: { dentalMedicAppointmentId: appointment.id },
     },
   }
 

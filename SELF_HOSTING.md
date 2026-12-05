@@ -27,7 +27,7 @@ Only four files matter. Fetch them into an empty directory:
 ```bash
 mkdir -p /opt/dentalmedic && cd /opt/dentalmedic
 
-BASE=https://raw.githubusercontent.com/abinauv/DentalMedic/main
+BASE=https://raw.githubusercontent.com/abinauv/dentalmedic/main
 curl -fsSLO $BASE/docker-compose.yml
 curl -fsSLO $BASE/docker-compose.caddy.yml
 curl -fsSLO $BASE/Caddyfile
@@ -162,8 +162,8 @@ bucket rather than trusting an address the client wrote.
 The scripts live in the repository:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/abinauv/DentalMedic/main/scripts/backup.sh
-curl -fsSLO https://raw.githubusercontent.com/abinauv/DentalMedic/main/scripts/restore.sh
+curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/scripts/backup.sh
+curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/scripts/restore.sh
 chmod +x backup.sh restore.sh
 ```
 
@@ -253,7 +253,7 @@ container health with no extra configuration.
 ## Running the image without Compose
 
 ```bash
-docker run -p 3000:3000 --env-file .env -v dental-uploads:/app/uploads   ghcr.io/b0yz4kr14/dentalmedic:3.2.0
+docker run -p 3000:3000 --env-file .env -v dental-uploads:/app/uploads   ghcr.io/abinauv/dentalmedic:3.2.0
 ```
 
 **Mount a volume at `/app/uploads`.** On the default `STORAGE_DRIVER=local`,
@@ -274,7 +274,7 @@ Running the image this way does not migrate the database. The image carries the
 Prisma CLI to do it:
 
 ```bash
-docker run --rm --env-file .env ghcr.io/b0yz4kr14/dentalmedic:3.2.0   node node_modules/prisma/build/index.js migrate deploy
+docker run --rm --env-file .env ghcr.io/abinauv/dentalmedic:3.2.0   node node_modules/prisma/build/index.js migrate deploy
 ```
 
 ---
@@ -353,7 +353,7 @@ its log entry. The deliberate cases:
 
 **The image will not pull on a Raspberry Pi or an ARM server.** It should —
 releases publish `linux/amd64` and `linux/arm64`. Check what you actually asked
-for: `docker buildx imagetools inspect ghcr.io/b0yz4kr14/dentalmedic:<version>`.
+for: `docker buildx imagetools inspect ghcr.io/abinauv/dentalmedic:<version>`.
 
 ---
 

@@ -50,7 +50,7 @@ services:
   # containers racing to alter the same schema, and when a migration does fail
   # you want it to fail visibly here rather than inside a crash-looping app.
   migrate:
-    image: ghcr.io/b0yz4kr14/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
+    image: ghcr.io/abinauv/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
     restart: 'no'
     command: ['node', 'node_modules/prisma/build/index.js', 'migrate', 'deploy']
     depends_on:
@@ -60,7 +60,7 @@ services:
       DATABASE_URL: mysql://${MYSQL_USER:-dental}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-dental_medic}
 
   app:
-    image: ghcr.io/b0yz4kr14/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
+    image: ghcr.io/abinauv/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       mysql:

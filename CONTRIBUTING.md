@@ -6,7 +6,7 @@ Thank you for your interest in contributing to DentalMedic! This guide will help
 
 ### Reporting Bugs
 
-1. Check the [existing issues](https://github.com/B0yZ4kr14/DentalMedic/issues) to avoid duplicates
+1. Check the [existing issues](https://github.com/abinauv/dentalmedic/issues) to avoid duplicates
 2. Use the **Bug Report** issue template
 3. Include steps to reproduce, expected behavior, and actual behavior
 4. Include screenshots if applicable
@@ -40,7 +40,7 @@ Thank you for your interest in contributing to DentalMedic! This guide will help
 ```bash
 # Clone your fork
 git clone https://github.com/YOUR_USERNAME/dentalmedic.git
-cd DentalMedic
+cd dentalmedic
 
 # Install dependencies
 npm install
@@ -152,4 +152,4 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Questions?
 
-Open a [Discussion](https://github.com/B0yZ4kr14/DentalMedic/discussions) for general questions.
+Open a [Discussion](https://github.com/abinauv/dentalmedic/discussions) for general questions.

@@ -1,6 +1,6 @@
 # Runbook — DentalMedic no desktop-inspiron7472
 
-**Versão documental:** 1.0.0 · **Referência:** [relatório da implantação](README.md).
+**Versão documental:** 1.1.0 · **Referência:** [relatório da implantação](README.md).
 
 Os comandos abaixo usam o wrapper e os scripts instalados nesta máquina. Execute
 com o usuário `abilidebob`; `~` designa `/home/abilidebob`. Não use os comandos de
@@ -74,7 +74,7 @@ dentalmedic status
 ```
 
 O wrapper cria um diretório novo `snapshot.bak.YYYYMMDD-HHMMSS`, 0700, sob
-`~/.local/share/DentalMedic/backups/`. Usa dump lógico transacional, inclui routines
+`~/.local/share/dentalmedic/backups/`. Usa dump lógico transacional, inclui routines
 e triggers, copia uploads/configuração/fonte/launcher e grava `SHA256SUMS`.
 O sucesso do comando não substitui a conferência de checksums e recuperação.
 
@@ -90,7 +90,7 @@ O sucesso do comando não substitui a conferência de checksums e recuperação.
 Exemplo somente de leitura para o snapshot completo já verificado:
 
 ```sh
-cd "$HOME/.local/share/DentalMedic/backups/snapshot.bak.20261205-065137"
+cd "$HOME/.local/share/dentalmedic/backups/snapshot.bak.20261205-065137"
 sha256sum --check SHA256SUMS
 ```
 
@@ -104,7 +104,7 @@ O seguinte comando é um **teste com criação de container**, não um diagnóst
 somente de leitura. Consome memória/disco temporários; coordenar sua execução:
 
 ```sh
-python3 "$HOME/.config/DentalMedic/restore-check.py"
+python3 "$HOME/.config/dentalmedic/restore-check.py"
 ```
 
 O script seleciona o snapshot de nome mais recente, verifica seus checksums,
@@ -166,7 +166,7 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
 
 - **DNS no build:** falha Alpine `EAI_AGAIN` foi corrigida somente com
   `build.network: host`. Não trocar a rede do runtime nem o Docker daemon como
-  atalho. Logs privados: `~/.config/DentalMedic/build.log` e seu backup.
+  atalho. Logs privados: `~/.config/dentalmedic/build.log` e seu backup.
 - **Janela não abre:** confirmar sessão KDE/X11 e perfil exclusivo. O wrapper já
   inclui `--no-first-run --no-default-browser-check`; não desabilitar sandbox ou
   encerrar o Chrome pessoal indiscriminadamente.

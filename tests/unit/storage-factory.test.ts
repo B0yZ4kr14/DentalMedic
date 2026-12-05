@@ -30,9 +30,9 @@ describe('createStorage — driver selection', () => {
   })
 
   it('selects s3 when asked', () => {
-    expect(createStorage({ STORAGE_DRIVER: 's3', S3_BUCKET: 'dentalmedic-uploads' })).toBeInstanceOf(
-      S3StorageDriver
-    )
+    expect(
+      createStorage({ STORAGE_DRIVER: 's3', S3_BUCKET: 'dentalmedic-uploads' })
+    ).toBeInstanceOf(S3StorageDriver)
   })
 
   it('tolerates case and surrounding whitespace', () => {

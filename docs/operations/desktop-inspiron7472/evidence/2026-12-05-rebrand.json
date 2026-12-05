@@ -1,0 +1,64 @@
+{
+  "observed_at": "2026-12-05T16:59:34.648564-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "brand": "DentalMedic",
+  "previous_brand": "DentalMedic",
+  "paths": {
+    "source": "/home/abilidebob/.local/share/dentalmedic",
+    "config": "/home/abilidebob/.config/dentalmedic",
+    "wrapper": "/home/abilidebob/.local/bin/dentalmedic",
+    "desktop_entry": "/home/abilidebob/.local/share/applications/dentalmedic.desktop",
+    "icons": [
+      "/home/abilidebob/.local/share/icons/hicolor/128x128/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/16x16/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/256x256/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/32x32/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/48x48/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/64x64/apps/dentalmedic.png",
+      "/home/abilidebob/.local/share/icons/hicolor/scalable/apps/dentalmedic.svg"
+    ]
+  },
+  "containers": [
+    {
+      "name": "dentalmedic-app-1",
+      "image": "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+      "state": "running"
+    },
+    {
+      "name": "dentalmedic-migrate-1",
+      "image": "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+      "state": "exited"
+    },
+    {
+      "name": "dentalmedic-mysql-1",
+      "image": "mysql:8.4",
+      "state": "running"
+    }
+  ],
+  "database": {
+    "name": "dental_medic",
+    "previous_name": "dental_medic",
+    "renamed_with": "RENAME TABLE (MySQL has no RENAME DATABASE statement)",
+    "grants_reissued": true,
+    "tables": 86
+  },
+  "images": [
+    "dentalmedic-local:source-b3fb958a277a",
+    "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259"
+  ],
+  "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+  "notes": [
+    "Containers of the previous project (dentalmedic-*) were removed and recreated under the new Compose project name.",
+    "The DentalPin deployment was not touched.",
+    "The evidence of the previous state stays in 2026-12-05.json."
+  ],
+  "source_manifest": {
+    "origin": "https://github.com/abinauv/dentalmedic.git",
+    "commit": "b3fb958a277a210af107531fb8b636007c92fd92",
+    "version": "3.2.0",
+    "deployment_image": "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "files": 887
+  }
+}

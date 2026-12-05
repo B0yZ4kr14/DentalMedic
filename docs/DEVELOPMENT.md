@@ -13,8 +13,8 @@ clinic, use the published image instead: see [SELF_HOSTING.md](../SELF_HOSTING.m
 ## Getting started
 
 ```bash
-git clone https://github.com/B0yZ4kr14/DentalMedic.git
-cd DentalMedic
+git clone https://github.com/abinauv/dentalmedic.git
+cd dentalmedic
 npm install
 cp .env.example .env
 
