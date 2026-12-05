@@ -1,0 +1,196 @@
+# DentalMedic — implantação no desktop-inspiron7472
+
+**Versão documental:** 1.0.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
+
+Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
+com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
+abertura pelo menu gráfico. A instalação foi concluída sem instalar pacotes do
+sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
+
+## Navegação e rastreabilidade
+
+- [Runbook: operação, backup e recuperação](RUNBOOK.md).
+- [Histórico de versões da documentação](CHANGELOG.md).
+- [Evidência saneada de 05/12/2026](evidence/2026-12-05.json).
+- Relatório operacional original no alvo: `~/.config/DentalMedic/DEPLOYMENT.md` (0600).
+- A evidência separa verificações históricas da implantação da coleta somente de
+  leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
+- Esta versão documenta uma instalação específica; não é um instalador genérico.
+  Os scripts efetivamente instalados permanecem no diretório privado do alvo.
+
+## Identificação da entrega
+
+| Item                          | Valor                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
+| Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
+| Aplicativo e versão           | DentalMedic 3.2.0                                                           |
+| Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                               |
+| Fonte local usada             | `/home/b0yz4kr14/Projects/dentalmedic`, branch `main`                      |
+| Commit-base da fonte          | `b3fb958a277a210af107531fb8b636007c92fd92`                                |
+| Imagem construída             | `dentalmedic-local:source-b3fb958a277a`                                    |
+| ID local da imagem            | `sha256:f4e5528000284065e14f016a8fcf383594efe98120f4baff729abca6801f95b8` |
+| Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
+| URL no desktop                | <http://localhost:3100>                                                   |
+| Projeto Compose               | `dentalmedic`                                                              |
+
+O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
+fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
+SHA-256 de 887 arquivos, incluindo o `AGENTS.md` local então não rastreado. Portanto,
+a instalação não deve ser descrita como checkout upstream estritamente sem adições.
+
+## Inventário inicial e serviços preservados
+
+O inventário foi realizado antes de instalar, copiar ou escrever configurações:
+
+| Recurso                       | Observado em 05/12/2026                                   |
+| ----------------------------- | --------------------------------------------------------- |
+| Sistema                       | Winux `11.26.11`, derivado de Ubuntu `24.04/noble`        |
+| Kernel e arquitetura          | `7.0.0-44-generic`, `x86_64`                              |
+| CPU                           | Intel i7-8550U, 8 processadores lógicos                   |
+| Memória e swap                | 7,6 GiB de RAM; 4,3 GiB de swap                           |
+| Espaço livre inicial          | Aproximadamente 202 GiB em `/` e `/home`                  |
+| Sessão gráfica                | KDE/X11, `DISPLAY=:0`                                     |
+| Containers                    | Docker `29.10.1`, Compose `5.8.1`, disponíveis ao usuário |
+| Instalação DentalMedic anterior | Não encontrada                                            |
+
+As portas 3000 e 8080 já estavam ocupadas. A instalação adotou 3100 somente em
+loopback. O Docker já estava habilitado no boot; não foi necessário instalar
+Node, MySQL, Docker ou dependências gráficas globalmente.
+
+Foram preservados os containers `dentalpin-backend-1`, `dentalpin-frontend-1`,
+`dentalpin-caddy-1` e `dentalpin-db-1`, seus volumes e listeners. O DentalPin usava
+imagens de aplicação `source-c84c3c086528`, Caddy e PostgreSQL 15. Não houve troca
+do navegador padrão nem alteração de serviços alheios ao DentalMedic.
+
+## Arquitetura e isolamento
+
+- `mysql`: banco com persistência em bind mount, healthcheck e nenhuma porta
+  publicada no host. As portas internas 3306/33060 não representam exposição LAN.
+- `migrate`: usa a imagem da aplicação e executa `prisma migrate deploy` após o
+  banco ficar saudável; a aplicação depende da conclusão com código zero.
+- `app`: executa como usuário não root da imagem, persiste uploads e publica
+  exclusivamente `127.0.0.1:3100` para a porta 3000 do container.
+- `app` e `mysql`: política `restart: unless-stopped` e logs Docker limitados a
+  três arquivos de 10 MB por serviço. Uma parada explícita é respeitada.
+- Runtime em rede Compose; `build.network: host` foi aplicado **somente ao build**
+  para contornar falha DNS. Não foi configurado runtime com rede host.
+- Sem publicação LAN, proxy/TLS público, Redis, worker, credenciais externas de IA
+  ou configuração de SMTP/SMS nesta entrega.
+
+O HTTP em loopback é uma decisão desta instalação local, não uma configuração
+aprovada para exposição pública. Acesso ao Docker permite privilégios elevados
+sobre o host; arquivos 0600 não isolam segredos de administradores do sistema.
+
+## Arquivos e permissões
+
+Todos os caminhos abaixo são relativos ao home de `abilidebob`:
+
+| Caminho                                          | Finalidade / controle                                   |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `~/.local/share/DentalMedic/`                     | Fonte copiada, Dockerfile e arquivos de execução        |
+| `~/.local/share/DentalMedic/data/mysql/`          | Banco persistente; gerenciado pelo container MySQL      |
+| `~/.local/share/DentalMedic/data/uploads/`        | Anexos; UID 1001, GID 1000, modo 2770                   |
+| `~/.local/share/DentalMedic/browser/`             | Perfil exclusivo do Chrome; diretório 0700              |
+| `~/.local/share/DentalMedic/backups/`             | Snapshots privados; diretório 0700                      |
+| `~/.config/DentalMedic/`                          | Configuração, manifesto, scripts e logs; diretório 0700 |
+| `~/.config/DentalMedic/compose.yaml`              | Compose específico da instalação; 0600                  |
+| `~/.config/DentalMedic/app.env`, `db.env`         | Segredos gerados no alvo; 0600; não versionar           |
+| `~/.local/bin/dentalmedic`                        | Wrapper operacional; 0755; encontrado no PATH           |
+| `~/.local/share/applications/dentalmedic.desktop` | Launcher; 0644                                          |
+| `~/.local/share/icons/hicolor/`                  | SVG e PNG de 16, 32, 48, 64, 128 e 256 px               |
+
+O GID de uploads permite ao usuário do host executar backup. O ajuste foi limitado
+à raiz dedicada de uploads, sem `chown` recursivo em arquivos de pacientes ou no
+banco. O diretório pai `data/` permanece 0700.
+
+## Execução realizada
+
+1. Auditados origem, branch, commit e estado local; identificados stack, build,
+   variáveis necessárias e recursos gráficos. Criada a sessão tmux local
+   `dentalmedic-deploy`, com janelas `local`, `inventory`, `install`, `validate`.
+2. Inventariado o alvo, comprovada a ausência de instalação DentalMedic anterior e
+   identificados serviços/portas que deveriam permanecer intocados.
+3. Criados os diretórios XDG e copiada a fonte via `rsync`, sem `--delete`, excluindo
+   `.git`, dependências, builds/caches locais, `.env*`, uploads, dados e backups.
+4. Gerado manifesto SHA-256 e verificados 887 arquivos. O provisionador gerou
+   credenciais exclusivamente no alvo; recusou instalação parcial de arquivos de
+   credenciais e preservou seus valores nas reexecuções.
+5. Instalados Compose privado, wrapper, launcher e ícone. Adicionado no alvo
+   `Dockerfile.dockerignore`, derivado do ignore original, para excluir `data/`,
+   `browser/` e `backups/` do contexto de builds futuros.
+6. Corrigido o DNS da etapa de build, construída a imagem de produção e iniciado
+   MySQL → migração → aplicação. Nenhum seed de demonstração foi executado.
+7. Convertido o ícone com ferramenta já existente; atualizados os caches de
+   aplicações/ícones do KDE/GIO/GTK. Corrigido o diálogo de primeiro uso do Chrome.
+8. Verificados estado HTTP, isolamento de portas, permissões e idempotência.
+   Testado o launcher com stack previamente parada e janela X11 real observada.
+9. Criados snapshots, conferidos checksums/integridade e ensaiada a restauração
+   lógica em MySQL efêmero isolado. Redigido relatório privado no alvo.
+10. Nesta revisão documental, coletados somente metadados atuais e readiness.
+    Não foram reexecutados provisionamento, build, migrações, backup ou restore.
+
+Nenhum arquivo de aplicação rastreado ou lockfile upstream foi alterado durante a
+implantação. Os acréscimos operacionais ficaram no alvo. O suporte também registrou
+lições no skill `remote-linux-user-deploy`; esse skill não é dependência do aplicativo.
+
+## Incidentes, diagnóstico e correções
+
+| Ocorrência                          | Evidência / causa                                                                | Tratamento e resultado                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Primeiro build falhou               | `EAI_AGAIN` / DNS ao baixar índices Alpine; `apk` reportou pacotes indisponíveis | Host resolvia DNS, bridge não; build com rede host passou                               |
+| Supervisor indicou sucesso enganoso | Processo tmux externo saiu 0, mas `@build_exit` era 1                            | Retry propagou o código real; `build_exit=0` confirmado                                 |
+| Conversão de ícone indisponível     | Rsvg e módulo QtSvg ausentes                                                     | Usado `convert` já instalado; ícone resolvido pelo GTK                                  |
+| Launcher aceito sem janela útil     | GIO retornava sucesso, mas Chrome exibia termos de primeiro uso                  | Acrescentadas flags `--no-first-run --no-default-browser-check`; janela real confirmada |
+| Avisos de shell/Chrome              | Shell sem job control; mensagens de reuso e broken pipe no diagnóstico           | Não usados como prova de sucesso; resultado validado por códigos, readiness e X11       |
+| Aviso do desktop validator          | Hint de categoria `MedicalSoftware` junto a `Office`                             | Validação retornou 0; hint informativo permaneceu registrado                            |
+| Avisos do cache KDE                 | Entradas de sistema preexistentes inválidas                                      | Sem alterações nessas entradas; DentalMedic registrado visível                            |
+
+O navegador usa perfil próprio e `--class=DentalMedic`, com fallback para `xdg-open`.
+Não foi desativada sua sandbox nem encerrado indiscriminadamente o navegador
+pessoal. Diagnósticos encerraram apenas processo identificado pelo perfil dedicado.
+
+## Verificações e limites da evidência
+
+| Verificação            | Resultado observado                                                       |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Manifesto da fonte     | 887/887 hashes conferidos na implantação                                  |
+| Build de produção      | Concluído após correção DNS                                               |
+| Migrações              | Serviço encerrado com código 0                                            |
+| Aplicação e banco      | `healthy`; reconfirmados na coleta documental                             |
+| HTTP                   | `/api/health`, `/api/ready`, `/login`, `/signup`: 200 na implantação      |
+| Readiness atual        | 200, `database: ok` na coleta documental                                  |
+| Exposição              | Somente `127.0.0.1:3100`; banco sem publicação no host                    |
+| Configuração e wrapper | Sintaxe Compose/Bash e permissões conferidas                              |
+| Idempotência           | Duas execuções sem rotação de credenciais nem novos backups na segunda    |
+| Launcher               | Reiniciou stack parada; janela X11 `localhost` / `DentalMedic` observada    |
+| Registro gráfico       | GIO `should_show=True`, cache KDE e lookup GTK do ícone confirmados       |
+| Backup e restore       | Cinco checksums e arquivos tar válidos; 86 tabelas restauradas em sandbox |
+
+Registro/lançamento gráfico não significam inspeção manual de clique no menu.
+Restore lógico de 86 tabelas não comprova fluxos clínicos ou restauração completa
+do desktop. Não foram executados Vitest, Playwright, cadastro real, workflows
+clínicos autenticados, integrações ou reboot completo do host.
+
+## Backups e pendências operacionais
+
+- Bootstrap: `snapshot.bak.20261205-064127`, anterior à inclusão dos arquivos de
+  fonte e integração desktop no conjunto de backup.
+- Snapshot completo verificado: `snapshot.bak.20261205-065137`, em
+  `~/.local/share/DentalMedic/backups/`; conteúdo e recuperação no [runbook](RUNBOOK.md).
+- Configurações/scripts alterados tiveram cópias `*.bak.YYYYMMDD-HHMMSS` antes da
+  substituição. A lista de nomes preservados está na evidência saneada.
+- Os backups ficam no mesmo disco e contêm segredos em texto/arquivos não cifrados.
+  Não há evidência de cópia off-host, retenção automática ou agendamento de backup.
+- Não foram criados clínica, administrador ou pacientes fictícios. O cadastro
+  real em `/signup`, SMTP/SMS e integrações dependem de configuração real.
+- Persistência e abertura após stop/start foram verificadas; retorno após reboot
+  completo permanece não ensaiado.
+
+## Política desta documentação
+
+A versão 1.0.0 é o registro inicial. Mudanças de implantação devem atualizar o
+relatório e o changelog; novos estados devem ganhar arquivos de evidência datados,
+sem reescrever observações históricas como se fossem atuais. O Git versiona apenas
+esta documentação saneada: não incluir `.env`, SQL, uploads, backups, logs privados
+ou perfil Chrome. Não publicar automaticamente estes metadados do ambiente.

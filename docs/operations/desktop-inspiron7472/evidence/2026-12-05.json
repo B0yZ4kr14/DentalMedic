@@ -1,0 +1,167 @@
+{
+  "observed_at": "2026-12-05T10:05:18.363284-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "source": {
+    "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
+    "commit": "b3fb958a277a210af107531fb8b636007c92fd92",
+    "version": "3.2.0",
+    "manifest_file_count": 887,
+    "additional_local_file": ["AGENTS.md"]
+  },
+  "containers": [
+    {
+      "Name": "dentalmedic-app-1",
+      "Service": "app",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0,
+      "Image": "dentalmedic-local:source-b3fb958a277a",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3000,
+          "PublishedPort": 3100,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "Name": "dentalmedic-migrate-1",
+      "Service": "migrate",
+      "State": "exited",
+      "Health": "",
+      "ExitCode": 0,
+      "Image": "dentalmedic-local:source-b3fb958a277a",
+      "Publishers": []
+    },
+    {
+      "Name": "dentalmedic-mysql-1",
+      "Service": "mysql",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0,
+      "Image": "mysql:8.4",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 3306,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 33060,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    }
+  ],
+  "readiness": {
+    "http_status": 200,
+    "body": {
+      "status": "ready",
+      "checks": {
+        "database": "ok"
+      }
+    }
+  },
+  "permissions": {
+    ".config/dentalmedic": {
+      "mode": "0o700",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".config/DentalMedic/compose.yaml": {
+      "mode": "0o600",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".config/DentalMedic/app.env": {
+      "mode": "0o600",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".config/DentalMedic/db.env": {
+      "mode": "0o600",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".local/bin/dentalmedic": {
+      "mode": "0o755",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".local/share/applications/dentalmedic.desktop": {
+      "mode": "0o644",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".local/share/DentalMedic/data": {
+      "mode": "0o700",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".local/share/DentalMedic/data/uploads": {
+      "mode": "0o2770",
+      "uid": 1001,
+      "gid": 1000
+    },
+    ".local/share/DentalMedic/browser": {
+      "mode": "0o700",
+      "uid": 1000,
+      "gid": 1000
+    },
+    ".local/share/DentalMedic/backups": {
+      "mode": "0o700",
+      "uid": 1000,
+      "gid": 1000
+    }
+  },
+  "backups": [
+    ".config/DentalMedic/browser-launch.log.bak.20261205-064602",
+    ".config/DentalMedic/build.log.bak.20261205-063450",
+    ".config/DentalMedic/compose.yaml.bak.20261205-063451",
+    ".config/DentalMedic/desktop-setup.py.bak.20261205-063450",
+    ".config/DentalMedic/launch-check.py.bak.20261205-065050",
+    ".config/DentalMedic/provision.py.bak.20261205-063249",
+    ".config/DentalMedic/provision.py.bak.20261205-063450",
+    ".config/DentalMedic/provision.py.bak.20261205-065050",
+    ".config/DentalMedic/restore-check.py.bak.20261205-065050",
+    ".local/bin/dentalmedic.bak.20261205-065050",
+    ".local/share/DentalMedic/backups/snapshot.bak.20261205-064127",
+    ".local/share/DentalMedic/backups/snapshot.bak.20261205-065137"
+  ],
+  "app_image_id": "sha256:f4e5528000284065e14f016a8fcf383594efe98120f4baff729abca6801f95b8",
+  "initial_deployment_report_sha256": "4cb848b6109a27c583708b807fe33d01494425922a421a5d8ce9b37bd8474c2e",
+  "document_version": "1.0.0",
+  "scope": "Metadados operacionais somente; sem conteúdo de .env, SQL, uploads ou perfil do navegador.",
+  "historical_checks": {
+    "date": "2026-12-05",
+    "source_sha256_verified_files": 887,
+    "production_build": "passed after build-only host networking workaround",
+    "migrations_exit_code": 0,
+    "http_status_200": ["/api/health", "/api/ready", "/login", "/signup"],
+    "provisioning_idempotency": "passed; credentials unchanged",
+    "desktop_launch": "passed from stopped stack; managed X11 window localhost/DentalMedic observed",
+    "desktop_registration": "GIO should_show=True; KDE cache refreshed; GTK icon resolved",
+    "backup_checksums": "five payload files passed",
+    "restore_sandbox": "86 tables restored into MySQL tmpfs with network none; sandbox stopped and removed",
+    "not_repeated_in_documentation_phase": [
+      "build",
+      "migrations",
+      "provisioning",
+      "backup",
+      "restore drill",
+      "desktop launch"
+    ],
+    "not_executed_during_deployment_or_documentation": [
+      "unit tests",
+      "E2E tests",
+      "full host reboot",
+      "authenticated clinical workflows"
+    ]
+  }
+}
