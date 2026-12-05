@@ -175,7 +175,7 @@ export async function createCalendarEvent(
       `Doctor: ${appointment.doctorName}`,
       `Type: ${appointment.appointmentType}`,
       appointment.chiefComplaint ? `Chief Complaint: ${appointment.chiefComplaint}` : '',
-      `\nManaged by DentalERP`,
+      `\nManaged by DentalMedic`,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -188,9 +188,7 @@ export async function createCalendarEvent(
       timeZone: timezone,
     },
     extendedProperties: {
-      private: {
-        dentalErpAppointmentId: appointment.id,
-      },
+      private: { dentalMedicAppointmentId: appointment.id },
     },
   }
 

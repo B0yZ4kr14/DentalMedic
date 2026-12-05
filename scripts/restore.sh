@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restore a DentalERP backup taken by scripts/backup.sh.
+# Restore a DentalMedic backup taken by scripts/backup.sh.
 #
 #   ./scripts/restore.sh ./backups/20260803T101500Z          # dry run
 #   ./scripts/restore.sh ./backups/20260803T101500Z --yes    # actually do it
@@ -10,7 +10,7 @@
 
 set -eu
 
-PROJECT="dental-erp"
+PROJECT="dentalmedic"
 SRC="${1:-}"
 CONFIRM="${2:-}"
 
@@ -35,7 +35,7 @@ set -a
 set +a
 
 : "${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is not set in .env}"
-MYSQL_DATABASE="${MYSQL_DATABASE:-dental_erp}"
+MYSQL_DATABASE="${MYSQL_DATABASE:-dental_medic}"
 
 echo "Backup:   $SRC"
 [ -f "$SRC/manifest.txt" ] && sed 's/^/  /' "$SRC/manifest.txt"

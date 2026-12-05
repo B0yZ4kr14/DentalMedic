@@ -1,12 +1,12 @@
-# Contributing to DentalERP
+# Contributing to DentalMedic
 
-Thank you for your interest in contributing to DentalERP! This guide will help you get started.
+Thank you for your interest in contributing to DentalMedic! This guide will help you get started.
 
 ## How to Contribute
 
 ### Reporting Bugs
 
-1. Check the [existing issues](https://github.com/abinauv/dental-erp/issues) to avoid duplicates
+1. Check the [existing issues](https://github.com/abinauv/dentalmedic/issues) to avoid duplicates
 2. Use the **Bug Report** issue template
 3. Include steps to reproduce, expected behavior, and actual behavior
 4. Include screenshots if applicable
@@ -39,8 +39,8 @@ Thank you for your interest in contributing to DentalERP! This guide will help y
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/dental-erp.git
-cd dental-erp
+git clone https://github.com/YOUR_USERNAME/dentalmedic.git
+cd dentalmedic
 
 # Install dependencies
 npm install
@@ -152,4 +152,4 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Questions?
 
-Open a [Discussion](https://github.com/abinauv/dental-erp/discussions) for general questions.
+Open a [Discussion](https://github.com/abinauv/dentalmedic/discussions) for general questions.

@@ -330,7 +330,7 @@ describe('email: the server’s SMTP_* settings as a fallback', () => {
     vi.stubEnv('SMTP_HOST', 'localhost')
     vi.stubEnv('SMTP_PORT', '1025')
     vi.stubEnv('SMTP_USER', '')
-    vi.stubEnv('SMTP_FROM', 'DentalERP <noreply@clinic.test>')
+    vi.stubEnv('SMTP_FROM', 'DentalMedic <noreply@clinic.test>')
     settingsByClinic({})
     ;(prisma as any).hospital = { findUnique: vi.fn().mockResolvedValue({ name: 'Smile Dental' }) }
     const { emailService } = await import('@/lib/services/email.service')
@@ -349,7 +349,7 @@ describe('email: the server’s SMTP_* settings as a fallback', () => {
       auth: undefined,
     })
     expect(h.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ from: '"DentalERP" <noreply@clinic.test>' })
+      expect.objectContaining({ from: '"DentalMedic" <noreply@clinic.test>' })
     )
   })
 

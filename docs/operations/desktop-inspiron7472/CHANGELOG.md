@@ -1,6 +1,37 @@
 # Histórico documental — desktop-inspiron7472
 
-Este histórico versiona a documentação operacional, não releases do DentalERP.
+Este histórico versiona a documentação operacional, não releases do DentalMedic.
+
+## 1.1.0 — 2026-12-05
+
+Rebrand do DentalERP para DentalMedic no alvo. A instalação foi renomeada
+sem interromper os dados: snapshot verificado antes da operação, parada
+controlada da aplicação e recriação da stack sob o novo nome de projeto.
+
+- Renomeados `~/.local/share/dental-erp`, `~/.config/dental-erp`,
+  `~/.local/bin/dental-erp` e o launcher `dental-erp.desktop` para
+  `dentalmedic`, incluindo `Name`, `Exec`, `TryExec`, `Icon` e
+  `StartupWMClass`.
+- Renomeados os sete ficheiros de ícone tematizado — PNG em 16, 32, 48, 64,
+  128 e 256 px e o SVG escalável — de `dental-erp.*` para `dentalmedic.*`, e
+  refrescados os caches de desktop e de ícones.
+- Renomeado o banco de `dental_erp` para `dental_medic` com `RENAME TABLE`,
+  porque o MySQL não tem instrução `RENAME DATABASE`; as 86 tabelas foram
+  preservadas no lugar e os privilégios do usuário foram reemitidos.
+- Retagueadas as imagens locais para `dentalmedic-local:*`; a stack foi
+  recriada como `dentalmedic-app-1`, `dentalmedic-migrate-1` e
+  `dentalmedic-mysql-1`.
+- Recalculados os hashes do manifesto de origem (887 arquivos) e confirmedos
+  contra a árvore implantada.
+- Acrescentada evidência saneada do estado pós-rebrand
+  ([2026-12-05-rebrand.json](evidence/2026-12-05-rebrand.json)).
+- A evidência e o histórico da versão 1.0.0 permanecem como observação do
+  estado anterior, sem reescrita.
+- Os serviços DentalPin do mesmo host não foram tocados.
+
+Pendência externa: o repositório remoto `abinauv/dental-erp` ainda não foi
+renomeado; a URL de origem apontada pela aplicação e pelo manifesto só
+passa a existir depois dessa operação.
 
 ## 1.0.0 — 2026-12-05
 

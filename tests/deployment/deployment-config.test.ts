@@ -174,7 +174,7 @@ describe('9.1 Build Testing', () => {
 describe('9.3 Configuration Testing', () => {
   describe('Required environment variables', () => {
     it('DATABASE_URL is required and has correct format', () => {
-      const dbUrl = process.env.DATABASE_URL || 'mysql://root:password@localhost:3306/dental_erp'
+      const dbUrl = process.env.DATABASE_URL || 'mysql://root:password@localhost:3306/dental_medic'
       expect(dbUrl).toBeDefined()
       expect(dbUrl).toContain('mysql://')
     })
@@ -234,8 +234,8 @@ describe('9.3 Configuration Testing', () => {
 
     it('valid DATABASE_URL is accepted', () => {
       const validUrls = [
-        'mysql://root:password@localhost:3306/dental_erp',
-        'mysql://user:pass@db.example.com:3306/dental_erp',
+        'mysql://root:password@localhost:3306/dental_medic',
+        'mysql://user:pass@db.example.com:3306/dental_medic',
       ]
 
       validUrls.forEach((url) => {

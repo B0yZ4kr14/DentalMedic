@@ -8,7 +8,7 @@ console.log(
 for (const s of d.testResults) {
   const fails = s.assertionResults.filter((a) => a.status === 'failed')
   if (fails.length) {
-    const name = s.name.replace(/.*dental-erp[\\/]/, '')
+    const name = s.name.replace(/.*dentalmedic[\\/]/, '')
     console.log(`--- ${name} ---`)
     for (const f of fails) console.log(`  FAIL: ${f.fullName}`)
   }

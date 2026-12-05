@@ -1,4 +1,4 @@
-# DentalERP — production stack.
+# DentalMedic — production stack.
 #
 #   cp .env.production.example .env    # then fill it in
 #   docker compose up -d
@@ -18,7 +18,7 @@
 #     refuses to start if one is missing, rather than defaulting to something
 #     weak.
 
-name: dental-erp
+name: dentalmedic
 
 services:
   mysql:
@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-dental_erp}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-dental_medic}
       MYSQL_USER: ${MYSQL_USER:-dental}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     # max_connections has to clear (replicas x connection_limit) with room for
@@ -50,17 +50,17 @@ services:
   # containers racing to alter the same schema, and when a migration does fail
   # you want it to fail visibly here rather than inside a crash-looping app.
   migrate:
-    image: ghcr.io/abinauv/dental-erp:${DENTAL_ERP_VERSION:-latest}
+    image: ghcr.io/abinauv/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
     restart: 'no'
     command: ['node', 'node_modules/prisma/build/index.js', 'migrate', 'deploy']
     depends_on:
       mysql:
         condition: service_healthy
     environment:
-      DATABASE_URL: mysql://${MYSQL_USER:-dental}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-dental_erp}
+      DATABASE_URL: mysql://${MYSQL_USER:-dental}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-dental_medic}
 
   app:
-    image: ghcr.io/abinauv/dental-erp:${DENTAL_ERP_VERSION:-latest}
+    image: ghcr.io/abinauv/dentalmedic:${DENTAL_MEDIC_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       mysql:
@@ -78,7 +78,7 @@ services:
       # connection_limit is how many connections each replica opens at start-up
       # and keeps, against MySQL's default ceiling of 151. Pick a number and do
       # the arithmetic: replicas x DB_CONNECTION_LIMIT + headroom < MYSQL_MAX_CONNECTIONS.
-      DATABASE_URL: mysql://${MYSQL_USER:-dental}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-dental_erp}?connection_limit=${DB_CONNECTION_LIMIT:-10}&pool_timeout=20
+      DATABASE_URL: mysql://${MYSQL_USER:-dental}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-dental_medic}?connection_limit=${DB_CONNECTION_LIMIT:-10}&pool_timeout=20
       # Blanked deliberately. Compose reads .env for interpolation, and env_file
       # then hands that same file to the container — which would otherwise give
       # the application process the database root password it has no use for.

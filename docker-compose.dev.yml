@@ -1,4 +1,4 @@
-# Development backing services for DentalERP.
+# Development backing services for DentalMedic.
 #
 #   docker compose -f docker-compose.dev.yml up -d
 #
@@ -24,8 +24,8 @@
 # development database seeded with fake patients.
 #
 # If you were running this stack before that separation existed, clean up the
-# old project once:  docker compose -p dental-erp -f docker-compose.dev.yml down -v
-name: dental-erp-dev
+# old project once:  docker compose -p dentalmedic -f docker-compose.dev.yml down -v
+name: dentalmedic-dev
 
 services:
   mysql:
@@ -33,7 +33,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: dental
-      MYSQL_DATABASE: dental_erp
+      MYSQL_DATABASE: dental_medic
     ports:
       # If you already run MySQL locally this will fail to bind. Either stop the
       # local server, or change the host side to e.g. '3307:3306' and update
@@ -69,8 +69,8 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: dentalerp
-      MINIO_ROOT_PASSWORD: dentalerp123
+      MINIO_ROOT_USER: dentalmedic
+      MINIO_ROOT_PASSWORD: dentalmedic123
     ports:
       - '9000:9000'
       - '9001:9001'
@@ -97,8 +97,8 @@ services:
         condition: service_healthy
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://minio:9000 dentalerp dentalerp123 &&
-      mc mb --ignore-existing local/dental-erp-uploads &&
+      mc alias set local http://minio:9000 dentalmedic dentalmedic123 &&
+      mc mb --ignore-existing local/dentalmedic-uploads &&
       echo 'bucket ready'
       "
 

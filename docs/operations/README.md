@@ -1,6 +1,6 @@
 # Operações e implantações
 
-Registros específicos de instalações administradas do DentalERP. Não substituem
+Registros específicos de instalações administradas do DentalMedic. Não substituem
 [SELF_HOSTING.md](../../SELF_HOSTING.md), que descreve a implantação genérica.
 
 | Ambiente               | Relatório                                            | Operação e recuperação                     |

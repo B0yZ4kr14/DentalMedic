@@ -90,7 +90,7 @@ class EmailService {
       secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
       auth: { user, pass: process.env.SMTP_PASSWORD || '' },
       from: {
-        name: (named && named[1].trim().replace(/^"|"$/g, '')) || hospital?.name || 'DentalERP',
+        name: (named && named[1].trim().replace(/^"|"$/g, '')) || hospital?.name || 'DentalMedic',
         email: fromEmail || `noreply@${host}`,
       },
     }

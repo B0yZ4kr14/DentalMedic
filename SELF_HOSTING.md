@@ -1,9 +1,9 @@
-# Self-hosting DentalERP
+# Self-hosting DentalMedic
 
-Running DentalERP on your own server, from a published image, with no build
+Running DentalMedic on your own server, from a published image, with no build
 step.
 
-This is the operator's guide. If you want to _develop_ DentalERP, read the
+This is the operator's guide. If you want to _develop_ DentalMedic, read the
 [README](README.md) instead — the development stack is a different file and a
 different set of trade-offs.
 
@@ -25,9 +25,9 @@ You do **not** need Node.js, a build toolchain, or a checkout of the source.
 Only four files matter. Fetch them into an empty directory:
 
 ```bash
-mkdir -p /opt/dental-erp && cd /opt/dental-erp
+mkdir -p /opt/dentalmedic && cd /opt/dentalmedic
 
-BASE=https://raw.githubusercontent.com/abinauv/dental-erp/main
+BASE=https://raw.githubusercontent.com/abinauv/dentalmedic/main
 curl -fsSLO $BASE/docker-compose.yml
 curl -fsSLO $BASE/docker-compose.caddy.yml
 curl -fsSLO $BASE/Caddyfile
@@ -77,7 +77,7 @@ without a leading `v` (`3.2.0`, or `3.2` / `3` to follow patch or minor
 releases):
 
 ```bash
-DENTAL_ERP_VERSION="3.2.0"
+DENTAL_MEDIC_VERSION="3.2.0"
 ```
 
 ## 3. Start it
@@ -127,7 +127,7 @@ before DNS resolves. Then:
 
 ```bash
 # in .env
-DENTAL_ERP_DOMAIN="dental.example.com"
+DENTAL_MEDIC_DOMAIN="dental.example.com"
 ACME_EMAIL="you@example.com"
 ```
 
@@ -162,8 +162,8 @@ bucket rather than trusting an address the client wrote.
 The scripts live in the repository:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/abinauv/dental-erp/main/scripts/backup.sh
-curl -fsSLO https://raw.githubusercontent.com/abinauv/dental-erp/main/scripts/restore.sh
+curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/scripts/backup.sh
+curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/scripts/restore.sh
 chmod +x backup.sh restore.sh
 ```
 
@@ -179,7 +179,7 @@ so the clinic keeps working while it runs.
 Nightly, via cron:
 
 ```cron
-15 2 * * * cd /opt/dental-erp && ./backup.sh /mnt/backups >> /var/log/dental-backup.log 2>&1
+15 2 * * * cd /opt/dentalmedic && ./backup.sh /mnt/backups >> /var/log/dental-backup.log 2>&1
 ```
 
 **A backup on the same machine as the thing it protects is not a backup.** Copy
@@ -201,7 +201,7 @@ app comes back. A restore path you have never run is a hypothesis. The safe way
 to practise is on a second copy of the stack rather than the live one:
 
 ```bash
-docker compose -p dental-erp-drill -f docker-compose.yml up -d
+docker compose -p dentalmedic-drill -f docker-compose.yml up -d
 ```
 
 ### Using S3 storage?
@@ -214,7 +214,7 @@ lifecycle policy there. The database backup still covers everything else.
 
 ```bash
 ./backup.sh                          # first, always
-# edit .env: DENTAL_ERP_VERSION="3.2.1"
+# edit .env: DENTAL_MEDIC_VERSION="3.2.1"
 docker compose pull
 docker compose up -d
 ```
@@ -253,7 +253,7 @@ container health with no extra configuration.
 ## Running the image without Compose
 
 ```bash
-docker run -p 3000:3000 --env-file .env -v dental-uploads:/app/uploads   ghcr.io/abinauv/dental-erp:3.2.0
+docker run -p 3000:3000 --env-file .env -v dental-uploads:/app/uploads   ghcr.io/abinauv/dentalmedic:3.2.0
 ```
 
 **Mount a volume at `/app/uploads`.** On the default `STORAGE_DRIVER=local`,
@@ -274,7 +274,7 @@ Running the image this way does not migrate the database. The image carries the
 Prisma CLI to do it:
 
 ```bash
-docker run --rm --env-file .env ghcr.io/abinauv/dental-erp:3.2.0   node node_modules/prisma/build/index.js migrate deploy
+docker run --rm --env-file .env ghcr.io/abinauv/dentalmedic:3.2.0   node node_modules/prisma/build/index.js migrate deploy
 ```
 
 ---
@@ -353,7 +353,7 @@ its log entry. The deliberate cases:
 
 **The image will not pull on a Raspberry Pi or an ARM server.** It should —
 releases publish `linux/amd64` and `linux/arm64`. Check what you actually asked
-for: `docker buildx imagetools inspect ghcr.io/abinauv/dental-erp:<version>`.
+for: `docker buildx imagetools inspect ghcr.io/abinauv/dentalmedic:<version>`.
 
 ---
 

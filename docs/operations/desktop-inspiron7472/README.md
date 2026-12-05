@@ -1,8 +1,8 @@
-# DentalERP — implantação no desktop-inspiron7472
+# DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.0.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.1.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
 
-Registro da instalação do DentalERP no desktop Linux `desktop-inspiron7472`,
+Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
 abertura pelo menu gráfico. A instalação foi concluída sem instalar pacotes do
 sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
@@ -12,7 +12,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Runbook: operação, backup e recuperação](RUNBOOK.md).
 - [Histórico de versões da documentação](CHANGELOG.md).
 - [Evidência saneada de 05/12/2026](evidence/2026-12-05.json).
-- Relatório operacional original no alvo: `~/.config/dental-erp/DEPLOYMENT.md` (0600).
+- Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
 - Esta versão documenta uma instalação específica; não é um instalador genérico.
@@ -24,15 +24,15 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 | ----------------------------- | ------------------------------------------------------------------------- |
 | Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
 | Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
-| Aplicativo e versão           | DentalERP 3.2.0                                                           |
-| Origem                        | <https://github.com/abinauv/dental-erp.git>                               |
-| Fonte local usada             | `/home/b0yz4kr14/Projects/dental-erp`, branch `main`                      |
+| Aplicativo e versão           | DentalMedic 3.2.0                                                         |
+| Origem                        | <https://github.com/abinauv/dentalmedic.git>                              |
+| Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
 | Commit-base da fonte          | `b3fb958a277a210af107531fb8b636007c92fd92`                                |
-| Imagem construída             | `dental-erp-local:source-b3fb958a277a`                                    |
+| Imagem construída             | `dentalmedic-local:source-b3fb958a277a`                                   |
 | ID local da imagem            | `sha256:f4e5528000284065e14f016a8fcf383594efe98120f4baff729abca6801f95b8` |
 | Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
 | URL no desktop                | <http://localhost:3100>                                                   |
-| Projeto Compose               | `dental-erp`                                                              |
+| Projeto Compose               | `dentalmedic`                                                             |
 
 O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
 fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
@@ -43,16 +43,16 @@ a instalação não deve ser descrita como checkout upstream estritamente sem ad
 
 O inventário foi realizado antes de instalar, copiar ou escrever configurações:
 
-| Recurso                       | Observado em 05/12/2026                                   |
-| ----------------------------- | --------------------------------------------------------- |
-| Sistema                       | Winux `11.26.11`, derivado de Ubuntu `24.04/noble`        |
-| Kernel e arquitetura          | `7.0.0-44-generic`, `x86_64`                              |
-| CPU                           | Intel i7-8550U, 8 processadores lógicos                   |
-| Memória e swap                | 7,6 GiB de RAM; 4,3 GiB de swap                           |
-| Espaço livre inicial          | Aproximadamente 202 GiB em `/` e `/home`                  |
-| Sessão gráfica                | KDE/X11, `DISPLAY=:0`                                     |
-| Containers                    | Docker `29.10.1`, Compose `5.8.1`, disponíveis ao usuário |
-| Instalação DentalERP anterior | Não encontrada                                            |
+| Recurso                         | Observado em 05/12/2026                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| Sistema                         | Winux `11.26.11`, derivado de Ubuntu `24.04/noble`        |
+| Kernel e arquitetura            | `7.0.0-44-generic`, `x86_64`                              |
+| CPU                             | Intel i7-8550U, 8 processadores lógicos                   |
+| Memória e swap                  | 7,6 GiB de RAM; 4,3 GiB de swap                           |
+| Espaço livre inicial            | Aproximadamente 202 GiB em `/` e `/home`                  |
+| Sessão gráfica                  | KDE/X11, `DISPLAY=:0`                                     |
+| Containers                      | Docker `29.10.1`, Compose `5.8.1`, disponíveis ao usuário |
+| Instalação DentalMedic anterior | Não encontrada                                            |
 
 As portas 3000 e 8080 já estavam ocupadas. A instalação adotou 3100 somente em
 loopback. O Docker já estava habilitado no boot; não foi necessário instalar
@@ -61,7 +61,7 @@ Node, MySQL, Docker ou dependências gráficas globalmente.
 Foram preservados os containers `dentalpin-backend-1`, `dentalpin-frontend-1`,
 `dentalpin-caddy-1` e `dentalpin-db-1`, seus volumes e listeners. O DentalPin usava
 imagens de aplicação `source-c84c3c086528`, Caddy e PostgreSQL 15. Não houve troca
-do navegador padrão nem alteração de serviços alheios ao DentalERP.
+do navegador padrão nem alteração de serviços alheios ao DentalMedic.
 
 ## Arquitetura e isolamento
 
@@ -86,19 +86,19 @@ sobre o host; arquivos 0600 não isolam segredos de administradores do sistema.
 
 Todos os caminhos abaixo são relativos ao home de `abilidebob`:
 
-| Caminho                                          | Finalidade / controle                                   |
-| ------------------------------------------------ | ------------------------------------------------------- |
-| `~/.local/share/dental-erp/`                     | Fonte copiada, Dockerfile e arquivos de execução        |
-| `~/.local/share/dental-erp/data/mysql/`          | Banco persistente; gerenciado pelo container MySQL      |
-| `~/.local/share/dental-erp/data/uploads/`        | Anexos; UID 1001, GID 1000, modo 2770                   |
-| `~/.local/share/dental-erp/browser/`             | Perfil exclusivo do Chrome; diretório 0700              |
-| `~/.local/share/dental-erp/backups/`             | Snapshots privados; diretório 0700                      |
-| `~/.config/dental-erp/`                          | Configuração, manifesto, scripts e logs; diretório 0700 |
-| `~/.config/dental-erp/compose.yaml`              | Compose específico da instalação; 0600                  |
-| `~/.config/dental-erp/app.env`, `db.env`         | Segredos gerados no alvo; 0600; não versionar           |
-| `~/.local/bin/dental-erp`                        | Wrapper operacional; 0755; encontrado no PATH           |
-| `~/.local/share/applications/dental-erp.desktop` | Launcher; 0644                                          |
-| `~/.local/share/icons/hicolor/`                  | SVG e PNG de 16, 32, 48, 64, 128 e 256 px               |
+| Caminho                                           | Finalidade / controle                                   |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| `~/.local/share/dentalmedic/`                     | Fonte copiada, Dockerfile e arquivos de execução        |
+| `~/.local/share/dentalmedic/data/mysql/`          | Banco persistente; gerenciado pelo container MySQL      |
+| `~/.local/share/dentalmedic/data/uploads/`        | Anexos; UID 1001, GID 1000, modo 2770                   |
+| `~/.local/share/dentalmedic/browser/`             | Perfil exclusivo do Chrome; diretório 0700              |
+| `~/.local/share/dentalmedic/backups/`             | Snapshots privados; diretório 0700                      |
+| `~/.config/dentalmedic/`                          | Configuração, manifesto, scripts e logs; diretório 0700 |
+| `~/.config/dentalmedic/compose.yaml`              | Compose específico da instalação; 0600                  |
+| `~/.config/dentalmedic/app.env`, `db.env`         | Segredos gerados no alvo; 0600; não versionar           |
+| `~/.local/bin/dentalmedic`                        | Wrapper operacional; 0755; encontrado no PATH           |
+| `~/.local/share/applications/dentalmedic.desktop` | Launcher; 0644                                          |
+| `~/.local/share/icons/hicolor/`                   | SVG e PNG de 16, 32, 48, 64, 128 e 256 px               |
 
 O GID de uploads permite ao usuário do host executar backup. O ajuste foi limitado
 à raiz dedicada de uploads, sem `chown` recursivo em arquivos de pacientes ou no
@@ -108,8 +108,8 @@ banco. O diretório pai `data/` permanece 0700.
 
 1. Auditados origem, branch, commit e estado local; identificados stack, build,
    variáveis necessárias e recursos gráficos. Criada a sessão tmux local
-   `dental-erp-deploy`, com janelas `local`, `inventory`, `install`, `validate`.
-2. Inventariado o alvo, comprovada a ausência de instalação DentalERP anterior e
+   `dentalmedic-deploy`, com janelas `local`, `inventory`, `install`, `validate`.
+2. Inventariado o alvo, comprovada a ausência de instalação DentalMedic anterior e
    identificados serviços/portas que deveriam permanecer intocados.
 3. Criados os diretórios XDG e copiada a fonte via `rsync`, sem `--delete`, excluindo
    `.git`, dependências, builds/caches locais, `.env*`, uploads, dados e backups.
@@ -144,9 +144,9 @@ lições no skill `remote-linux-user-deploy`; esse skill não é dependência do
 | Launcher aceito sem janela útil     | GIO retornava sucesso, mas Chrome exibia termos de primeiro uso                  | Acrescentadas flags `--no-first-run --no-default-browser-check`; janela real confirmada |
 | Avisos de shell/Chrome              | Shell sem job control; mensagens de reuso e broken pipe no diagnóstico           | Não usados como prova de sucesso; resultado validado por códigos, readiness e X11       |
 | Aviso do desktop validator          | Hint de categoria `MedicalSoftware` junto a `Office`                             | Validação retornou 0; hint informativo permaneceu registrado                            |
-| Avisos do cache KDE                 | Entradas de sistema preexistentes inválidas                                      | Sem alterações nessas entradas; DentalERP registrado visível                            |
+| Avisos do cache KDE                 | Entradas de sistema preexistentes inválidas                                      | Sem alterações nessas entradas; DentalMedic registrado visível                          |
 
-O navegador usa perfil próprio e `--class=DentalERP`, com fallback para `xdg-open`.
+O navegador usa perfil próprio e `--class=DentalMedic`, com fallback para `xdg-open`.
 Não foi desativada sua sandbox nem encerrado indiscriminadamente o navegador
 pessoal. Diagnósticos encerraram apenas processo identificado pelo perfil dedicado.
 
@@ -163,7 +163,7 @@ pessoal. Diagnósticos encerraram apenas processo identificado pelo perfil dedic
 | Exposição              | Somente `127.0.0.1:3100`; banco sem publicação no host                    |
 | Configuração e wrapper | Sintaxe Compose/Bash e permissões conferidas                              |
 | Idempotência           | Duas execuções sem rotação de credenciais nem novos backups na segunda    |
-| Launcher               | Reiniciou stack parada; janela X11 `localhost` / `DentalERP` observada    |
+| Launcher               | Reiniciou stack parada; janela X11 `localhost` / `DentalMedic` observada  |
 | Registro gráfico       | GIO `should_show=True`, cache KDE e lookup GTK do ícone confirmados       |
 | Backup e restore       | Cinco checksums e arquivos tar válidos; 86 tabelas restauradas em sandbox |
 
@@ -177,7 +177,7 @@ clínicos autenticados, integrações ou reboot completo do host.
 - Bootstrap: `snapshot.bak.20261205-064127`, anterior à inclusão dos arquivos de
   fonte e integração desktop no conjunto de backup.
 - Snapshot completo verificado: `snapshot.bak.20261205-065137`, em
-  `~/.local/share/dental-erp/backups/`; conteúdo e recuperação no [runbook](RUNBOOK.md).
+  `~/.local/share/dentalmedic/backups/`; conteúdo e recuperação no [runbook](RUNBOOK.md).
 - Configurações/scripts alterados tiveram cópias `*.bak.YYYYMMDD-HHMMSS` antes da
   substituição. A lista de nomes preservados está na evidência saneada.
 - Os backups ficam no mesmo disco e contêm segredos em texto/arquivos não cifrados.

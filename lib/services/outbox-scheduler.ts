@@ -12,7 +12,7 @@ import { drainOutbox, type OutboxResult } from '@/lib/services/outbox.service'
 const DEFAULT_SECONDS = 60
 const MIN_SECONDS = 10
 // On globalThis so a dev-server reload doesn't start a second timer.
-const TIMER_KEY = Symbol.for('dental-erp.outbox-timer')
+const TIMER_KEY = Symbol.for('dentalmedic.outbox-timer')
 
 /** The interval in milliseconds, or 0 when the timer is turned off. */
 export function outboxIntervalMs(value = process.env.OUTBOX_INTERVAL_SECONDS): number {

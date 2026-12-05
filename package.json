@@ -1,5 +1,5 @@
 {
-  "name": "dental-erp",
+  "name": "dentalmedic",
   "version": "3.2.0",
   "description": "Free, open-source dental clinic and hospital management system for India and beyond — AI-powered, GST billing, patient portal, tele-dentistry, self-hosted with Docker",
   "private": true,
@@ -9,7 +9,7 @@
   "keywords": [
     "dental-software",
     "hospital-management-system",
-    "dental-erp",
+    "dentalmedic",
     "dental-clinic",
     "nextjs",
     "prisma",
@@ -30,11 +30,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abinauv/dental-erp.git"
+    "url": "https://github.com/abinauv/dentalmedic.git"
   },
-  "homepage": "https://github.com/abinauv/dental-erp",
+  "homepage": "https://github.com/abinauv/dentalmedic",
   "bugs": {
-    "url": "https://github.com/abinauv/dental-erp/issues"
+    "url": "https://github.com/abinauv/dentalmedic/issues"
   },
   "scripts": {
     "dev": "next dev",

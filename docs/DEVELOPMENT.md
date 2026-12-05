@@ -1,6 +1,6 @@
-# Developing DentalERP
+# Developing DentalMedic
 
-How to run DentalERP from source, work on it and test it. To run it for a
+How to run DentalMedic from source, work on it and test it. To run it for a
 clinic, use the published image instead: see [SELF_HOSTING.md](../SELF_HOSTING.md).
 
 ## Prerequisites
@@ -13,8 +13,8 @@ clinic, use the published image instead: see [SELF_HOSTING.md](../SELF_HOSTING.m
 ## Getting started
 
 ```bash
-git clone https://github.com/abinauv/dental-erp.git
-cd dental-erp
+git clone https://github.com/abinauv/dentalmedic.git
+cd dentalmedic
 npm install
 cp .env.example .env
 
@@ -22,7 +22,7 @@ cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d
 
 # Set DATABASE_URL in .env to match the container:
-#   DATABASE_URL="mysql://root:dental@localhost:3306/dental_erp"
+#   DATABASE_URL="mysql://root:dental@localhost:3306/dental_medic"
 
 npx prisma migrate deploy   # create the schema
 npx prisma db seed          # demo clinic and data (optional)
@@ -81,13 +81,13 @@ or change the host port in `docker-compose.dev.yml` to `'3307:3306'` and update
 <details>
 <summary>Running this stack since before August 2026?</summary>
 
-Its compose project was renamed from `dental-erp` to `dental-erp-dev`, so that
+Its compose project was renamed from `dentalmedic` to `dentalmedic-dev`, so that
 a production stack on the same machine cannot end up sharing volumes with it.
 Your old containers and volumes are still there under the previous name; clean
 them up once with:
 
 ```bash
-docker compose -p dental-erp -f docker-compose.dev.yml down -v
+docker compose -p dentalmedic -f docker-compose.dev.yml down -v
 ```
 
 </details>
@@ -97,7 +97,7 @@ docker compose -p dental-erp -f docker-compose.dev.yml down -v
 Docker is not a requirement. With MySQL 8.0+ installed locally:
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS dental_erp"
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS dental_medic"
 ```
 
 Then set `DATABASE_URL` in `.env` to your own credentials and continue from
@@ -150,7 +150,7 @@ npm run db:studio          # Prisma Studio
 ## Project layout
 
 ```
-dental-erp/
+DentalMedic/
 ├── app/
 │   ├── (auth)/          # sign-in, sign-up, password reset, invitations
 │   ├── (dashboard)/     # the staff app, one folder per module

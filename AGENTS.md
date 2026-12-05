@@ -1,4 +1,4 @@
-# DentalERP agent instructions
+# DentalMedic agent instructions
 
 Self-hosted, multi-tenant dental practice management: Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4/shadcn UI, Prisma 7 and MySQL. Clinics are `Hospital` records; tenant isolation uses `hospitalId`. Better Auth handles web sessions; mobile and patient authentication also use jose JWTs.
 

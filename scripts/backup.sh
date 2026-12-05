@@ -1,5 +1,5 @@
 #!/bin/sh
-# Back up a running DentalERP stack: the database, and the uploads volume.
+# Back up a running DentalMedic stack: the database, and the uploads volume.
 #
 #   ./scripts/backup.sh                 # into ./backups/<timestamp>/
 #   ./scripts/backup.sh /mnt/backups    # somewhere else
@@ -12,7 +12,7 @@
 
 set -eu
 
-PROJECT="dental-erp"
+PROJECT="dentalmedic"
 DEST_ROOT="${1:-./backups}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 DEST="$DEST_ROOT/$STAMP"
@@ -28,7 +28,7 @@ set -a
 set +a
 
 : "${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is not set in .env}"
-MYSQL_DATABASE="${MYSQL_DATABASE:-dental_erp}"
+MYSQL_DATABASE="${MYSQL_DATABASE:-dental_medic}"
 
 if ! docker compose ps --status running --services 2>/dev/null | grep -qx mysql; then
   echo "The mysql service is not running — start the stack first." >&2
@@ -93,7 +93,7 @@ fi
 # --- manifest -----------------------------------------------------------------
 {
   echo "created:        $STAMP"
-  echo "version:        ${DENTAL_ERP_VERSION:-latest}"
+  echo "version:        ${DENTAL_MEDIC_VERSION:-latest}"
   echo "database:       $MYSQL_DATABASE"
   echo "storage_driver: ${STORAGE_DRIVER:-local}"
 } >"$DEST/manifest.txt"

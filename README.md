@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="app/icon.svg" width="88" height="88" alt="DentalERP logo" />
+<img src="app/icon.svg" width="88" height="88" alt="DentalMedic logo" />
 
-# DentalERP
+# DentalMedic
 
 ### Free, open-source dental clinic and hospital management software
 
@@ -10,12 +10,12 @@ AI-powered practice management for dental clinics in India and beyond: patient
 records, dental charting, appointments, GST billing, a patient portal and
 tele-dentistry. Self-hosted, so patient data stays on your own server.
 
-[![Latest release](https://img.shields.io/github/v/release/abinauv/dental-erp?sort=semver&label=release)](https://github.com/abinauv/dental-erp/releases)
-[![CI](https://github.com/abinauv/dental-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/abinauv/dental-erp/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/abinauv/dental-erp/actions/workflows/codeql.yml/badge.svg)](https://github.com/abinauv/dental-erp/actions/workflows/codeql.yml)
-[![Docker image](https://img.shields.io/badge/ghcr.io-dental--erp-2496ED?logo=docker&logoColor=white)](https://github.com/abinauv/dental-erp/pkgs/container/dental-erp)
+[![Latest release](https://img.shields.io/github/v/release/abinauv/dentalmedic?sort=semver&label=release)](https://github.com/abinauv/dentalmedic/releases)
+[![CI](https://github.com/abinauv/dentalmedic/actions/workflows/ci.yml/badge.svg)](https://github.com/abinauv/dentalmedic/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/abinauv/dentalmedic/actions/workflows/codeql.yml/badge.svg)](https://github.com/abinauv/dentalmedic/actions/workflows/codeql.yml)
+[![Docker image](https://img.shields.io/badge/ghcr.io-dentalmedic-2496ED?logo=docker&logoColor=white)](https://github.com/abinauv/dentalmedic/pkgs/container/dentalmedic)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/abinauv/dental-erp?style=flat&logo=github)](https://github.com/abinauv/dental-erp/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/abinauv/dentalmedic?style=flat&logo=github)](https://github.com/abinauv/dentalmedic/stargazers)
 
 [Quick start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Self-hosting guide](SELF_HOSTING.md) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
@@ -23,14 +23,14 @@ tele-dentistry. Self-hosted, so patient data stays on your own server.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png" />
-  <img src="docs/images/dashboard-light.png" alt="DentalERP dashboard with today's appointments, revenue and upcoming visits" width="900" />
+  <img src="docs/images/dashboard-light.png" alt="DentalMedic dashboard with today's appointments, revenue and upcoming visits" width="900" />
 </picture>
 
 </div>
 
-## What is DentalERP?
+## What is DentalMedic?
 
-DentalERP is a free, open-source practice management system for dental clinics
+DentalMedic is a free, open-source practice management system for dental clinics
 and multi-chair dental hospitals. It runs the whole clinic in one place: patient
 records and medical history, an interactive dental chart, appointments, treatment
 plans, prescriptions, GST-compliant invoices and payments, insurance claims, lab
@@ -39,7 +39,7 @@ consultations. It is built with Next.js, Prisma and MySQL, ships as a Docker
 image, and is released under the MIT license, so a clinic can run it on its own
 server at no cost.
 
-## Why DentalERP?
+## Why DentalMedic?
 
 - **Free and open source.** MIT-licensed, with no per-seat fees, no feature
   tiers and no lock-in.
@@ -143,14 +143,14 @@ patient chat
 You need a server with Docker. There is nothing to build:
 
 ```bash
-mkdir -p /opt/dental-erp && cd /opt/dental-erp
-curl -fsSLO https://raw.githubusercontent.com/abinauv/dental-erp/main/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/abinauv/dental-erp/main/.env.production.example -o .env
+mkdir -p /opt/dentalmedic && cd /opt/dentalmedic
+curl -fsSLO https://raw.githubusercontent.com/abinauv/dentalmedic/main/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/abinauv/dentalmedic/main/.env.production.example -o .env
 # fill in .env (each required value says how to generate it), then:
 docker compose up -d
 ```
 
-This pulls the published image from `ghcr.io/abinauv/dental-erp`, waits for
+This pulls the published image from `ghcr.io/abinauv/dentalmedic`, waits for
 MySQL, applies the database migrations and starts the app on port 3000. Open it
 and sign up to create your clinic and its admin account. Add
 `-f docker-compose.caddy.yml` for HTTPS with automatic certificates.
@@ -161,7 +161,7 @@ email, backups and restores, upgrades and troubleshooting.
 ### Try it or develop locally
 
 ```bash
-git clone https://github.com/abinauv/dental-erp.git && cd dental-erp
+git clone https://github.com/abinauv/dentalmedic.git && cd dentalmedic
 npm install && cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d   # MySQL, Redis, MinIO, Mailpit
 npx prisma migrate deploy && npx prisma db seed  # schema and a demo clinic
@@ -204,18 +204,18 @@ Email and SMS are set up per clinic in **Settings → Communications**; the
 
 ## Documentation
 
-| Guide                                    | What it covers                                               |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| [Self-hosting](SELF_HOSTING.md)          | Installing, HTTPS, email, backups, upgrades, troubleshooting |
-| [Development](docs/DEVELOPMENT.md)       | Running from source, the dev services, scripts, tests        |
-| [File storage](docs/STORAGE.md)          | Local disk or S3, and moving between them                    |
-| [Localization](docs/LOCALIZATION.md)     | Languages, tax systems, translating the UI and API messages  |
-| [Infrastructure](docs/INFRASTRUCTURE.md) | How DentalERP is packaged and deployed, and what comes next  |
-| [Changelog](CHANGELOG.md)                | What changed in each release, and how to upgrade             |
+| Guide                                    | What it covers                                                |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| [Self-hosting](SELF_HOSTING.md)          | Installing, HTTPS, email, backups, upgrades, troubleshooting  |
+| [Development](docs/DEVELOPMENT.md)       | Running from source, the dev services, scripts, tests         |
+| [File storage](docs/STORAGE.md)          | Local disk or S3, and moving between them                     |
+| [Localization](docs/LOCALIZATION.md)     | Languages, tax systems, translating the UI and API messages   |
+| [Infrastructure](docs/INFRASTRUCTURE.md) | How DentalMedic is packaged and deployed, and what comes next |
+| [Changelog](CHANGELOG.md)                | What changed in each release, and how to upgrade              |
 
 ## FAQ
 
-**Is DentalERP really free?**
+**Is DentalMedic really free?**
 Yes. It is open source under the MIT license: you can use it in any number of
 clinics, change it and redistribute it, without fees or limits on patients,
 staff or features.
@@ -235,7 +235,7 @@ is available in English (India and US) and German, and more languages can be
 added; see [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 
 **Where is patient data stored, and is it secure?**
-On your own server, in your own MySQL database: DentalERP is self-hosted, so no
+On your own server, in your own MySQL database: DentalMedic is self-hosted, so no
 patient data goes to a third party unless you turn on an integration such as an
 AI provider. Access is role-based, every change to clinic records and every
 sign-in is audit-logged, payment-gateway credentials are encrypted, and every
@@ -252,7 +252,7 @@ No. They are optional and off until you add an API key for OpenRouter,
 Anthropic or AWS Bedrock. The rest of the app works without them.
 
 **How do I upgrade?**
-Back up, change `DENTAL_ERP_VERSION` in `.env`, then `docker compose pull` and
+Back up, change `DENTAL_MEDIC_VERSION` in `.env`, then `docker compose pull` and
 `docker compose up -d`. Database migrations run automatically. The
 [changelog](CHANGELOG.md) lists anything to check before each upgrade.
 
@@ -263,7 +263,7 @@ Contributions are welcome: bug reports, fixes, translations and features. Read
 then open an issue or a pull request. Please follow the
 [code of conduct](CODE_OF_CONDUCT.md).
 
-If DentalERP is useful to your clinic, a ⭐ on GitHub helps other clinics find it.
+If DentalMedic is useful to your clinic, a ⭐ on GitHub helps other clinics find it.
 
 ## Security
 
@@ -272,7 +272,7 @@ Please do **not** report security vulnerabilities in public issues. Follow the
 
 ## License
 
-DentalERP is released under the [MIT License](LICENSE).
+DentalMedic is released under the [MIT License](LICENSE).
 
 ## Acknowledgments
 
@@ -282,4 +282,4 @@ Built on [Next.js](https://nextjs.org/), [Prisma](https://www.prisma.io/),
 [Recharts](https://recharts.org/), with thanks to everyone who has reported
 issues and contributed code.
 
-[![Star history chart](https://api.star-history.com/svg?repos=abinauv/dental-erp&type=Date)](https://star-history.com/#abinauv/dental-erp&Date)
+[![Star history chart](https://api.star-history.com/svg?repos=abinauv/dentalmedic&type=Date)](https://star-history.com/#abinauv/dentalmedic&Date)

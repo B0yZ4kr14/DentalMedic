@@ -3,7 +3,7 @@ import type { SMSPayload } from '@/lib/services/sms.service'
 
 // The single BullMQ queue name. One queue with several named jobs keeps the
 // Redis footprint small; the job name selects the handler below.
-export const QUEUE_NAME = 'dental-erp-jobs'
+export const QUEUE_NAME = 'dentalmedic-jobs'
 
 // Job name → payload shape. Adding a job here is a type error until a handler
 // is registered in `jobHandlers`.

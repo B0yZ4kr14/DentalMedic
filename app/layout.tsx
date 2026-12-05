@@ -10,8 +10,8 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: {
-    default: 'DentalERP - Open Source Dental Hospital Management Software India',
-    template: '%s | DentalERP',
+    default: 'DentalMedic - Open Source Dental Hospital Management Software India',
+    template: '%s | DentalMedic',
   },
   description:
     'Free open-source dental clinic management software for India. Patient records, appointment scheduling, GST billing, inventory, AI-powered treatment planning, insurance claims, tele-dentistry. Built for Indian dental hospitals and clinics.',
@@ -43,14 +43,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    title: 'DentalERP - Open Source Dental Hospital Management Software',
+    title: 'DentalMedic - Open Source Dental Hospital Management Software',
     description:
       'Free, AI-powered dental clinic management system built for Indian dental hospitals. Patient records, GST billing, appointments, inventory, insurance, tele-dentistry and more.',
-    siteName: 'DentalERP',
+    siteName: 'DentalMedic',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DentalERP - Open Source Dental Hospital Management Software',
+    title: 'DentalMedic - Open Source Dental Hospital Management Software',
     description:
       'Free, AI-powered dental clinic management system for India. 16 AI skills, GST billing, patient portal, tele-dentistry.',
   },
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'DentalERP',
+    title: 'DentalMedic',
   },
 }
 

@@ -6,10 +6,10 @@ import { mariadbPoolConfig } from '@/lib/database-url'
 
 describe('mariadbPoolConfig', () => {
   it('maps a plain URL with the driver defaults Prisma used', () => {
-    expect(mariadbPoolConfig('mysql://dental:secret@mysql:3306/dental_erp')).toEqual({
+    expect(mariadbPoolConfig('mysql://dental:secret@mysql:3306/dental_medic')).toEqual({
       user: 'dental',
       password: 'secret',
-      database: 'dental_erp',
+      database: 'dental_medic',
       host: 'mysql',
       port: 3306,
       acquireTimeout: 10_000,

@@ -15,8 +15,8 @@ const SCOPES = ['offline_access', 'Calendars.ReadWrite', 'User.Read']
 
 // Public "PS_PUBLIC_STRINGS" namespace for a named extended property. Tags each
 // event with the originating appointment id, matching the Google provider's
-// extendedProperties.private.dentalErpAppointmentId marker.
-const APPT_PROP_ID = 'String {00020329-0000-0000-C000-000000000046} Name dentalErpAppointmentId'
+// extendedProperties.private.dentalMedicAppointmentId marker.
+const APPT_PROP_ID = 'String {00020329-0000-0000-C000-000000000046} Name dentalMedicAppointmentId'
 
 function getClientId() {
   return process.env.OUTLOOK_CALENDAR_CLIENT_ID || ''
@@ -197,7 +197,7 @@ export async function createCalendarEvent(
         `Doctor: ${appointment.doctorName}`,
         `Type: ${appointment.appointmentType}`,
         appointment.chiefComplaint ? `Chief Complaint: ${appointment.chiefComplaint}` : '',
-        `\nManaged by DentalERP`,
+        `\nManaged by DentalMedic`,
       ]
         .filter(Boolean)
         .join('\n'),

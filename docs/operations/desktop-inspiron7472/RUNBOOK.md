@@ -1,6 +1,6 @@
-# Runbook — DentalERP no desktop-inspiron7472
+# Runbook — DentalMedic no desktop-inspiron7472
 
-**Versão documental:** 1.0.0 · **Referência:** [relatório da implantação](README.md).
+**Versão documental:** 1.1.0 · **Referência:** [relatório da implantação](README.md).
 
 Os comandos abaixo usam o wrapper e os scripts instalados nesta máquina. Execute
 com o usuário `abilidebob`; `~` designa `/home/abilidebob`. Não use os comandos de
@@ -17,20 +17,20 @@ ssh desktop-inspiron7472
 No alvo:
 
 ```sh
-command -v dental-erp
-dental-erp version
-dental-erp status
+command -v dentalmedic
+dentalmedic version
+dentalmedic status
 curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3100/api/ready
 ```
 
 O estado esperado é `app`/`mysql` saudáveis, `migrate` encerrado com código 0 e
-readiness HTTP 200 com banco `ok`. `dental-erp status` retorna falha se readiness
+readiness HTTP 200 com banco `ok`. `dentalmedic status` retorna falha se readiness
 não passar. Banco sem porta publicada e app em `127.0.0.1:3100` são invariantes.
 
 A sessão de acompanhamento fica na estação de suporte, não no alvo:
 
 ```sh
-tmux attach -t dental-erp-deploy
+tmux attach -t dentalmedic-deploy
 ```
 
 ## Iniciar, abrir e parar
@@ -38,23 +38,23 @@ tmux attach -t dental-erp-deploy
 No alvo:
 
 ```sh
-dental-erp start
+dentalmedic start
 ```
 
-Na sessão gráfica do desktop, abra **DentalERP** pelo menu ou execute:
+Na sessão gráfica do desktop, abra **DentalMedic** pelo menu ou execute:
 
 ```sh
-dental-erp open
+dentalmedic open
 ```
 
 O wrapper espera readiness e abre <http://localhost:3100> em perfil Chrome
 exclusivo. Abrir por SSH sem o ambiente gráfico não equivale ao teste do menu.
 A URL `localhost` do alvo não é o `localhost` da estação de suporte.
 
-Para parar apenas os serviços DentalERP, em janela de manutenção:
+Para parar apenas os serviços DentalMedic, em janela de manutenção:
 
 ```sh
-dental-erp stop
+dentalmedic stop
 ```
 
 O wrapper usa `operation.lock` e `flock -w 180` para serializar suas operações de
@@ -69,12 +69,12 @@ um trap tenta reiniciá-la ao terminar, inclusive em caso de erro; confirme a
 readiness depois. O banco precisa estar disponível. Planeje a pausa com a clínica.
 
 ```sh
-dental-erp backup
-dental-erp status
+dentalmedic backup
+dentalmedic status
 ```
 
 O wrapper cria um diretório novo `snapshot.bak.YYYYMMDD-HHMMSS`, 0700, sob
-`~/.local/share/dental-erp/backups/`. Usa dump lógico transacional, inclui routines
+`~/.local/share/dentalmedic/backups/`. Usa dump lógico transacional, inclui routines
 e triggers, copia uploads/configuração/fonte/launcher e grava `SHA256SUMS`.
 O sucesso do comando não substitui a conferência de checksums e recuperação.
 
@@ -90,7 +90,7 @@ O sucesso do comando não substitui a conferência de checksums e recuperação.
 Exemplo somente de leitura para o snapshot completo já verificado:
 
 ```sh
-cd "$HOME/.local/share/dental-erp/backups/snapshot.bak.20261205-065137"
+cd "$HOME/.local/share/dentalmedic/backups/snapshot.bak.20261205-065137"
 sha256sum --check SHA256SUMS
 ```
 
@@ -104,7 +104,7 @@ O seguinte comando é um **teste com criação de container**, não um diagnóst
 somente de leitura. Consome memória/disco temporários; coordenar sua execução:
 
 ```sh
-python3 "$HOME/.config/dental-erp/restore-check.py"
+python3 "$HOME/.config/dentalmedic/restore-check.py"
 ```
 
 O script seleciona o snapshot de nome mais recente, verifica seus checksums,
@@ -143,10 +143,10 @@ antigo sobre banco ativo e não executar `chown -R` nos dados para resolver aces
 Em janela aprovada, no alvo:
 
 ```sh
-dental-erp backup
-dental-erp stop
+dentalmedic backup
+dentalmedic stop
 stamp=$(date +%Y%m%d-%H%M%S)
-launcher="$HOME/.local/share/applications/dental-erp.desktop"
+launcher="$HOME/.local/share/applications/dentalmedic.desktop"
 test -f "$launcher" && test ! -e "$launcher.bak.$stamp" && mv -- "$launcher" "$launcher.bak.$stamp"
 update-desktop-database "$HOME/.local/share/applications"
 ```
@@ -160,13 +160,13 @@ kbuildsycoca5 --noincremental
 Isso retira o atalho e para o app/banco, mas preserva fonte, configurações, dados,
 perfil do navegador, imagem e snapshots. Para retomar, escolher explicitamente o
 launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
-`dental-erp start`. Não escolher arquivo de backup por glob indiscriminado.
+`dentalmedic start`. Não escolher arquivo de backup por glob indiscriminado.
 
 ## Troubleshooting e manutenção
 
 - **DNS no build:** falha Alpine `EAI_AGAIN` foi corrigida somente com
   `build.network: host`. Não trocar a rede do runtime nem o Docker daemon como
-  atalho. Logs privados: `~/.config/dental-erp/build.log` e seu backup.
+  atalho. Logs privados: `~/.config/dentalmedic/build.log` e seu backup.
 - **Janela não abre:** confirmar sessão KDE/X11 e perfil exclusivo. O wrapper já
   inclui `--no-first-run --no-default-browser-check`; não desabilitar sandbox ou
   encerrar o Chrome pessoal indiscriminadamente.

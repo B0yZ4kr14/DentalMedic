@@ -7,7 +7,7 @@ original India-coupling baseline; where they describe the pre-extraction state
 ("still a literal", "still India-shaped"), read that as the starting point, not
 today's. API error messages are translated too (§5).
 
-DentalERP was built for Indian dental clinics, and that assumption is not confined
+DentalMedic was built for Indian dental clinics, and that assumption is not confined
 to display strings — it reaches into the invoice schema, the tax maths and the seed
 data. This document maps what is actually India-specific today, proposes an
 architecture, and suggests an order of work.

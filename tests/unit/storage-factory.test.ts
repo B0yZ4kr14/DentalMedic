@@ -19,7 +19,7 @@ describe('createStorage — driver selection', () => {
     // is an explicit act, because the files do not follow on their own.
     const driver = createStorage({
       S3_ENDPOINT: 'http://localhost:9000',
-      S3_BUCKET: 'dental-erp-uploads',
+      S3_BUCKET: 'dentalmedic-uploads',
     })
     expect(driver).toBeInstanceOf(LocalStorageDriver)
   })
@@ -30,9 +30,9 @@ describe('createStorage — driver selection', () => {
   })
 
   it('selects s3 when asked', () => {
-    expect(createStorage({ STORAGE_DRIVER: 's3', S3_BUCKET: 'dental-erp-uploads' })).toBeInstanceOf(
-      S3StorageDriver
-    )
+    expect(
+      createStorage({ STORAGE_DRIVER: 's3', S3_BUCKET: 'dentalmedic-uploads' })
+    ).toBeInstanceOf(S3StorageDriver)
   })
 
   it('tolerates case and surrounding whitespace', () => {
@@ -56,11 +56,11 @@ describe('createStorage — driver selection', () => {
   it('passes S3 settings through, including path-style addressing', () => {
     const driver = createStorage({
       STORAGE_DRIVER: 's3',
-      S3_BUCKET: 'dental-erp-uploads',
+      S3_BUCKET: 'dentalmedic-uploads',
       S3_ENDPOINT: 'http://localhost:9000',
       S3_REGION: 'ap-south-1',
-      S3_ACCESS_KEY: 'dentalerp',
-      S3_SECRET_KEY: 'dentalerp123',
+      S3_ACCESS_KEY: 'dentalmedic',
+      S3_SECRET_KEY: 'dentalmedic123',
       S3_FORCE_PATH_STYLE: 'true',
     })
     expect(driver).toBeInstanceOf(S3StorageDriver)

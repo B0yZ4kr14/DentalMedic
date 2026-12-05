@@ -40,11 +40,11 @@ const { InvalidStorageKeyError } = await import('@/lib/storage/keys')
 
 function makeDriver(overrides: Record<string, any> = {}) {
   return new S3StorageDriver({
-    bucket: 'dental-erp-uploads',
+    bucket: 'dentalmedic-uploads',
     region: 'us-east-1',
     endpoint: 'http://localhost:9000',
-    accessKeyId: 'dentalerp',
-    secretAccessKey: 'dentalerp123',
+    accessKeyId: 'dentalmedic',
+    secretAccessKey: 'dentalmedic123',
     forcePathStyle: true,
     ...overrides,
   })
@@ -87,7 +87,7 @@ describe('S3StorageDriver — configuration', () => {
       region: 'us-east-1',
       endpoint: 'http://localhost:9000',
       forcePathStyle: true,
-      credentials: { accessKeyId: 'dentalerp', secretAccessKey: 'dentalerp123' },
+      credentials: { accessKeyId: 'dentalmedic', secretAccessKey: 'dentalmedic123' },
     })
   })
 
@@ -138,7 +138,7 @@ describe('S3StorageDriver — put', () => {
     const command = mockSend.mock.calls[0][0]
     expect(command.commandName).toBe('Put')
     expect(command.input).toMatchObject({
-      Bucket: 'dental-erp-uploads',
+      Bucket: 'dentalmedic-uploads',
       Key: 'hosp-1/documents/x.png',
       ContentType: 'image/png',
     })
@@ -229,7 +229,7 @@ describe('S3StorageDriver — delete and exists', () => {
 
     const command = mockSend.mock.calls[0][0]
     expect(command.commandName).toBe('Delete')
-    expect(command.input).toMatchObject({ Bucket: 'dental-erp-uploads', Key: 'hosp-1/x.png' })
+    expect(command.input).toMatchObject({ Bucket: 'dentalmedic-uploads', Key: 'hosp-1/x.png' })
   })
 
   it('reports existence via HeadObject', async () => {
@@ -262,7 +262,7 @@ describe('S3StorageDriver — getSignedUrl', () => {
     expect(url).toBe('https://signed.example/x')
     const [, command, options] = mockPresign.mock.calls[0]
     expect(command.commandName).toBe('Get')
-    expect(command.input).toMatchObject({ Bucket: 'dental-erp-uploads', Key: 'hosp-1/x.png' })
+    expect(command.input).toMatchObject({ Bucket: 'dentalmedic-uploads', Key: 'hosp-1/x.png' })
     expect(options).toEqual({ expiresIn: 300 })
   })
 
