@@ -25,7 +25,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 | Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
 | Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
 | Aplicativo e versão           | DentalMedic 3.2.0                                                         |
-| Origem                        | <https://github.com/abinauv/dentalmedic.git>                              |
+| Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                            |
 | Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
 | Commit-base da fonte          | `b3fb958a277a210af107531fb8b636007c92fd92`                                |
 | Imagem construída             | `dentalmedic-local:source-b3fb958a277a`                                   |

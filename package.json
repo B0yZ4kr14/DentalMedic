@@ -30,11 +30,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abinauv/dentalmedic.git"
+    "url": "https://github.com/B0yZ4kr14/DentalMedic.git"
   },
-  "homepage": "https://github.com/abinauv/dentalmedic",
+  "homepage": "https://github.com/B0yZ4kr14/DentalMedic",
   "bugs": {
-    "url": "https://github.com/abinauv/dentalmedic/issues"
+    "url": "https://github.com/B0yZ4kr14/DentalMedic/issues"
   },
   "scripts": {
     "dev": "next dev",

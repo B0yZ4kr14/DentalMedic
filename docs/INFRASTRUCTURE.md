@@ -143,7 +143,7 @@ See [`STORAGE.md`](STORAGE.md) for how to choose a driver and how to migrate.
 
 Published container images, a production Compose stack, and documentation good enough that someone can self-host without reading the source. This is the point at which the self-hosting story is coherent, which is why it is the natural place to stop and reassess.
 
-Tagging `v*` builds `linux/amd64` and `linux/arm64` on native runners and publishes one manifest to `ghcr.io/abinauv/dentalmedic`. Deploying is four commands and needs no checkout, no Node.js and no build step — see [`SELF_HOSTING.md`](../SELF_HOSTING.md).
+Tagging `v*` builds `linux/amd64` and `linux/arm64` on native runners and publishes one manifest to `ghcr.io/b0yz4kr14/dentalmedic`. Deploying is four commands and needs no checkout, no Node.js and no build step — see [`SELF_HOSTING.md`](../SELF_HOSTING.md).
 
 Three decisions worth knowing:
 
