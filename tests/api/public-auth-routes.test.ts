@@ -222,7 +222,7 @@ describe('POST /api/public/signup', () => {
     vi.mocked(prisma.$transaction).mockImplementation(async (fn) => fn(mockTx as any))
 
     let last = null
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 32; i++) {
       last = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
     }
 

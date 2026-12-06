@@ -11,6 +11,26 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.6.4] - 2026-12-06
+
+The sign-up quota of 3.6.3 was tight enough to block the installation's own
+routine.
+
+### Fixed
+
+- **The public sign-up now allows thirty registrations an hour** per client
+  address, instead of ten. Ten was close enough to the installation's own
+  smoke test that a routine check could be refused; thirty still stops a
+  flood (thirty clinics an hour, each with an administrator and a hashed
+  password) without getting in the way. The counter lives in the app
+  process, so it starts fresh on every restart.
+
+### Changed
+
+- The installation's smoke test now says what is wrong when the sign-up
+  answers 429, instead of failing every step that follows with a confusing
+  "unauthorized".
+
 ## [3.6.3] - 2026-12-06
 
 Every API route audited for authentication and tenant isolation. Two holes
