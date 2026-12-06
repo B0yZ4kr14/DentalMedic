@@ -1,6 +1,6 @@
 # DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.4.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.5.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
 
 Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
@@ -131,6 +131,19 @@ a causa e a correcção, resumidas:
 A release 3.3.1 inclui um teste de regressão
 (`tests/unit/onboarding-route.test.ts`) que falha se o assistente voltar ao
 grupo `(dashboard)`.
+
+## Clínica installda e estado do _onboarding_
+
+A instalação tem uma clínica: `E. Smith Odontologia`
+(`anarcoxd@tuta.io`, plano `SELF_HOSTED`, sem limite de utentes), com um
+administrador de clínica. O _onboarding_ foi concluído em 06/12/2026 com dados
+de teste — morada `1 Test Street`, cidade `Chennai`, estado `Tamil Nadu`,
+pincode `600001` e o horário por omissão do assistente. São valores de
+ensaio, escolhidos pelo responsável da instalação, e **alteráveis em
+Definições**; as facturas passam a incluir esta morada.
+
+Sem SMTP configurado, nenhum e-mail sai desta instalação: a validação de
+conta e a recuperação de palavra-passe não chegam a ninguém.
 
 ## Inventário inicial e serviços preservados
 
