@@ -3173,6 +3173,8 @@
       "emailCardDesc": "Configure your email server (Hostinger, Gmail, etc.)",
       "enableEmail": "Enable Email",
       "enableEmailHint": "Turn on/off email communication",
+      "emailDisabledTitle": "E-mail is switched off on this installation",
+      "emailDisabledHint": "This installation sends no e-mail: the settings below are kept, but nothing is sent until the administrator turns e-mail back on.",
       "smtpHeading": "SMTP Server Configuration",
       "smtpHost": "SMTP Host",
       "smtpPort": "SMTP Port",

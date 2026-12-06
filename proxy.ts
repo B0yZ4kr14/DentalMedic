@@ -20,16 +20,7 @@ const roleRoutes: Record<string, string[]> = {
 // the staff session: patients have their own cookie, issued by the OTP flow and
 // checked in app/portal/(secure)/layout.tsx. Gating them here sent patients to
 // the staff login page, which made the portal unreachable entirely.
-const publicRoutes = [
-  '/login',
-  '/forgot-password',
-  '/reset-password',
-  '/signup',
-  '/verify-email',
-  '/invite/accept',
-  '/portal',
-  '/pay',
-]
+const publicRoutes = ['/login', '/forgot-password', '/reset-password', '/signup', '/portal', '/pay']
 
 // Read the full session (incl. role) for role-gated prefixes. getSessionCookie
 // is presence-only, so role checks need the session itself. This runs only on

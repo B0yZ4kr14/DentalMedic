@@ -264,17 +264,17 @@ describe('email: a separate log body', () => {
       hospitalId: 'h1',
       to: 'p@example.com',
       subject: 'Invite',
-      body: '<a href="/invite/accept?token=SECRET">Accept</a>',
-      logBody: '<a href="/invite/accept?token=[removed]">Accept</a>',
+      body: '<a href="/portal/records?token=SECRET">Accept</a>',
+      logBody: '<a href="/portal/records?token=[removed]">Accept</a>',
     })
 
     expect(prisma.emailLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        body: '<a href="/invite/accept?token=[removed]">Accept</a>',
+        body: '<a href="/portal/records?token=[removed]">Accept</a>',
       }),
     })
     expect(h.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ html: '<a href="/invite/accept?token=SECRET">Accept</a>' })
+      expect.objectContaining({ html: '<a href="/portal/records?token=SECRET">Accept</a>' })
     )
   })
 

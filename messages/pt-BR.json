@@ -3173,6 +3173,8 @@
       "emailCardDesc": "Configure seu servidor de e-mail (Hostinger, Gmail etc.)",
       "enableEmail": "Ativar e-mail",
       "enableEmailHint": "Ative ou desative a comunicação por e-mail",
+      "emailDisabledTitle": "O e-mail está desativado nesta instalação",
+      "emailDisabledHint": "Esta instalação não envia e-mails: as configurações abaixo são mantidas, mas nada é enviado até o administrador voltar a ativar o e-mail.",
       "smtpHeading": "Configuração do servidor SMTP",
       "smtpHost": "Endereço do servidor SMTP",
       "smtpPort": "Porta SMTP",

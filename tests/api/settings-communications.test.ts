@@ -76,6 +76,15 @@ describe('Settings Communications API', () => {
       const res = await mod.GET(makeGetRequest())
       expect(res.status).toBe(401)
     })
+
+    it('tells the page whether this installation sends e-mail', async () => {
+      ;(prisma.setting.findMany as any).mockResolvedValue([])
+      ;(prisma.setting.findUnique as any).mockResolvedValue(null)
+
+      const res = await mod.GET(makeGetRequest())
+      const body = await res.json()
+      expect(body.emailEnabled).toBe(true)
+    })
   })
 
   describe('POST /api/settings/communications', () => {
@@ -143,6 +152,42 @@ describe('Settings Communications API', () => {
       })
       const res = await mod.POST(makePostRequest({ type: 'sms', settings: {} }))
       expect(res.status).toBe(401)
+    })
+
+    // An installation with e-mail switched off sends nothing: storing SMTP
+    // settings would only leave a password in the database that no message
+    // will ever use.
+    it('refuses to save e-mail settings when the installation sends no e-mail', async () => {
+      const previous = process.env.EMAIL_ENABLED
+      process.env.EMAIL_ENABLED = 'false'
+      try {
+        const res = await mod.POST(
+          makePostRequest({
+            type: 'email',
+            settings: { smtp_host: 'smtp.test.com', smtp_password: 'secret' },
+          })
+        )
+        expect(res.status).toBe(400)
+        expect(prisma.setting.upsert).not.toHaveBeenCalled()
+      } finally {
+        if (previous === undefined) delete process.env.EMAIL_ENABLED
+        else process.env.EMAIL_ENABLED = previous
+      }
+    })
+
+    it('still saves SMS settings when e-mail is switched off', async () => {
+      const previous = process.env.EMAIL_ENABLED
+      process.env.EMAIL_ENABLED = 'false'
+      try {
+        ;(prisma.setting.upsert as any).mockResolvedValue({})
+        const res = await mod.POST(
+          makePostRequest({ type: 'sms', settings: { gateway: 'twilio', enabled: true } })
+        )
+        expect(res.status).toBe(200)
+      } finally {
+        if (previous === undefined) delete process.env.EMAIL_ENABLED
+        else process.env.EMAIL_ENABLED = previous
+      }
     })
   })
 })

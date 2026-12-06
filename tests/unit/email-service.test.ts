@@ -25,6 +25,11 @@ vi.mock('@/lib/prisma', () => {
     patientCommunicationPreference: {
       findUnique: vi.fn(),
     },
+    patient: {
+      // The patient named in a send has to belong to the clinic that sends
+      // it; the default mock says it does.
+      findFirst: vi.fn().mockResolvedValue({ id: 'pat-1' }),
+    },
     communicationTemplate: {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
@@ -116,6 +121,44 @@ describe('EmailService - Communication Preferences', () => {
     expect(prisma.emailLog.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ patientId: 'pat-1' }) })
     )
+  })
+
+  // The patient named in a send comes from the caller. It has to be a patient
+  // of the clinic that sends, or the log row points across the tenant line.
+  it('refuses a patient of another clinic', async () => {
+    const { emailService } = emailServiceModule
+    vi.mocked(prisma.patient.findFirst).mockResolvedValue(null)
+
+    await expect(
+      emailService.sendEmail({
+        hospitalId: 'hosp-1',
+        to: 'test@example.com',
+        subject: 'Reminder',
+        body: 'Hi',
+        patientId: 'pat-of-another-clinic',
+      })
+    ).rejects.toThrow('Patient not found')
+    expect(prisma.emailLog.create).not.toHaveBeenCalled()
+  })
+
+  it('looks the patient up within the clinic that sends', async () => {
+    const { emailService } = emailServiceModule
+    vi.mocked(prisma.patient.findFirst).mockResolvedValue({ id: 'pat-1' })
+    vi.mocked(prisma.emailLog.create).mockResolvedValue({ id: 'email-1' } as any)
+
+    await emailService.sendEmail({
+      hospitalId: 'hosp-1',
+      to: 'test@example.com',
+      subject: 'Reminder',
+      body: 'Hi',
+      patientId: 'pat-1',
+      scheduledFor: new Date(Date.now() + 3600_000),
+    })
+
+    expect(prisma.patient.findFirst).toHaveBeenCalledWith({
+      where: { id: 'pat-1', hospitalId: 'hosp-1' },
+      select: { id: true },
+    })
   })
 })
 
@@ -274,7 +317,7 @@ describe('EmailService - generateEmailHTML', () => {
 
     vi.mocked(prisma.setting.findFirst).mockResolvedValue(null)
 
-    const html = await emailService.generateEmailHTML('<p>Hello World</p>')
+    const html = await emailService.generateEmailHTML('<p>Hello World</p>', 'hosp-1')
 
     expect(html).toContain('<!DOCTYPE html>')
     expect(html).toContain('<p>Hello World</p>')
@@ -289,7 +332,7 @@ describe('EmailService - generateEmailHTML', () => {
       value: '<p>Best regards, The Team</p>',
     } as any)
 
-    const html = await emailService.generateEmailHTML('<p>Content</p>')
+    const html = await emailService.generateEmailHTML('<p>Content</p>', 'hosp-1')
 
     expect(html).toContain('Best regards, The Team')
   })
@@ -299,10 +342,24 @@ describe('EmailService - generateEmailHTML', () => {
 
     vi.mocked(prisma.setting.findFirst).mockResolvedValue(null)
 
-    const html = await emailService.generateEmailHTML('')
+    const html = await emailService.generateEmailHTML('', 'hosp-1')
 
     expect(html).toContain('<!DOCTYPE html>')
     expect(html).toContain('class="content"')
+  })
+
+  // The signature is a clinic setting: reading it for every clinic would put
+  // one clinic's signature in another clinic's e-mails.
+  it('reads the signature for the clinic that sends the message', async () => {
+    const { emailService } = emailServiceModule
+
+    vi.mocked(prisma.setting.findFirst).mockResolvedValue(null)
+
+    await emailService.generateEmailHTML('<p>Content</p>', 'hosp-1')
+
+    expect(prisma.setting.findFirst).toHaveBeenCalledWith({
+      where: { key: 'email.signature', hospitalId: 'hosp-1' },
+    })
   })
 })
 

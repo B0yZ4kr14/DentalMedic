@@ -105,7 +105,8 @@ class CommunicationTriggersService {
 
           if (emailTemplate) {
             const body = await emailService.generateEmailHTML(
-              templateService.replaceVariables(emailTemplate.content, variables)
+              templateService.replaceVariables(emailTemplate.content, variables),
+              appointment.hospitalId
             )
 
             await emailService.sendEmail({

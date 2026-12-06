@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { exchangeCodeForTokens, listCalendars } from '@/lib/services/outlook-calendar'
+import { readOAuthState } from '@/lib/oauth-state'
 import { logger } from '@/lib/logger'
 
 // GET /api/integrations/outlook-calendar/callback — OAuth callback
@@ -19,13 +20,21 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(new URL('/settings/integrations?error=missing_params', req.url))
     }
 
-    // Decode state
-    let userId: string, hospitalId: string
-    try {
-      const decoded = JSON.parse(Buffer.from(state, 'base64url').toString())
-      userId = decoded.userId
-      hospitalId = decoded.hospitalId
-    } catch {
+    // The state is only trusted if this server signed it: it names the user
+    // the authorisation was started for, and it expires (lib/oauth-state.ts).
+    const payload = readOAuthState(state)
+    if (!payload) {
+      return NextResponse.redirect(new URL('/settings/integrations?error=invalid_state', req.url))
+    }
+    const { userId, hospitalId } = payload
+
+    // The signed state names a user and a clinic; make sure they still go
+    // together before a token is stored against them.
+    const user = await prisma.user.findFirst({
+      where: { id: userId, hospitalId },
+      select: { id: true },
+    })
+    if (!user) {
       return NextResponse.redirect(new URL('/settings/integrations?error=invalid_state', req.url))
     }
 
