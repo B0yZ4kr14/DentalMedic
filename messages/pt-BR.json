@@ -2017,7 +2017,8 @@
         "present": "Dentes presentes",
         "caries": "Cárie",
         "filled": "Obturado",
-        "missing": "Ausente"
+        "missing": "Ausente",
+        "primaryTeeth": "{count} dentes de leite com achados"
       },
       "dialog": {
         "title": "Dente {number} - {name}",

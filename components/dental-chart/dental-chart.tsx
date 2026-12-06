@@ -439,6 +439,14 @@ export function DentalChart({ patientId }: DentalChartProps) {
           </Card>
         </div>
 
+        {/* Findings on deciduous teeth sit outside the permanent dentition the
+            grid draws, so they are reported here rather than left invisible. */}
+        {summary.primaryTeeth > 0 && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {t('summary.primaryTeeth', { count: summary.primaryTeeth })}
+          </p>
+        )}
+
         {/* DMFT index */}
         <Card className="mt-4">
           <CardHeader>

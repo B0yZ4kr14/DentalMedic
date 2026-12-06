@@ -2017,7 +2017,8 @@
         "present": "Vorhandene Zähne",
         "caries": "Karies",
         "filled": "Gefüllt",
-        "missing": "Fehlend"
+        "missing": "Fehlend",
+        "primaryTeeth": "{count} Milchzähne mit Befunden"
       },
       "dialog": {
         "title": "Zahn {number} – {name}",

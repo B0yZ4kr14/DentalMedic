@@ -11,6 +11,18 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-06
+
+Shows the findings recorded on deciduous teeth instead of computing them and
+leaving them out of sight.
+
+### Fixed
+
+- The chart counted the findings on primary teeth (`primaryTeeth`) but never
+  displayed them, so a finding recorded on a deciduous tooth looked like it
+  had gone missing. The count now appears under the summary, in the language
+  of the clinic.
+
 ## [3.5.0] - 2026-12-06
 
 Adds Brazilian Portuguese as a first-class locale and closes two gaps in the
