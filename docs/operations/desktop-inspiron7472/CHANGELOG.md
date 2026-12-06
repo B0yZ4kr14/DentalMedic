@@ -2,6 +2,66 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.8.0 — 2026-12-06
+
+Duas releases Successivas: a autenticação passou a ser **inteiramente local** e a
+instalação deixou de depender de correio. **Sem alteração de esquema e sem
+migração de dados** — a tabela `StaffInvite` ficou na base de dados, sem uso,
+como as outras tabelas vestigiais.
+
+- **3.6.0 — `de3019c3af90`** (`dentalmedic-local:source-de3019c3af90`, manifesto
+  de 917 ficheiros). O Better Auth deixou de receber `sendResetPassword`: o
+  pedido de recuperação de palavra-passe responde **400
+  `RESET_PASSWORD_DISABLED`** e nenhum link de reposição pode sair. O
+  e-mail de verificação do registo público desapareceu — a página que cria a
+  clínica inicia a sessão e abre o painel. Os **convites** saíram de vez
+  (página, rotas, aceitação e entrada do menu): um colaborador passa a ser
+  criado em _Equipa › Novo_ com uma senha temporária, que ele próprio muda à
+  primeira entrada, exatamente como o administrador já repunha uma senha.
+  `/forgot-password` e `/reset-password` deixaram de pedir um e-mail e dizem
+  agora quem define a senha: o administrador da clínica.
+- **3.6.1 — `52798f6c281b`** (`dentalmedic-local:source-52798f6c281b`, manifesto
+  de 917 ficheiros). O guia de configuração continuava a ensinar "Convidar
+  equipa por e-mail" — uma página que a 3.6.0 tinha removido — e a versão
+  **alemã nunca traduziu esse guia**. Passa a explicar como o administrador
+  repõe a senha de alguém, nos quatro idiomas. A secção do correio do mesmo
+  guia diz agora para que serve o e-mail (só notificações) e que a clínica
+  pode correr com `EMAIL_ENABLED=false`.
+- **A instalação ficou sem correio.** O `app.env` tem `EMAIL_ENABLED="false"` e
+  **nenhuma** variável `SMTP_*` (backup do ficheiro em
+  `~/.config/dentalmedic/app.env.bak.noemail-20261206-144418`). As
+  notificações que dependeriam de correio são ignoradas, as mensagens
+  agendadas são fechadas com a nota "Not sent: e-mail is disabled on this
+  installation." e um envio manual responde 400 ("O e-mail está desativado
+  nesta instalação"). O contentor **Mailpit foi removido** e com ele a porta
+  8025: já não há nada para capturar. A variável fica **ligada por omissão** —
+  uma instalação com SMTP e sem opinião continua a enviar.
+- **Validado no host, depois das duas releases:** `POST
+/api/auth/request-password-reset` → 400 `RESET_PASSWORD_DISABLED`;
+  `/api/staff-invites`, `/api/public/verify-email` e
+  `/api/public/invite/accept` → 404; `/verify-email` e `/invite/accept` → 404;
+  `/staff/invites` → página de "não encontrada"; `/forgot-password` e
+  `/reset-password` → 200; `POST /api/communications/email` → 400. O
+  **smoke test** passou inteiro (registo público → login → sessão →
+  onboarding → painel) e repôs a base de dados ao estado anterior.
+- **Validado em browser**, com a clínica em `pt-BR`: o guia mostra "Repor a
+  senha de um colaborador" (e não "Convidar"), a dica do `EMAIL_ENABLED=false`
+  aparece, a página de ajuda diz "Acesso à sua conta" e "Fale com o
+  administrador da clínica" **sem campo de e-mail e sem botão de envio**, o
+  link antigo responde "Este link já não é válido", o menu da equipa **não tem
+  "Convites"** e tem "Cadastrar colaborador". Nenhuma resposta ≥ 400.
+- Snapshots verificados antes de cada operação
+  (`snapshot.bak.20261206-144015` e `snapshot.bak.20261206-155118`);
+  reversões das releases em
+  `~/.config/dentalmedic/release-backup.bak.20261206-144027` e
+  `~/.config/dentalmedic/release-backup.bak.20261206-155132`.
+- Evidência saneada das operações:
+  [2026-12-06-local-only-auth-deploy.json](evidence/2026-12-06-local-only-auth-deploy.json)
+  e
+  [2026-12-06-setup-guide-fix-deploy.json](evidence/2026-12-06-setup-guide-fix-deploy.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.7.0 — 2026-12-06
 
 Release **3.5.2** implantada: os últimos literais fixos em inglês da

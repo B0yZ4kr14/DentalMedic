@@ -230,17 +230,32 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
   diagnóstico de rotina nem como atualizador genérico.
 - **Logs:** inspecionar localmente e sanear antes de compartilhar. Não imprimir
   `docker compose config` expandido, `.env`, dump SQL ou anexos em suporte externo.
-- **Correio sem SMTP real:** a instalação relay-a pelo **Mailpit**, um contentor
-  na rede `dentalmedic_default` com `127.0.0.1:1025` (SMTP) e `127.0.0.1:8025`
-  (interface web) publicadas — nada exposto na LAN. O Mailpit **captura** as
-  mensagens, não as entrega. Para ver as mensagens capturadas:
-  `curl -fsS http://127.0.0.1:8025/api/v1/messages?limit=5`. Para as remover:
-  `curl -fsS -X DELETE http://127.0.0.1:8025/api/v1/messages`. O pedido de
-  recuperação de palavra-passe tem limite de **3 por minuto** por IP: repetir
-  ensaios depressa devolve 429; esperar a janela. Para produção, substituir
-  `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`SMTP_FROM` em
-  `~/.config/dentalmedic/app.env` por credenciais reais e recriar o
-  contentor `app` — o contentor Mailpit pode então ser removido.
+- **Sem correio:** a instalação **não envia e-mails**. A autenticação é local
+  (endereço + palavra-passe) e o administrador da clínica define a senha de
+  cada colaborador; o `app.env` tem `EMAIL_ENABLED="false"` e **nenhuma**
+  variável `SMTP_*`. As notificações que dependeriam de correio são ignoradas
+  e as mensagens agendadas são fechadas com a nota "Not sent: e-mail is
+  disabled on this installation.". O contentor **Mailpit foi removido** (e com
+  ele a porta 8025): já não há nada para capturar.
+  - Se alguma vez for preciso voltar a enviar: pôr `EMAIL_ENABLED="true"` e as
+    variáveis `SMTP_*` em `~/.config/dentalmedic/app.env`, recriar o contentor
+    `app` e apontar o `SMTP_HOST` para um servidor SMTP real.
+
+    ```sh
+    docker compose --project-name dentalmedic -f ~/.config/dentalmedic/compose.yaml up -d --no-build app
+    ```
+
+    O Mailpit pode ser recriado como relé de captura:
+
+    ```sh
+    docker run -d --name dentalmedic-mailpit --network dentalmedic_default --network-alias mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:latest
+    ```
+
+  - O pedido de recuperação de palavra-passe **não existe**: o Better Auth
+    recusa-o com **400 `RESET_PASSWORD_DISABLED`**. Para repor a senha de
+    alguém, o administrador usa _Equipa › o colaborador › nova palavra-passe_
+    (a API `PATCH /api/staff/<id>`), e a pessoa é pedida para escolher a sua
+    na entrada seguinte.
 - **IA através do OmniRoute:** a instalação usa o gateway OmniRoute pelo
   endereço _tailnet-only_ do tailnet, alcançado pelo `tailscale0` do host. As
   variáveis vivem em `~/.config/dentalmedic/app.env` (`AI_PROVIDER`,

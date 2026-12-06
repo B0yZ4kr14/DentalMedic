@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-06",
+  "scope": "Deployment and validation of the release 3.6.0 on the desktop-inspiron7472 installation: authentication became entirely local (address + password) and the installation was then switched to send no e-mail at all. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.6.0",
+    "tag": "v3.6.0",
+    "commit": "de3019c3af90956ee6de9760f2f9e9871a001598",
+    "image": "dentalmedic-local:source-de3019c3af90",
+    "manifest_files": 917,
+    "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-144027",
+    "schema_change": false,
+    "data_migration": false
+  },
+  "snapshot_before_the_operation": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-144015",
+  "why": "The plan of a production SMTP (own domain + transactional provider) was abandoned by decision: the installation no longer needs any provider, domain or mailbox. Authentication is local and the notification channel is switched off by configuration.",
+  "what_changed": {
+    "password_reset_by_email": "Better Auth is no longer given a sendResetPassword function. POST /api/auth/request-password-reset answers 400 RESET_PASSWORD_DISABLED and no reset link can leave the installation, even by accident.",
+    "email_verification": "Removed. The public signup page signs the new administrator in and lands on the dashboard; no token is written and no e-mail is sent.",
+    "invitations": "Removed: the Staff > Invites page, the invitation API routes, the acceptance page and the navigation entry. A member of the clinic is created in Staff > New with a temporary password and chooses their own the first time they sign in — the same path an administrator has always had to reset a password.",
+    "access_help_pages": "/forgot-password and /reset-password no longer ask for an e-mail; they say who sets the password (the clinic administrator). The sign-in link reads 'Access help' instead of 'Forgot password?'.",
+    "notification_channel": "Kept in the code, switched off in the installation. EMAIL_ENABLED=false makes the service refuse to send, skip the e-mail block of the communication triggers and close scheduled messages with the note 'Not sent: e-mail is disabled on this installation.'. It is enabled by default: an installation with SMTP and no opinion keeps sending."
+  },
+  "installation_change": {
+    "app_env": "EMAIL_ENABLED=\"false\" and every SMTP_* variable removed (previous file kept as ~/.config/dentalmedic/app.env.bak.noemail-20261206-144418).",
+    "mailpit": "The dentalmedic-mailpit container was removed; port 8025 is closed again. There is nothing left to capture.",
+    "containers_running": ["app", "mysql"]
+  },
+  "api_checks": [
+    { "request": "POST /api/auth/request-password-reset", "result": "400 RESET_PASSWORD_DISABLED" },
+    { "request": "POST /api/staff-invites", "result": "404" },
+    { "request": "POST /api/public/verify-email", "result": "404" },
+    { "request": "POST /api/public/invite/accept", "result": "404" },
+    { "request": "GET /verify-email", "result": "404" },
+    { "request": "GET /invite/accept", "result": "404" },
+    { "request": "GET /staff/invites (authenticated)", "result": "not found page" },
+    { "request": "GET /forgot-password", "result": "200" },
+    { "request": "GET /reset-password", "result": "200" },
+    {
+      "request": "POST /api/communications/email",
+      "result": "400 — e-mail is disabled on this installation"
+    },
+    {
+      "request": "GET /api/staff (authenticated)",
+      "result": "200 — local account management intact"
+    }
+  ],
+  "smoke_test": {
+    "script": "~/.config/dentalmedic/smoke-test.py",
+    "steps": [
+      "public signup creates the clinic — 200",
+      "administrator account created",
+      "sign-in with password — 200",
+      "session carries the right role — role=ADMIN",
+      "onboarding assistant opens — 200",
+      "onboarding completed — 200",
+      "/dashboard, /patients, /appointments and /settings open without returning to the onboarding — 200"
+    ],
+    "result": "all steps passed",
+    "database_restored": true
+  },
+  "browser_validation": {
+    "clinic_locale": "pt-BR",
+    "access_help_page": ["Acesso à sua conta", "Fale com o administrador da clínica"],
+    "access_help_page_has_email_field": false,
+    "access_help_page_has_send_button": false,
+    "reset_page": "Este link já não é válido",
+    "team_menu": "no 'Convites'; 'Cadastrar colaborador' present",
+    "responses_400_or_more": 0
+  },
+  "regression_guards": [
+    "tests/unit/local-only-auth.test.ts",
+    "tests/unit/auth-passwords.test.ts",
+    "tests/components/password-pages.test.tsx",
+    "tests/components/signup-form.test.tsx",
+    "tests/api/public-auth-routes.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 209 warnings (baseline)",
+    "format": "pass",
+    "tests": "4787 passed, 237 files",
+    "build": "pass"
+  }
+}

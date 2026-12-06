@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-06",
+  "scope": "Deployment and validation of the patch release 3.6.1 on the desktop-inspiron7472 installation: the clinic's setup guide stopped pointing at the invitation page removed by 3.6.0. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.6.1",
+    "tag": "v3.6.1",
+    "commit": "52798f6c281b970c0713f9b1cca172400185e94e",
+    "image": "dentalmedic-local:source-52798f6c281b",
+    "manifest_files": 917,
+    "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-155132",
+    "schema_change": false,
+    "data_migration": false
+  },
+  "snapshot_before_the_operation": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-155118",
+  "what_changed": {
+    "setup_guide_staff_section": "The guide still taught 'Invite Staff via Email' — a page 3.6.0 removed — and the German catalogue had never translated that guide at all. It now explains how an administrator sets a new password for someone, in all four languages ('Reset a Staff Member's Password' / 'Repor a senha de um colaborador' / 'Passwort eines Mitarbeiters zurücksetzen'), and the link points to /staff.",
+    "setup_guide_email_section": "The description now says what e-mail is for (notifications only) and that a clinic can run with EMAIL_ENABLED=false; a new tip says the reminders are simply skipped in that case.",
+    "breadcrumb": "The access-help and reset routes are no longer called 'Forgot Password' and 'Reset Password' but 'Access help' / 'Ajuda de acesso' / 'Zugangshilfe'; the removed verification page has no label at all."
+  },
+  "catalogues": {
+    "locales": ["en-US", "en-IN", "de-DE", "pt-BR"],
+    "paths_per_locale": 5942,
+    "same_order_in_every_locale": true
+  },
+  "browser_validation": {
+    "clinic_locale": "pt-BR",
+    "setup_guide_staff_guide_title": "Repor a senha de um colaborador",
+    "setup_guide_mentions_invitations": false,
+    "setup_guide_mentions_EMAIL_ENABLED": true,
+    "setup_guide_link_label": "Ir para a gestão da equipa",
+    "setup_guide_link_target": "/staff",
+    "access_help_page": ["Acesso à sua conta", "Fale com o administrador da clínica"],
+    "access_help_page_has_email_field": false,
+    "reset_page": "Este link já não é válido",
+    "team_menu": "no 'Convites'; 'Cadastrar colaborador' present",
+    "responses_400_or_more": 0
+  },
+  "regression_guards": [
+    "tests/unit/local-only-auth.test.ts",
+    "tests/unit/i18n-pt-br.test.ts",
+    "tests/unit/locale-de.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 209 warnings (baseline)",
+    "format": "pass",
+    "tests": "4789 passed, 237 files",
+    "build": "pass"
+  }
+}
