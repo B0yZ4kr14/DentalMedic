@@ -11,6 +11,45 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-12-06
+
+Every API route audited for authentication and tenant isolation. Two holes
+closed. **No schema change and no data migration.**
+
+### Security
+
+- **Device readings could be posted by anyone, for any device.**
+  `POST /api/devices/data` had no authentication at all — its comment claimed
+  a device API key that has never existed in the schema — and it looked the
+  device up by id alone. Any stranger could write sensor readings to another
+  clinic's equipment and flip its status. The endpoint now needs the session
+  of a member of staff of the clinic that owns the device, and the device is
+  looked up within that clinic. A per-device API key is the right shape for a
+  real device fleet posting on its own; until the `Device` model carries one,
+  the endpoint is staff-only, like the read beside it.
+- **The public sign-up was not throttled.** Creating a clinic is public, and
+  every call writes a hospital, a user, a staff member and a credential, and
+  hashes a password — a script could fill the database and burn CPU. It now
+  allows ten sign-ups per hour per client address, with the same limiter the
+  other public routes already use.
+
+### Changed
+
+- The devices page says that those endpoints need the session of a member of
+  staff of the clinic that owns the device.
+
+### Audited, unchanged
+
+- All 327 route handlers and the 723 Prisma calls behind them were checked
+  for a session, a clinic filter, and a tenant id that comes from the
+  request. The remaining handlers without a session are the intended public
+  ones: the sign-in and the mobile token, the patient portal's OTP, the
+  public booking and payment links, the OAuth callbacks (signed `state`),
+  the cron routes (they walk every clinic on purpose), the health probes,
+  the e-mail tracking pixel and the payment webhook (signature verified).
+- Everything else was already scoped: the clinic filter is in the `where`,
+  or the record is read and its clinic checked in code before it is touched.
+
 ## [3.6.2] - 2026-12-06
 
 Three security holes closed, two tenants stopped from seeing each other's

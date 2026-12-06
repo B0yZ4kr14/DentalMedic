@@ -6,10 +6,25 @@ import { translateError } from '@/lib/i18n/api-messages'
 
 /**
  * POST /api/devices/data — Receive sensor data from a device
- * Also accepts device API key via Authorization header for machine-to-machine.
+ *
+ * The caller is a member of staff of the clinic the device belongs to, and
+ * the device is looked up within that clinic: the endpoint used to accept
+ * any device id from anyone, which let a stranger write readings and flip
+ * the status of another clinic's equipment.
+ *
+ * A per-device API key would be the right shape for a real device fleet
+ * posting on its own; the Device model has no key column yet, so until it
+ * does this endpoint is staff-only, like the read beside it.
  */
 export async function POST(request: NextRequest) {
   try {
+    const { error, hospitalId } = await requireAuthAndRole(['ADMIN', 'DOCTOR'])
+    if (error || !hospitalId) {
+      return (
+        error || NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 })
+      )
+    }
+
     const body = await request.json()
     const { deviceId, data, eventType } = body
 
@@ -20,9 +35,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Verify device exists
-    const device = await prisma.device.findUnique({
-      where: { id: deviceId },
+    // Verify the device belongs to this clinic
+    const device = await prisma.device.findFirst({
+      where: { id: deviceId, hospitalId },
     })
     if (!device) {
       return NextResponse.json({ error: await translateError('Device not found') }, { status: 404 })

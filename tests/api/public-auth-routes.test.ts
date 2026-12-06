@@ -24,6 +24,7 @@ vi.mock('@/lib/api-helpers', () => ({
 
 import { POST as signupPOST } from '@/app/api/public/signup/route'
 import { prisma } from '@/lib/prisma'
+import { _resetRateLimits } from '@/lib/rate-limit'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -53,7 +54,12 @@ const validSignup = {
 // ═════════════════════════════════════════════════════════════════════════════
 
 describe('POST /api/public/signup', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    // The route throttles by client address; start each test with a clean
+    // window so the tests don't count against each other.
+    _resetRateLimits()
+  })
 
   it('returns 400 for validation errors', async () => {
     const res = await signupPOST(
@@ -198,5 +204,46 @@ describe('POST /api/public/signup', () => {
 
     expect(res.status).toBe(500)
     expect(body.error).toContain('error occurred during signup')
+  })
+
+  // Creating a clinic is public, so it is throttled: every call writes a
+  // hospital, a user, a staff member and a credential, and hashes a password.
+  it('refuses a flood of sign-ups from the same address', async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(null)
+
+    const mockTx = {
+      hospital: { create: vi.fn().mockResolvedValue({ id: 'h1' }) },
+      user: { create: vi.fn().mockResolvedValue({ id: 'u1' }) },
+      baAccount: {
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        create: vi.fn().mockResolvedValue({}),
+      },
+    }
+    vi.mocked(prisma.$transaction).mockImplementation(async (fn) => fn(mockTx as any))
+
+    let last = null
+    for (let i = 0; i < 12; i++) {
+      last = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
+    }
+
+    expect(last?.status).toBe(429)
+    expect(last?.headers.get('Retry-After')).toBeTruthy()
+  })
+
+  it('lets a sign-up through inside the limit', async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(null)
+
+    const mockTx = {
+      hospital: { create: vi.fn().mockResolvedValue({ id: 'h1' }) },
+      user: { create: vi.fn().mockResolvedValue({ id: 'u1' }) },
+      baAccount: {
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        create: vi.fn().mockResolvedValue({}),
+      },
+    }
+    vi.mocked(prisma.$transaction).mockImplementation(async (fn) => fn(mockTx as any))
+
+    const res = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
+    expect(res.status).toBe(200)
   })
 })
