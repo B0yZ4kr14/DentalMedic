@@ -37,7 +37,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       })
     : null
 
-  // Redirect to onboarding if not complete (except if already on onboarding page)
+  // Redirect to onboarding if not complete.
+  //
+  // The wizard lives OUTSIDE this group, in app/(onboarding)/onboarding: if it
+  // were inside (dashboard), this layout would wrap it and redirect
+  // /onboarding to /onboarding, an infinite redirect loop that leaves the user
+  // signed in but unable to open any page. Keep the two apart.
   if (hospital && !hospital.onboardingCompleted) {
     redirect('/onboarding')
   }

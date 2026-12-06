@@ -11,6 +11,19 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-06
+
+Fixes the redirect loop that kept a brand-new clinic out of the system.
+
+### Fixed
+
+- A clinic created from the sign-up page could not open any page. The wizard
+  that asks for the clinic details lived inside the group whose layout sends
+  unfinished clinics to that wizard, so the page redirected to itself and the
+  browser gave up with "too many redirects". The user stayed signed in, but
+  the system was unreachable. The wizard now lives in its own group; the
+  address does not change.
+
 ## [3.3.0] - 2026-12-06
 
 Reworks the dental chart into a real odontogram: every tooth is drawn with
