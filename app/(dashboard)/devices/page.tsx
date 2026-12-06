@@ -505,6 +505,7 @@ export default function DevicesPage() {
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>{t('apiIntro')}</p>
+          <p className="text-xs">{t('apiAuthNote')}</p>
           <div className="bg-muted/50 p-3 rounded-md font-mono text-xs space-y-1">
             <p>
               <span className="text-green-600 font-semibold">POST</span> /api/devices/register —{' '}

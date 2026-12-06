@@ -5452,6 +5452,7 @@
     "hoursAgo": "{h}h ago",
     "apiTitle": "Device Integration API",
     "apiIntro": "Connected devices can push data using these endpoints:",
+    "apiAuthNote": "These endpoints require the session of a member of staff of the clinic that owns the device.",
     "apiRegister": "Register new device",
     "apiPush": "Push sensor readings",
     "apiStatus": "Get device statuses",

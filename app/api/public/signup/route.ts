@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
@@ -7,6 +7,7 @@ import { Plan, Role } from '@/lib/generated/prisma/enums'
 import { logger } from '@/lib/logger'
 import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { translateError } from '@/lib/i18n/api-messages'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 const signupSchema = z.object({
   hospitalName: z.string().min(2, 'Hospital name must be at least 2 characters'),
@@ -16,8 +17,26 @@ const signupSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
 })
 
-export async function POST(request: Request) {
+// Creating a clinic is public, so it has to be throttled: every call writes
+// a hospital, a user, a staff member and a credential, and hashes a
+// password. A script would otherwise fill the database and burn CPU.
+const MAX_SIGNUPS_PER_IP = 10
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000
+
+export async function POST(request: NextRequest) {
   try {
+    const limit = await checkRateLimit(
+      `signup:${getClientIp(request)}`,
+      MAX_SIGNUPS_PER_IP,
+      SIGNUP_WINDOW_MS
+    )
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: await translateError('Too many requests. Please try again later.') },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil(limit.retryAfterMs / 1000)) } }
+      )
+    }
+
     const body = await request.json()
     const validated = signupSchema.safeParse(body)
 

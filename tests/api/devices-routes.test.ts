@@ -143,7 +143,23 @@ describe('POST /api/devices/register', () => {
 // ═════════════════════════════════════════════════════════════════════════════
 
 describe('POST /api/devices/data', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockAuth()
+  })
+
+  // The endpoint used to accept any device id from anyone: a stranger could
+  // write readings and flip the status of another clinic's equipment.
+  it('returns 401 when unauthenticated', async () => {
+    mockAuthError()
+
+    const res = await dataPOST(
+      makeReq('/api/devices/data', 'POST', { deviceId: 'd1', data: { temperature: 36.5 } })
+    )
+
+    expect(res.status).toBe(401)
+    expect(prisma.deviceDataLog.create).not.toHaveBeenCalled()
+  })
 
   it('returns 400 when deviceId or data missing', async () => {
     const res = await dataPOST(makeReq('/api/devices/data', 'POST', { deviceId: 'd1' }))
@@ -154,7 +170,7 @@ describe('POST /api/devices/data', () => {
   })
 
   it('returns 404 when device not found', async () => {
-    vi.mocked(prisma.device.findUnique).mockResolvedValue(null)
+    vi.mocked(prisma.device.findFirst).mockResolvedValue(null)
 
     const res = await dataPOST(
       makeReq('/api/devices/data', 'POST', {
@@ -166,8 +182,40 @@ describe('POST /api/devices/data', () => {
     expect(res.status).toBe(404)
   })
 
+  it('returns 404 for a device of another clinic', async () => {
+    vi.mocked(prisma.device.findFirst).mockResolvedValue(null)
+
+    const res = await dataPOST(
+      makeReq('/api/devices/data', 'POST', {
+        deviceId: 'd-of-another-clinic',
+        data: { temperature: 36.5 },
+      })
+    )
+
+    expect(res.status).toBe(404)
+    expect(prisma.deviceDataLog.create).not.toHaveBeenCalled()
+    expect(prisma.device.update).not.toHaveBeenCalled()
+  })
+
+  it('looks the device up within the clinic of the caller', async () => {
+    vi.mocked(prisma.device.findFirst).mockResolvedValue({ id: 'd1' } as any)
+    vi.mocked(prisma.deviceDataLog.create).mockResolvedValue({ id: 'log1' } as any)
+    vi.mocked(prisma.device.update).mockResolvedValue({} as any)
+
+    await dataPOST(
+      makeReq('/api/devices/data', 'POST', {
+        deviceId: 'd1',
+        data: { temperature: 36.5 },
+      })
+    )
+
+    expect(prisma.device.findFirst).toHaveBeenCalledWith({
+      where: { id: 'd1', hospitalId: 'h1' },
+    })
+  })
+
   it('records data and updates device status to ONLINE', async () => {
-    vi.mocked(prisma.device.findUnique).mockResolvedValue({ id: 'd1' } as any)
+    vi.mocked(prisma.device.findFirst).mockResolvedValue({ id: 'd1' } as any)
     vi.mocked(prisma.deviceDataLog.create).mockResolvedValue({ id: 'log1' } as any)
     vi.mocked(prisma.device.update).mockResolvedValue({} as any)
 
@@ -190,7 +238,7 @@ describe('POST /api/devices/data', () => {
   })
 
   it('sets device status to ERROR on error event', async () => {
-    vi.mocked(prisma.device.findUnique).mockResolvedValue({ id: 'd1' } as any)
+    vi.mocked(prisma.device.findFirst).mockResolvedValue({ id: 'd1' } as any)
     vi.mocked(prisma.deviceDataLog.create).mockResolvedValue({ id: 'log2' } as any)
     vi.mocked(prisma.device.update).mockResolvedValue({} as any)
 

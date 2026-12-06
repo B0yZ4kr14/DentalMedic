@@ -5452,6 +5452,7 @@
     "hoursAgo": "há {h} h",
     "apiTitle": "API de integração de dispositivos",
     "apiIntro": "Os dispositivos conectados podem enviar dados por estes endpoints:",
+    "apiAuthNote": "Estes endpoints exigem a sessão de um colaborador da clínica a que o dispositivo pertence.",
     "apiRegister": "Cadastrar novo dispositivo",
     "apiPush": "Enviar leituras dos sensores",
     "apiStatus": "Consultar o status dos dispositivos",
