@@ -30,6 +30,8 @@ export const CONDITION_SWATCH: Record<string, string> = {
   FRACTURED: 'bg-amber-600',
   SENSITIVE: 'bg-cyan-500',
   MOBILITY: 'bg-indigo-500',
+  ABSCESS: 'bg-rose-600',
+  PERIODONTAL: 'bg-teal-600',
 }
 
 /** Fill colour of the vector anatomy for each condition. */
@@ -46,6 +48,8 @@ export const CONDITION_FILL: Record<string, string> = {
   FRACTURED: 'fill-amber-600',
   SENSITIVE: 'fill-cyan-500',
   MOBILITY: 'fill-indigo-500',
+  ABSCESS: 'fill-rose-600',
+  PERIODONTAL: 'fill-teal-600',
 }
 
 const ABSENT_CONDITIONS = ['MISSING', 'EXTRACTION']

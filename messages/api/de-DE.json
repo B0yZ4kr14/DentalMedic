@@ -368,7 +368,7 @@
   "Invalid tab": "Ungültiger Reiter",
   "Invalid time format. Use HH:MM (24-hour format)": "Ungültiges Zeitformat. Verwenden Sie HH:MM (24-Stunden-Format)",
   "Invalid token": "Ungültiger Code",
-  "Invalid tooth number. Use FDI notation (11-18, 21-28, 31-38, 41-48)": "Ungültige Zahnnummer. Verwenden Sie die FDI-Notation (11–18, 21–28, 31–38, 41–48)",
+  "Invalid tooth number. Use FDI notation (11-18, 21-28, 31-38, 41-48 for permanent teeth; 51-55, 61-65, 71-75, 81-85 for primary teeth)": "Ungültige Zahnnummer. Verwenden Sie die FDI-Notation (11–18, 21–28, 31–38, 41–48 für bleibende Zähne; 51–55, 61–65, 71–75, 81–85 für Milchzähne)",
   "Invalid trigger type. Valid: {valid}": "Ungültiger Auslösertyp. Gültig: {valid}",
   "Inventory item not found": "Lagerartikel nicht gefunden",
   "Invite not found": "Einladung nicht gefunden",

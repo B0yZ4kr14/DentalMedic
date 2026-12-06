@@ -158,6 +158,41 @@ describe('Dental Chart API', () => {
       expect(body.error).toContain('FDI')
     })
 
+    it('accepts a primary (deciduous) tooth', async () => {
+      ;(prisma.patient.findFirst as any).mockResolvedValue({ id: 'p1' })
+      ;(prisma.dentalChartEntry.create as any).mockResolvedValue({
+        id: 'new-entry',
+        toothNumber: 51,
+        condition: 'CARIES',
+        patient: { id: 'p1', patientId: 'PAT001', firstName: 'John', lastName: 'Doe' },
+      })
+
+      const res = await listModule.POST(
+        makePostRequest({ patientId: 'p1', toothNumber: 51, condition: 'CARIES' })
+      )
+      expect(res.status).toBe(201)
+      const body = await res.json()
+      expect(body.toothNumber).toBe(51)
+    })
+
+    it('accepts every tooth of the primary dentition', async () => {
+      ;(prisma.patient.findFirst as any).mockResolvedValue({ id: 'p1' })
+      ;(prisma.dentalChartEntry.create as any).mockResolvedValue({ id: 'e', toothNumber: 55 })
+      for (const toothNumber of [51, 52, 53, 54, 55, 61, 65, 71, 75, 81, 85]) {
+        const res = await listModule.POST(
+          makePostRequest({ patientId: 'p1', toothNumber, condition: 'CARIES' })
+        )
+        expect(res.status).toBe(201)
+      }
+    })
+
+    it('still rejects a tooth number outside both dentitions', async () => {
+      const res = await listModule.POST(
+        makePostRequest({ patientId: 'p1', toothNumber: 91, condition: 'CAVITY' })
+      )
+      expect(res.status).toBe(400)
+    })
+
     it('returns 404 when patient not found', async () => {
       ;(prisma.patient.findFirst as any).mockResolvedValue(null)
 

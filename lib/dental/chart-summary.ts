@@ -8,7 +8,7 @@
  */
 
 import { computeDmft, type DmftIndex } from './dmft'
-import { PERMANENT_TEETH, SURFACE_KEYS, type SurfaceKey } from './teeth'
+import { PERMANENT_TEETH, PRIMARY_TEETH, SURFACE_KEYS, type SurfaceKey } from './teeth'
 
 /** Minimal shape of a `DentalChartEntry` needed by the aggregation. */
 export interface ChartEntryLike {
@@ -61,6 +61,7 @@ export interface ChartSummary {
   implantTeeth: number
   rootCanalTeeth: number
   /** Teeth carrying at least one active finding. */
+  primaryTeeth?: number
   affectedTeeth: number
   /** WHO DMFT index (28 teeth, third molars excluded). */
   dmft: DmftIndex
@@ -203,6 +204,10 @@ export function computeChartSummary(states: Record<number, ToothState>): ChartSu
   let implantTeeth = 0
   let rootCanalTeeth = 0
   let affectedTeeth = 0
+  // Findings on deciduous teeth are charted and reported apart: the WHO index
+  // covers the permanent dentition only, so counting them there would distort
+  // it, but they must not disappear from the record either.
+  let primaryTeeth = 0
 
   const dmftTeeth = permanent.map((toothNumber) => {
     const state = states[toothNumber]
@@ -223,6 +228,12 @@ export function computeChartSummary(states: Record<number, ToothState>): ChartSu
     if (state.conditions.length > 0 && state.condition !== 'HEALTHY') affectedTeeth += 1
   }
 
+  for (const toothNumber of PRIMARY_TEETH) {
+    const state = states[toothNumber]
+    if (!state) continue
+    if (state.conditions.length > 0 && state.condition !== 'HEALTHY') primaryTeeth += 1
+  }
+
   return {
     totalTeeth: permanent.length,
     presentTeeth: permanent.length - absentTeeth,
@@ -233,6 +244,7 @@ export function computeChartSummary(states: Record<number, ToothState>): ChartSu
     implantTeeth,
     rootCanalTeeth,
     affectedTeeth,
+    primaryTeeth,
     dmft: computeDmft(dmftTeeth),
     dmftWithThirdMolars: computeDmft(dmftTeeth, { includeThirdMolars: true }),
   }
