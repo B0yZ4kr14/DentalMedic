@@ -1,6 +1,6 @@
 # DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.3.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.4.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
 
 Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
@@ -15,6 +15,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência do rebrand da instalação](evidence/2026-12-05-rebrand.json).
 - [Evidência do deploy do código renomeado](evidence/2026-12-05-rebrand-deploy.json).
 - [Evidência do deploy do odontograma (3.3.0)](evidence/2026-12-06-dental-chart-deploy.json).
+- [Evidência da correcção do ciclo de _onboarding_ (3.3.1)](evidence/2026-12-06-onboarding-fix-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
@@ -27,20 +28,20 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 | ----------------------------- | ------------------------------------------------------------------------- |
 | Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
 | Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
-| Aplicativo e versão           | DentalMedic 3.3.0                                                         |
+| Aplicativo e versão           | DentalMedic 3.3.1                                                         |
 | Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                            |
 | Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
-| Commit-base da fonte          | `aed47851b66381e6fadf44eae89063cc29637e59`                                |
-| Tag da entrega                | `v3.3.0`                                                                  |
-| Imagem construída             | `dentalmedic-local:source-aed47851b663`                                   |
-| ID local da imagem            | `sha256:e4cd48bd864bd12cf6e3cd9ad4ee6e1e5a8dcd30f4734f1fa3e0759cf15f4fbb` |
+| Commit-base da fonte          | `13ce601e3c6d14e631ace323c519c6739c8cfec9`                                |
+| Tag da entrega                | `v3.3.1`                                                                  |
+| Imagem construída             | `dentalmedic-local:source-13ce601e3c6d`                                   |
+| ID local da imagem            | `sha256:5926fcec31191a305b16644237a82b1d1a22be902975754f59cae8deb8e4e49d` |
 | Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
 | URL no desktop                | <http://localhost:3100>                                                   |
 | Projeto Compose               | `dentalmedic`                                                             |
 
 O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
 fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
-SHA-256 de 909 arquivos. Desde o deploy do código renomeado não há acréscimos
+SHA-256 de 911 arquivos. Desde o deploy do código renomeado não há acréscimos
 locais: o patch que removeva as credenciais de demonstração da página de login
 passou a fazer parte da árvore versionada, portanto a instalação corresponde
 agora ao commit publicado, sem adições.
@@ -98,6 +99,38 @@ O banco de produção não tem fichas de paciente, portanto o odontograma não p
 ser exercitado com dados reais no alvo; o desenho foi verificado pelos testes de
 componente (36 casos) e pela conferência do pacote servido, que contém o novo
 seletor de superfícies e o painel DMFT em português, inglês e alemão.
+
+## Correcção do ciclo de _onboarding_ (2026-12-06)
+
+Uma clínica criada na página de registo não conseguia abrir página nenhuma: o
+browser desistia com _too many redirects_. O diagnóstico está em
+[`evidence/2026-12-06-onboarding-fix-deploy.json`](evidence/2026-12-06-onboarding-fix-deploy.json);
+a causa e a correcção, resumidas:
+
+- O assistente de _onboarding_ vivia dentro do grupo `(dashboard)`, e o layout
+  desse grupo desvia as clínicas com `onboardingCompleted = false` para
+  `/onboarding` — incluindo o próprio assistente. Resultado: um ciclo de
+  redireccionamento infinito. O defeito era anterior à release 3.3.0.
+- O login funcionava: a sessão existia no banco e `/api/auth/get-session`
+  respondia 200 com a conta. O que faltava era a página.
+- O assistente passou para o grupo próprio `app/(onboarding)/onboarding`; o
+  endereço não muda e a `(dashboard)` continua a desviar as clínicas por
+  concluir, agora sem ciclo.
+
+| Passo                      | Resultado                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Snapshot antes da operação | `snapshot.bak.20261206-094059`, `SHA256SUMS` conferido nos cinco arquivos                                                        |
+| Sincronização da fonte     | `rsync` sem `--delete`, seguido da remoção explícita da rota que a release apaga                                                 |
+| Build de produção          | `dentalmedic-local:source-13ce601e3c6d`, Node `v24.23.0`                                                                         |
+| Manifesto de origem        | 911/911 hashes conferidos contra a árvore implantada                                                                             |
+| Migração                   | `migrate deploy` sem migração pendente; 86 tabelas; sem rotação de credenciais                                                   |
+| Verificação no browser     | `/onboarding` responde 200 e desenha o assistente; `/dashboard` desvia para `/onboarding` e termina em 200, sem erros de consola |
+| Dados                      | Nenhum dado escrito: a clínica mantém `onboardingCompleted = false` e tem de concluir o assistente                               |
+| Reversão                   | Manifesto, `compose.yaml`, provisionador e validador em `~/.config/dentalmedic/release-backup.bak.20261206-094204`               |
+
+A release 3.3.1 inclui um teste de regressão
+(`tests/unit/onboarding-route.test.ts`) que falha se o assistente voltar ao
+grupo `(dashboard)`.
 
 ## Inventário inicial e serviços preservados
 
