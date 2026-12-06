@@ -11,6 +11,20 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-06
+
+Lets a self-hosted installation point the AI at any OpenAI-compatible gateway
+— OmniRoute over the tailnet, a corporate proxy — without touching the code.
+
+### Added
+
+- `OPENROUTER_BASE_URL`: the gateway's base URL. Unset, the app talks to
+  OpenRouter as before.
+- `AI_MODEL` and `AI_MODEL_<TIER>`: the model id per tier (`fast`, `chat`,
+  `default`, `reports`, `query`, `scheduling`, `billing`, `insights`,
+  `clinical`, `command`). Unset, each tier keeps its OpenRouter id; the
+  tier's token budget and temperature are untouched by the override.
+
 ## [3.4.0] - 2026-12-06
 
 Makes the odontogram the app's single dental chart and validates it against the

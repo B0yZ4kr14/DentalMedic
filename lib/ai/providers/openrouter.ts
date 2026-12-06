@@ -5,8 +5,21 @@
 
 import type { AIProvider, ChatMessage, CompletionResponse } from '../provider'
 import type { ModelConfig } from '../models'
+import { defaultModel } from '../models'
 
-const OPENROUTER_BASE = 'https://openrouter.ai/api/v1'
+/**
+ * The OpenAI-compatible base URL of the gateway.
+ *
+ * Defaults to OpenRouter itself. An installation that talks to another
+ * gateway — OmniRoute over the tailnet, a corporate proxy — points it
+ * somewhere else with `OPENROUTER_BASE_URL`; the path stays `/v1`.
+ */
+function baseUrl(): string {
+  return (process.env.OPENROUTER_BASE_URL?.trim() || 'https://openrouter.ai/api/v1').replace(
+    /\/+$/,
+    ''
+  )
+}
 
 function getHeaders(): Record<string, string> {
   const key = process.env.OPENROUTER_API_KEY
@@ -23,11 +36,11 @@ async function complete(
   messages: ChatMessage[],
   config: Partial<ModelConfig> = {}
 ): Promise<CompletionResponse> {
-  const res = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+  const res = await fetch(`${baseUrl()}/chat/completions`, {
     method: 'POST',
     headers: getHeaders(),
     body: JSON.stringify({
-      model: config.model || 'google/gemini-2.5-pro',
+      model: config.model || defaultModel(),
       messages,
       max_tokens: config.maxTokens || 4096,
       temperature: config.temperature ?? 0.7,
@@ -54,11 +67,11 @@ async function streamResponse(
   messages: ChatMessage[],
   config: Partial<ModelConfig> = {}
 ): Promise<Response> {
-  const res = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+  const res = await fetch(`${baseUrl()}/chat/completions`, {
     method: 'POST',
     headers: getHeaders(),
     body: JSON.stringify({
-      model: config.model || 'google/gemini-2.5-pro',
+      model: config.model || defaultModel(),
       messages,
       max_tokens: config.maxTokens || 4096,
       temperature: config.temperature ?? 0.7,
