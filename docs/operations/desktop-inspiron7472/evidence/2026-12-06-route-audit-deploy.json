@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-06",
+  "scope": "Deployment and validation of the releases 3.6.3 and 3.6.4 on the desktop-inspiron7472 installation: every API route audited for authentication and tenant isolation, with the last two holes closed. Sanitised: no secret values, no tokens, no clinic records.",
+  "releases": [
+    {
+      "version": "3.6.3",
+      "tag": "v3.6.3",
+      "commit": "cb7fab020e4ca869e0223d452064430518cc58d0",
+      "image": "dentalmedic-local:source-cb7fab020e4c",
+      "manifest_files": 923,
+      "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-173804",
+      "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-173757"
+    },
+    {
+      "version": "3.6.4",
+      "tag": "v3.6.4",
+      "commit": "3b2d4d845d78ba6d2418ecb8b5e75133126b7724",
+      "image": "dentalmedic-local:source-3b2d4d845d78",
+      "manifest_files": 923,
+      "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-190306",
+      "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-190259"
+    }
+  ],
+  "schema_change": false,
+  "data_migration": false,
+  "the_audit": {
+    "scope": "Every exported handler under app/api: 327 handlers, and the 723 Prisma calls behind them.",
+    "checked_for": [
+      "a session (or the public route's own guard)",
+      "a clinic filter on every query that touches a table with hospitalId",
+      "a tenant id that comes from the request instead of the session"
+    ],
+    "handlers_without_a_session": [
+      "sign-in and the mobile token (own credentials and rate limit)",
+      "the patient portal's OTP flow (own rate limit)",
+      "the public booking pages and the public payment links (token or clinic slug)",
+      "the OAuth callbacks (signed state, release 3.6.2)",
+      "the cron routes (they walk every clinic on purpose)",
+      "the health and readiness probes",
+      "the e-mail tracking pixel (unguessable tracking id)",
+      "the payment webhook (provider signature verified)"
+    ],
+    "scoping_pattern_found_everywhere_else": "The clinic filter is in the where clause, or the record is read and its hospitalId checked in code before it is touched.",
+    "known_and_accepted": "The application stores User.email as written while Better Auth signs in with the lowercased address. It works because the column's collation is case-insensitive (utf8mb4_unicode_ci); it would not on a case-sensitive engine. Not changed: normalising only new writes would leave the table with mixed case."
+  },
+  "security_fixes": {
+    "device_readings": "POST /api/devices/data had no authentication at all — its comment claimed a device API key that has never existed in the schema — and it looked the device up by id alone. Any stranger could write sensor readings to another clinic's equipment and flip its status. It now needs the session of a member of staff of the clinic that owns the device, and the device is looked up within that clinic.",
+    "signup_flood": "The public sign-up had no throttle: every call writes a hospital, a user, a staff member and a credential, and hashes a password. It now allows thirty registrations an hour per client address, with the shared limiter (lib/rate-limit.ts). The counter is in the app process, so a restart clears it.",
+    "signup_quota_adjustment": "Release 3.6.3 set the quota at ten an hour, which was close enough to the installation's own smoke test to refuse it (HTTP 429) and turn every following step into a confusing 'unauthorized'. Release 3.6.4 raised it to thirty and the smoke test now says what is wrong when the quota is spent."
+  },
+  "api_checks": [
+    { "request": "POST /api/devices/data (no session)", "result": "401 Unauthorized" },
+    {
+      "request": "POST /api/public/signup (same address, beyond the quota)",
+      "result": "429 — Too many requests"
+    }
+  ],
+  "smoke_test": {
+    "script": "~/.config/dentalmedic/smoke-test.py (updated in 3.6.4)",
+    "result": "all steps passed",
+    "database_restored": true,
+    "counts": "Hospital 1, User 1, Staff 1, BaAccount 1, BaSession 1, AuditLog 17 — unchanged"
+  },
+  "incident_during_validation": "While proving the throttle on 3.6.3, twelve sign-ups from the host itself filled the hourly window and the smoke test then answered 429 on its first step. The ten clinics created by that check were deleted by hand (they were throw-away rows with e-mail addresses teste1..10@exemplo.com) and the counts returned to 1/1/1/1/1/17 before anything else was done.",
+  "regression_guards": ["tests/api/devices-routes.test.ts", "tests/api/public-auth-routes.test.ts"],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 209 warnings (baseline)",
+    "format": "pass",
+    "tests": "4816 passed, 239 files",
+    "build": "pass"
+  }
+}
