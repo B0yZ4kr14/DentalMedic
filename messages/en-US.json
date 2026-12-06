@@ -1995,7 +1995,7 @@
     },
     "chart": {
       "title": "Interactive Dental Chart",
-      "description": "Click on a tooth to view or update its condition. FDI notation is used.",
+      "description": "Click a tooth to view or update its condition, switch the notation and pick the affected surfaces.",
       "upperJaw": "Upper Jaw (Maxilla)",
       "lowerJaw": "Lower Jaw (Mandible)",
       "midline": "Midline",
@@ -2003,6 +2003,12 @@
       "q2": "Q2 (UL)",
       "q3": "Q3 (LL)",
       "q4": "Q4 (LR)",
+      "notation": {
+        "label": "Notation",
+        "fdi": "FDI (two-digit)",
+        "universal": "Universal (ADA)",
+        "palmer": "Palmer (quadrant)"
+      },
       "summary": {
         "present": "Present Teeth",
         "caries": "Caries",
@@ -2033,7 +2039,9 @@
         "MISSING": "Missing",
         "FRACTURED": "Fractured",
         "SENSITIVE": "Sensitive",
-        "MOBILITY": "Mobility"
+        "MOBILITY": "Mobility",
+        "ABSCESS": "Abscess",
+        "PERIODONTAL": "Periodontal"
       },
       "severity": {
         "MILD": "Mild",
@@ -2045,7 +2053,10 @@
         "distal": "Distal",
         "occlusal": "Occlusal",
         "buccal": "Buccal",
-        "lingual": "Lingual"
+        "lingual": "Lingual",
+        "incisal": "Incisal",
+        "facial": "Facial",
+        "palatal": "Palatal"
       },
       "toothName": {
         "thirdMolar": "Third Molar",
@@ -2056,6 +2067,28 @@
         "canine": "Canine",
         "lateralIncisor": "Lateral Incisor",
         "centralIncisor": "Central Incisor"
+      },
+      "dmft": {
+        "title": "DMFT index",
+        "description": "Decayed, Missing and Filled teeth — the standard WHO caries metric.",
+        "decayed": "Decayed (D)",
+        "missing": "Missing (M)",
+        "filled": "Filled (F)",
+        "index": "DMFT",
+        "note": "Computed over {count} permanent teeth; third molars are excluded and an implant counts as a missing natural tooth.",
+        "category": {
+          "none": "No caries experience",
+          "low": "Low caries experience",
+          "moderate": "Moderate caries experience",
+          "high": "High caries experience"
+        }
+      },
+      "surfacePicker": {
+        "hint": "Click a surface on the chewing surface of the tooth to flag or clear it."
+      },
+      "tooltip": {
+        "tooth": "Tooth {number}",
+        "surfaces": "Surfaces: {list}"
       },
       "toast": {
         "error": "Error",
