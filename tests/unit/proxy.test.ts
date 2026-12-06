@@ -46,14 +46,7 @@ describe('proxy', () => {
   })
 
   // Public routes
-  for (const route of [
-    '/login',
-    '/signup',
-    '/forgot-password',
-    '/verify-email',
-    '/invite/accept',
-    '/',
-  ]) {
+  for (const route of ['/login', '/signup', '/forgot-password', '/reset-password', '/']) {
     it(`allows access to ${route} without auth`, async () => {
       await middleware(makeRequest(route, { loggedIn: false }))
       expect(mockNext).toHaveBeenCalled()

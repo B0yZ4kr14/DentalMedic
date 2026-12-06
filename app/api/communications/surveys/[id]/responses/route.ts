@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { requireAuthAndRole } from '@/lib/api-helpers'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -11,6 +12,10 @@ const submitResponseSchema = z.object({
 })
 
 // POST /api/communications/surveys/[id]/responses - Submit survey response
+//
+// A patient answers a survey from a link, so this endpoint is public. It is
+// still bound to one clinic: the survey carries its hospital, and a patient
+// named in the answer has to belong to that same clinic.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
@@ -20,6 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // Check if survey exists and is active
     const survey = await prisma.survey.findUnique({
       where: { id },
+      select: { id: true, hospitalId: true, isActive: true, validUntil: true },
     })
 
     if (!survey) {
@@ -39,6 +45,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         { error: await translateError('Survey has expired') },
         { status: 400 }
       )
+    }
+
+    // A response may name a patient, but only one of this survey's clinic:
+    // otherwise a clinic could file its answers against another clinic's
+    // patient record.
+    if (data.patientId) {
+      const patient = await prisma.patient.findFirst({
+        where: { id: data.patientId, hospitalId: survey.hospitalId },
+        select: { id: true },
+      })
+      if (!patient) {
+        return NextResponse.json(
+          { error: await translateError('Patient not found') },
+          { status: 404 }
+        )
+      }
     }
 
     // Determine sentiment based on rating
@@ -83,14 +105,29 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 // GET /api/communications/surveys/[id]/responses - Get survey responses
+//
+// Staff-only: the answers carry the respondent's IP address and user agent, so
+// they are read with a session and only for a survey of the signed-in clinic.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { error, hospitalId } = await requireAuthAndRole()
+  if (error || !hospitalId) {
+    return (
+      error || NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 })
+    )
+  }
+
   try {
     const { id } = await params
-    // This endpoint requires authentication
-    // const session = await auth();
-    // if (!session?.user) {
-    //   return NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 });
-    // }
+
+    // The survey has to belong to this clinic; otherwise 404, the same answer
+    // as for a survey that does not exist.
+    const survey = await prisma.survey.findFirst({
+      where: { id, hospitalId },
+      select: { id: true },
+    })
+    if (!survey) {
+      return NextResponse.json({ error: await translateError('Survey not found') }, { status: 404 })
+    }
 
     const searchParams = req.nextUrl.searchParams
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 100

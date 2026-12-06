@@ -542,17 +542,6 @@ const mockPrismaClient = {
     count: vi.fn(),
   },
 
-  // StaffInvite
-  staffInvite: {
-    findUnique: vi.fn(),
-    findFirst: vi.fn(),
-    findMany: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    count: vi.fn(),
-  },
-
   // PushDevice
   pushDevice: {
     findUnique: vi.fn(),
@@ -687,6 +676,7 @@ const mockPrismaClient = {
     findMany: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    upsert: vi.fn(),
     delete: vi.fn(),
     deleteMany: vi.fn(),
     count: vi.fn(),

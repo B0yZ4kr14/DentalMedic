@@ -252,11 +252,51 @@ describe('Surveys Detail & Responses API', () => {
       const body = await res.json()
       expect(body.error).toContain('expired')
     })
+
+    // A response may name a patient, but only one of the survey's clinic.
+    it('refuses a patient from another clinic', async () => {
+      ;(prisma.survey.findUnique as any).mockResolvedValue({
+        id: 'survey-1',
+        hospitalId: 'hospital-1',
+        isActive: true,
+        validUntil: null,
+      })
+      ;(prisma.patient.findFirst as any).mockResolvedValue(null)
+
+      const res = await responsesModule.POST(
+        makeResponseRequest('POST', { answers: { q1: 'test' }, patientId: 'patient-other' }),
+        ctx
+      )
+      expect(res.status).toBe(404)
+      expect(prisma.surveyResponse.create).not.toHaveBeenCalled()
+    })
+
+    it('accepts a patient of the survey clinic', async () => {
+      ;(prisma.survey.findUnique as any).mockResolvedValue({
+        id: 'survey-1',
+        hospitalId: 'hospital-1',
+        isActive: true,
+        validUntil: null,
+      })
+      ;(prisma.patient.findFirst as any).mockResolvedValue({ id: 'patient-1' })
+      ;(prisma.surveyResponse.create as any).mockResolvedValue({ id: 'resp-1' })
+
+      const res = await responsesModule.POST(
+        makeResponseRequest('POST', { answers: { q1: 'test' }, patientId: 'patient-1' }),
+        ctx
+      )
+      expect(res.status).toBe(200)
+      expect(prisma.patient.findFirst).toHaveBeenCalledWith({
+        where: { id: 'patient-1', hospitalId: 'hospital-1' },
+        select: { id: true },
+      })
+    })
   })
 
   // ─── GET /api/communications/surveys/[id]/responses ───
   describe('GET /api/communications/surveys/[id]/responses', () => {
     it('returns responses with statistics', async () => {
+      ;(prisma.survey.findFirst as any).mockResolvedValue({ id: 'survey-1' })
       ;(prisma.surveyResponse.findMany as any).mockResolvedValue([
         { id: 'r1', rating: 5, sentiment: 'positive', answers: JSON.stringify({ q1: 'Great' }) },
         { id: 'r2', rating: 3, sentiment: 'neutral', answers: JSON.stringify({ q1: 'OK' }) },
@@ -277,12 +317,46 @@ describe('Surveys Detail & Responses API', () => {
     })
 
     it('handles empty responses', async () => {
+      ;(prisma.survey.findFirst as any).mockResolvedValue({ id: 'survey-1' })
       ;(prisma.surveyResponse.findMany as any).mockResolvedValue([])
 
       const res = await responsesModule.GET(makeResponseRequest('GET'), ctx)
       const body = await res.json()
       expect(body.statistics.totalResponses).toBe(0)
       expect(body.statistics.avgRating).toBe(0)
+    })
+
+    // The answers carry the respondent's IP address and user agent, and they
+    // belong to one clinic: reading them is a staff action.
+    it('returns 401 without a session', async () => {
+      mockAuth.requireAuthAndRole.mockResolvedValue({
+        error: new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+        hospitalId: null,
+      } as any)
+
+      const res = await responsesModule.GET(makeResponseRequest('GET'), ctx)
+      expect(res.status).toBe(401)
+      expect(prisma.surveyResponse.findMany).not.toHaveBeenCalled()
+    })
+
+    it('returns 404 for a survey of another clinic', async () => {
+      ;(prisma.survey.findFirst as any).mockResolvedValue(null)
+
+      const res = await responsesModule.GET(makeResponseRequest('GET'), ctx)
+      expect(res.status).toBe(404)
+      expect(prisma.surveyResponse.findMany).not.toHaveBeenCalled()
+    })
+
+    it('reads the survey scoped to the signed-in clinic', async () => {
+      ;(prisma.survey.findFirst as any).mockResolvedValue({ id: 'survey-1' })
+      ;(prisma.surveyResponse.findMany as any).mockResolvedValue([])
+
+      await responsesModule.GET(makeResponseRequest('GET'), ctx)
+
+      expect(prisma.survey.findFirst).toHaveBeenCalledWith({
+        where: { id: 'survey-1', hospitalId: 'hospital-1' },
+        select: { id: true },
+      })
     })
   })
 })

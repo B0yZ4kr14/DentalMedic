@@ -11,6 +11,49 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-12-06
+
+Three security holes closed, two tenants stopped from seeing each other's
+data, and the installation with e-mail switched off now says so where it
+matters. **No schema change and no data migration.**
+
+### Security
+
+- **Survey responses were readable without signing in.** The endpoint that
+  returns the answers patients gave — with their IP address and user agent —
+  had its session check commented out and no clinic filter at all: anyone
+  could read any clinic's answers by guessing a survey id. It now requires a
+  session and only answers a survey of the signed-in clinic. A patient named
+  in a submitted answer has to belong to that survey's clinic too, so one
+  clinic can't file its answers against another clinic's patient.
+- **The calendar `state` could be forged.** Both OAuth flows (Google and
+  Outlook) handed the provider a `state` that was only base64-encoded JSON:
+  anyone could write one naming another user, run their own authorisation,
+  and land the callback with their own tokens stored against that user's
+  calendar integration — the victim's appointments would then sync into the
+  attacker's account. The state is now signed with the server secret
+  (`lib/oauth-state.ts`), carries an expiry, and the callback checks the
+  signature in constant time before it uses anything it carries.
+- **The e-mail signature crossed clinics.** `generateEmailHTML` read the
+  clinic's signature from the settings table without a `hospitalId`, so the
+  reminder a clinic sent could carry another clinic's signature in the
+  footer. It is now read for the clinic that sends the message.
+
+### Fixed
+
+- **A patient of one clinic could be named in another clinic's e-mail.** The
+  patient id in a send comes from the caller, and it was used as-is: the log
+  row ended up pointing across the tenant line. The patient is now looked up
+  within the clinic that sends.
+- **An installation with e-mail switched off still stored SMTP settings.**
+  The sending endpoints answered 400 ("e-mail is disabled"), but the settings
+  endpoint happily saved a host, a user and a password that no message would
+  ever use. It now refuses, the settings page says that e-mail is switched
+  off on this installation and disables the save and test buttons, and the
+  GET tells the page whether the installation sends e-mail at all.
+- The proxy no longer lists `/verify-email` and `/invite/accept` as public
+  routes: both pages were removed in 3.6.0.
+
 ## [3.6.1] - 2026-12-06
 
 The setup guide stops sending people to a page that is no longer there.

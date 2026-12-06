@@ -42,6 +42,9 @@ export default function CommunicationSettingsPage() {
   const [emailFromEmail, setEmailFromEmail] = useState('')
   const [emailReplyTo, setEmailReplyTo] = useState('')
   const [emailEnabled, setEmailEnabled] = useState(true)
+  // Whether the installation itself sends e-mail (EMAIL_ENABLED). When it
+  // doesn't, the settings below are kept but nothing is ever sent.
+  const [installationEmailEnabled, setInstallationEmailEnabled] = useState(true)
 
   // Google Review Settings
   const [googleReviewUrl, setGoogleReviewUrl] = useState('')
@@ -98,6 +101,9 @@ export default function CommunicationSettingsPage() {
         setEmailReplyTo(data.email.replyTo || '')
         setEmailEnabled(data.email.enabled !== 'false' && data.email.enabled !== false)
       }
+
+      // The installation can have e-mail switched off for every clinic.
+      setInstallationEmailEnabled(data.emailEnabled !== false)
     } catch (error: any) {
       console.error('Error loading settings:', error)
       toast({
@@ -461,6 +467,13 @@ export default function CommunicationSettingsPage() {
               <CardDescription>{t('emailCardDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {!installationEmailEnabled && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-amber-900 mb-1">{t('emailDisabledTitle')}</h4>
+                  <p className="text-sm text-amber-800">{t('emailDisabledHint')}</p>
+                </div>
+              )}
+
               <div className="flex items-center justify-between">
                 <div>
                   <Label>{t('enableEmail')}</Label>
@@ -577,7 +590,11 @@ export default function CommunicationSettingsPage() {
                     />
                     <p className="text-xs text-muted-foreground">{t('testEmailHint')}</p>
                   </div>
-                  <Button onClick={handleTestEmail} disabled={testing} variant="outline">
+                  <Button
+                    onClick={handleTestEmail}
+                    disabled={testing || !installationEmailEnabled}
+                    variant="outline"
+                  >
                     {testing ? t('sending') : t('sendTestEmail')}
                   </Button>
                 </div>
@@ -594,7 +611,10 @@ export default function CommunicationSettingsPage() {
                 </ul>
               </div>
 
-              <Button onClick={handleSaveEmailSettings} disabled={loading}>
+              <Button
+                onClick={handleSaveEmailSettings}
+                disabled={loading || !installationEmailEnabled}
+              >
                 {loading ? t('saving') : t('saveEmail')}
               </Button>
             </CardContent>

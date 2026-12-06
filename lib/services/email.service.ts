@@ -163,7 +163,19 @@ class EmailService {
 
     // Check patient preferences if patient is provided. A patient without a
     // preferences record has the default: email on.
+    //
+    // The patient has to belong to this clinic: the id arrives from the
+    // caller, and a log row that points at another clinic's patient is a
+    // record that crosses the tenant line.
     if (payload.patientId) {
+      const patient = await prisma.patient.findFirst({
+        where: { id: payload.patientId, hospitalId: payload.hospitalId },
+        select: { id: true },
+      })
+      if (!patient) {
+        throw new Error('Patient not found')
+      }
+
       const preference = await prisma.patientCommunicationPreference.findUnique({
         where: { patientId: payload.patientId },
       })
@@ -392,10 +404,11 @@ class EmailService {
     })
   }
 
-  async generateEmailHTML(content: string): Promise<string> {
-    // Load email signature from settings
+  async generateEmailHTML(content: string, hospitalId: string): Promise<string> {
+    // The signature is a clinic setting: read it for this clinic only, or a
+    // patient of one clinic gets another clinic's signature in the footer.
     const signatureSetting = await prisma.setting.findFirst({
-      where: { key: 'email.signature' },
+      where: { key: 'email.signature', hospitalId },
     })
 
     const signature = signatureSetting?.value || ''

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { emailEnabled } from '@/lib/email-enabled'
 
 // GET - Retrieve SMS and email settings
 export async function GET(request: NextRequest) {
@@ -55,6 +56,9 @@ export async function GET(request: NextRequest) {
       sms: smsSettingsJson ? JSON.parse(smsSettingsJson.value) : smsSettings,
       email: emailSettingsJson ? JSON.parse(emailSettingsJson.value) : emailSettings,
       reviews: reviewSettingsJson ? JSON.parse(reviewSettingsJson.value) : {},
+      // Whether this installation sends e-mail at all (EMAIL_ENABLED). The page
+      // needs it to explain that the e-mail settings below can't be used.
+      emailEnabled: emailEnabled(),
     })
   } catch (error) {
     logger.error({ err: error }, 'Error fetching communication settings:')
@@ -88,6 +92,16 @@ export async function POST(request: NextRequest) {
     if (type !== 'sms' && type !== 'email' && type !== 'reviews') {
       return NextResponse.json(
         { error: await translateError("Type must be 'sms', 'email', or 'reviews'") },
+        { status: 400 }
+      )
+    }
+
+    // An installation with e-mail switched off sends nothing: storing SMTP
+    // settings for it would only leave a password in the database that no
+    // message will ever use. The sending endpoints say the same.
+    if (type === 'email' && !emailEnabled()) {
+      return NextResponse.json(
+        { error: await translateError('Email is disabled on this installation') },
         { status: 400 }
       )
     }
