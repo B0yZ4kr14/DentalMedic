@@ -9,6 +9,7 @@ export default function InventoryReportsPage() {
   const t = useTranslations('inventory.reports')
   const tType = useTranslations('inventory.itemType')
   const tUrgency = useTranslations('inventory.reportUrgency')
+  const tCommon = useTranslations('common')
   const fmt = useClinicFormatters()
   const [activeReport, setActiveReport] = useState('summary')
   const [loading, setLoading] = useState(false)
@@ -452,7 +453,7 @@ export default function InventoryReportsPage() {
       {/* Report Tabs */}
       <div className="bg-background rounded-lg shadow-sm mb-6">
         <div className="border-b border-border">
-          <nav className="flex space-x-8 px-6" aria-label="Tabs">
+          <nav className="flex space-x-8 px-6" aria-label={tCommon('aria.tabs')}>
             {[
               { id: 'summary', label: t('tabSummary') },
               { id: 'low_stock', label: t('tabLowStock') },

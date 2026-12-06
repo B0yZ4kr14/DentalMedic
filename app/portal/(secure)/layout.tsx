@@ -1,11 +1,15 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import { getAuthenticatedPatient } from '@/lib/patient-auth'
 import { prisma } from '@/lib/prisma'
 import { PortalShell } from '@/components/portal/portal-shell'
 import { ClinicLocaleProvider } from '@/components/i18n/clinic-locale-provider'
 
-export const metadata = {
-  title: 'Patient Portal',
+// The tab title follows the patient's locale, like the rest of the portal.
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('portal.login')
+  return { title: t('title') }
 }
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {

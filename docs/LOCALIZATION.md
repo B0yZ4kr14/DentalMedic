@@ -283,6 +283,28 @@ Four steps, in this order:
 - **Clinical free text is not translated.** Patient notes, prescriptions and
   diagnoses are entered by clinicians and stored verbatim; machine-translating
   them would be a safety problem.
+- **Nothing user-visible is hardcoded.** A string a reader can see belongs in
+  `messages/<locale>.json`, including the small ones: the close button of a
+  dialog, an `aria-label`, a date placeholder, the title of the browser tab.
+  The rule has one exception, and it is a bug if you find another: clinical
+  terminology and codes are never translated (a tooth surface is "Mesial" in
+  every language), so they live in the catalogue as identical strings.
+- **A translated component must not carry a table of its own.** The
+  breadcrumb used to name every module from a `ROUTE_LABELS` map inside the
+  component, which left the whole trail in English. The map belongs in the
+  catalogue, under `breadcrumb.labels.<segment>`; `tests/unit/i18n-hardcoded-literals.test.ts`
+  fails if it comes back, and if a page is added without a label.
+
+### Which catalogue for what
+
+| Namespace                         | Holds                                                  |
+| --------------------------------- | ------------------------------------------------------ |
+| `nav`                             | the sidebar and the global search                      |
+| `breadcrumb.labels.<segment>`     | one entry per route segment, plus `breadcrumb.details` |
+| `common.actions`, `common.states` | shared buttons and empty/error states                  |
+| `common.export`                   | the export menu and its toast messages                 |
+| `portal.nav`                      | the patient portal sidebar                             |
+| `<feature>.*`                     | everything specific to a feature                       |
 
 ## 5. API error messages
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import { useTranslations } from 'next-intl'
 import { type SurfaceKey } from '@/lib/dental'
 import {
   getFacialRegions,
@@ -208,6 +209,7 @@ export function SurfacePicker({
   className,
 }: SurfacePickerProps) {
   const clipId = useId().replace(/:/g, '')
+  const t = useTranslations('clinical.chart')
   const shape = getOcclusalShape(toothNumber)
   const regions = getOcclusalRegions(toothNumber)
 
@@ -216,7 +218,7 @@ export function SurfacePicker({
       viewBox={OCCLUSAL_VIEW_BOX}
       className={className}
       role="group"
-      aria-label="Surfaces"
+      aria-label={t('dialog.surfacesLabel')}
       data-testid="surface-picker"
     >
       <defs>

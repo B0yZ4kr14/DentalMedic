@@ -10,7 +10,8 @@
       "export": "Exportar",
       "back": "Voltar",
       "previous": "Anterior",
-      "next": "Próxima"
+      "next": "Próxima",
+      "close": "Fechar"
     },
     "states": {
       "loading": "Carregando…",
@@ -19,6 +20,24 @@
     },
     "pagination": {
       "page": "Página {page} de {totalPages}"
+    },
+    "export": {
+      "button": "Exportar",
+      "csv": "Exportar como CSV",
+      "excel": "Exportar como Excel",
+      "noData": "Sem dados",
+      "nothingToExport": "Nada para exportar",
+      "success": "Exportado",
+      "rowsExported": "{count} linhas exportadas como {format}",
+      "failed": "Falha na exportação",
+      "error": "Ocorreu um erro durante a exportação"
+    },
+    "filters": {
+      "fromDate": "Data inicial",
+      "toDate": "Data final"
+    },
+    "aria": {
+      "tabs": "Abas"
     }
   },
   "auth": {
@@ -934,7 +953,8 @@
       "completed": "Concluído",
       "defaulted": "Inadimplentes",
       "outstandingEmi": "Parcelas mensais em aberto",
-      "createPlan": "Criar novo plano de pagamento"
+      "createPlan": "Criar novo plano de pagamento",
+      "loadFailed": "Falha ao carregar o resumo"
     },
     "invoiceEdit": {
       "title": "Editar fatura {number}",
@@ -2526,7 +2546,8 @@
       "tip2": "Mantenha a câmera firme e a região afetada em foco",
       "tip3": "Mostre bem a região afetada",
       "tip4": "Inclua os dentes vizinhos na foto para facilitar a avaliação",
-      "tip5": "Use um espelho se for fotografar o interior da boca"
+      "tip5": "Use um espelho se for fotografar o interior da boca",
+      "previewAlt": "Pré-visualização"
     },
     "video": {
       "loadFailed": "Não foi possível carregar a consulta",
@@ -2591,6 +2612,17 @@
       "confirmedTitle": "Agendamento confirmado!",
       "fieldAppointment": "Agendamento",
       "viewMyAppointments": "Ver minhas consultas"
+    },
+    "nav": {
+      "dashboard": "Painel",
+      "appointments": "Consultas",
+      "records": "Prontuário",
+      "bills": "Faturas",
+      "prescriptions": "Prescrições",
+      "forms": "Formulários",
+      "book": "Agendar consulta",
+      "uploadPhoto": "Enviar foto",
+      "preferences": "Minhas preferências"
     }
   },
   "settings": {
@@ -7084,6 +7116,85 @@
       "errorPrefix": "Erro: {message}",
       "unknownError": "Erro desconhecido",
       "connectionError": "Erro de conexão. Tente novamente."
+    }
+  },
+  "breadcrumb": {
+    "ariaLabel": "Trilha de navegação",
+    "details": "Detalhes",
+    "labels": {
+      "dashboard": "Painel",
+      "patients": "Pacientes",
+      "appointments": "Consultas",
+      "treatments": "Tratamentos",
+      "billing": "Faturamento",
+      "inventory": "Estoque",
+      "staff": "Equipe",
+      "settings": "Configurações",
+      "reports": "Relatórios",
+      "communications": "Comunicações",
+      "lab": "Solicitações ao laboratório",
+      "prescriptions": "Prescrições",
+      "medications": "Catálogo de medicamentos",
+      "video": "Teleconsultas",
+      "chat": "Chat com IA",
+      "crm": "CRM",
+      "sterilization": "Esterilização",
+      "devices": "Equipamentos",
+      "onboarding": "Configuração inicial",
+      "new": "Novo",
+      "edit": "Editar",
+      "invoices": "Faturas",
+      "payments": "Pagamentos",
+      "insurance": "Seguro",
+      "payment-plans": "Planos de pagamento",
+      "pre-auth": "Pré-autorizações",
+      "providers": "Prestadores",
+      "waitlist": "Lista de espera",
+      "queue": "Fila",
+      "plans": "Planos de tratamento",
+      "memberships": "Assinaturas",
+      "loyalty": "Fidelidade",
+      "referrals": "Indicações",
+      "segments": "Segmentos",
+      "instruments": "Instrumentos",
+      "logs": "Registros de ciclos",
+      "vendors": "Parceiros",
+      "transactions": "Transações",
+      "suppliers": "Fornecedores",
+      "attendance": "Presenças",
+      "leaves": "Férias",
+      "invites": "Convites",
+      "performance": "Desempenho",
+      "analytics": "Análises",
+      "automations": "Automações",
+      "feedback": "Feedback",
+      "clinic": "Clínica",
+      "ai": "Recursos de IA",
+      "forms": "Formulários",
+      "integrations": "Integrações",
+      "pricing": "Consultor de preços",
+      "security": "Segurança",
+      "system": "Sistema",
+      "procedures": "Procedimentos",
+      "accept": "Aceitar",
+      "audit-log": "Registro de auditoria",
+      "bills": "Faturas",
+      "book": "Agendar",
+      "change-password": "Alterar senha",
+      "forgot-password": "Esqueci minha senha",
+      "import": "Importação de dados",
+      "invite": "Convidar",
+      "login": "Entrar",
+      "orders": "Pedidos",
+      "pay": "Pagar",
+      "portal": "Portal do paciente",
+      "profile": "Perfil",
+      "records": "Prontuário",
+      "reset-password": "Redefinir senha",
+      "setup-guide": "Guia de configuração",
+      "signup": "Criar conta",
+      "upload-photo": "Enviar foto",
+      "verify-email": "Verificar e-mail"
     }
   }
 }

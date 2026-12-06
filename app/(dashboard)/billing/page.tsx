@@ -92,6 +92,9 @@ export default function BillingPage() {
   const [data, setData] = useState<SummaryData | null>(null)
   const [datePreset, setDatePreset] = useState('this_month')
   const [error, setError] = useState<string | null>(null)
+  // The API answers in the reader's locale, so the message text is not a
+  // reliable way to spot a role problem: the status code is.
+  const [permissionDenied, setPermissionDenied] = useState(false)
   const [agingData, setAgingData] = useState<AgingData | null>(null)
   const [planSummary, setPlanSummary] = useState<PlanSummary | null>(null)
 
@@ -137,19 +140,21 @@ export default function BillingPage() {
     try {
       setLoading(true)
       setError(null)
+      setPermissionDenied(false)
       const response = await fetch(`/api/billing/reports?type=summary&preset=${datePreset}`)
       if (!response.ok) {
         const errorData = await response.json()
         const errorMessage = errorData.details
           ? `${errorData.error}: ${errorData.details}`
-          : errorData.error || 'Failed to fetch summary'
+          : errorData.error || t('loadFailed')
+        setPermissionDenied(response.status === 403)
         throw new Error(errorMessage)
       }
       const result = await response.json()
       setData(result)
     } catch (error) {
       console.error('Error fetching billing summary:', error)
-      setError(error instanceof Error ? error.message : 'Failed to fetch summary')
+      setError(error instanceof Error ? error.message : t('loadFailed'))
     } finally {
       setLoading(false)
     }
@@ -290,7 +295,7 @@ export default function BillingPage() {
               <div>
                 <p className="font-medium text-red-900">{t('errorTitle')}</p>
                 <p className="text-sm text-red-700">{error}</p>
-                {error.includes('permission') && (
+                {permissionDenied && (
                   <p className="text-xs text-red-600 mt-1">{t('permissionHint')}</p>
                 )}
               </div>
