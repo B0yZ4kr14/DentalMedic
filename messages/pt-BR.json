@@ -3628,22 +3628,21 @@
               }
             },
             {
-              "title": "Convidar membros da equipe por e-mail",
-              "description": "Envie um convite por e-mail para que os membros da equipe criem suas próprias contas.",
+              "title": "Repor a senha de um colaborador",
+              "description": "Alguém esqueceu-se da senha. Define uma senha temporária nova; a pessoa escolhe a sua na entrada seguinte.",
               "steps": [
-                "Vá para Equipe → aba Convites",
-                "Clique em \"+ Enviar convite\"",
-                "Informe o e-mail do membro da equipe e selecione o perfil de acesso",
-                "Clique em \"Enviar convite\" — a pessoa receberá um e-mail com um link para se cadastrar",
-                "O convite aparece como \"Pendente\" até ser aceito"
+                "Vá a Equipa na barra lateral",
+                "Abra o colaborador cuja senha quer alterar",
+                "Defina uma senha temporária nova e guarde",
+                "Entregue a senha temporária — na entrada seguinte será pedido que escolha a sua"
               ],
               "tips": [
-                "Antes de enviar convites por e-mail, configure o envio por SMTP (veja Configuração de e-mail abaixo)",
-                "Os convites expiram após 7 dias — você pode reenviá-los se necessário"
+                "Não há e-mail envolvido: esta instalação autentica localmente, por isso a senha chega como for melhor",
+                "As outras sessões terminam de imediato, pelo que a senha antiga deixa de funcionar no momento"
               ],
               "link": {
-                "label": "Ir para Convites da equipe",
-                "href": "/staff/invites"
+                "label": "Ir para a gestão da equipa",
+                "href": "/staff"
               }
             }
           ]
@@ -3948,7 +3947,7 @@
         },
         "email": {
           "title": "Configuração de e-mail (SMTP)",
-          "description": "Envie e-mails para confirmações de consultas, faturas e relatórios",
+          "description": "Enviar confirmações de consulta, faturas e relatórios por e-mail. As senhas nunca circulam por e-mail: a autenticação é local.",
           "estimatedTime": "10 min",
           "guides": [
             {
@@ -3972,7 +3971,8 @@
                 "Servidores SMTP comuns: Hostinger (smtp.hostinger.com:587), Gmail (smtp.gmail.com:587), Outlook (smtp.office365.com:587)",
                 "Se você usa o Gmail, crie uma \"Senha de app\" em vez de usar sua senha habitual.",
                 "A porta 587 usa STARTTLS e a porta 465 usa SSL. Ambas são seguras.",
-                "Se o envio do e-mail de teste falhar, confira a senha e o número da porta."
+                "Se o envio do e-mail de teste falhar, confira a senha e o número da porta.",
+                "A clínica pode funcionar sem e-mail: com EMAIL_ENABLED=false os lembretes são simplesmente ignorados"
               ],
               "link": {
                 "label": "Acessar configurações de comunicação",
@@ -7069,7 +7069,7 @@
       "bills": "Faturas",
       "book": "Agendar",
       "change-password": "Alterar senha",
-      "forgot-password": "Esqueci minha senha",
+      "forgot-password": "Ajuda de acesso",
       "import": "Importação de dados",
       "login": "Entrar",
       "orders": "Pedidos",
@@ -7077,11 +7077,10 @@
       "portal": "Portal do paciente",
       "profile": "Perfil",
       "records": "Prontuário",
-      "reset-password": "Redefinir senha",
+      "reset-password": "Ajuda de acesso",
       "setup-guide": "Guia de configuração",
       "signup": "Criar conta",
-      "upload-photo": "Enviar foto",
-      "verify-email": "Verificar e-mail"
+      "upload-photo": "Enviar foto"
     }
   }
 }
