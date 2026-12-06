@@ -11,6 +11,49 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-06
+
+Removes the last English strings that survived the Brazilian Portuguese
+translation.
+
+### Fixed
+
+- **The breadcrumb was in English.** It named every module in the app from a
+  table baked into the component, so a clinic running in Portuguese still read
+  "Patients > Details" at the top of every page. The 73 route labels now come
+  from the catalogue, along with the "Details" label for a record and the
+  accessible name of the trail.
+- **Every route has a label.** Nineteen routes — `/bills`, `/records`,
+  `/reset-password`, `/audit-log`, `/setup-guide` and the rest — had no
+  entry at all and fell back to the English slug. A test now fails if a page
+  is added without one.
+- **The dialog close button** announced "Close" to screen readers in every
+  language. It is the one deliberate deviation from the upstream shadcn
+  primitive, and it is documented in the file.
+- **The export menu** (button, menu entries and the four toast messages),
+  **the patient portal navigation** (nine labels), the **date placeholders**
+  ("From Date", "To Date"), the **tab and image alt labels** and the **patient
+  portal tab title** are now translated too.
+- **The billing dashboard decided whether to show the "you need another role"
+  hint by looking for the English word "permission" in the error message.**
+  The API answers in the reader's language, so in Portuguese the hint never
+  appeared. It now keys off the HTTP status.
+
+### Tests
+
+- `tests/unit/i18n-hardcoded-literals.test.ts` pins the new strings to the
+  catalogues, checks that every route has a label, and fails if the English
+  literals come back to the components.
+- `tests/components/breadcrumb-i18n.test.tsx` renders the breadcrumb against
+  the Portuguese catalogue, so a missing key shows up as English wording
+  instead of passing silently.
+
+### Known gaps
+
+- `components/imaging/dental-3d-viewer.tsx` is still in English. No page
+  mounts it — only a test imports it — so it was left alone rather than
+  adding a hundred and thirty catalogue strings for an unreachable screen.
+
 ## [3.5.1] - 2026-12-06
 
 Shows the findings recorded on deciduous teeth instead of computing them and

@@ -158,7 +158,7 @@ export default function UploadPhotoPage() {
               <div className="relative">
                 <img
                   src={preview}
-                  alt="Preview"
+                  alt={t('previewAlt')}
                   className="w-full rounded-lg border max-h-[300px] object-contain bg-muted/50"
                 />
                 <Button

@@ -221,14 +221,14 @@ export default function InvoicesPage() {
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 className="w-[140px]"
-                placeholder="From Date"
+                placeholder={tCommon('filters.fromDate')}
               />
               <Input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 className="w-[140px]"
-                placeholder="To Date"
+                placeholder={tCommon('filters.toDate')}
               />
               <Button
                 variant={overdueOnly ? 'default' : 'outline'}

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import {
   Building2,
@@ -37,20 +38,21 @@ interface PortalShellProps {
 }
 
 const navItems = [
-  { href: '/portal', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/portal/appointments', label: 'Appointments', icon: Calendar },
-  { href: '/portal/records', label: 'Records', icon: FileText },
-  { href: '/portal/bills', label: 'Bills', icon: CreditCard },
-  { href: '/portal/prescriptions', label: 'Prescriptions', icon: Pill },
-  { href: '/portal/forms', label: 'Forms', icon: ClipboardCheck },
-  { href: '/portal/book', label: 'Book Appointment', icon: CalendarPlus },
-  { href: '/portal/upload-photo', label: 'Upload Photo', icon: Camera },
-  { href: '/portal/profile', label: 'My Preferences', icon: Languages },
+  { href: '/portal', labelKey: 'dashboard', icon: LayoutDashboard },
+  { href: '/portal/appointments', labelKey: 'appointments', icon: Calendar },
+  { href: '/portal/records', labelKey: 'records', icon: FileText },
+  { href: '/portal/bills', labelKey: 'bills', icon: CreditCard },
+  { href: '/portal/prescriptions', labelKey: 'prescriptions', icon: Pill },
+  { href: '/portal/forms', labelKey: 'forms', icon: ClipboardCheck },
+  { href: '/portal/book', labelKey: 'book', icon: CalendarPlus },
+  { href: '/portal/upload-photo', labelKey: 'uploadPhoto', icon: Camera },
+  { href: '/portal/profile', labelKey: 'preferences', icon: Languages },
 ]
 
 export function PortalShell({ patient, hospital, children }: PortalShellProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const t = useTranslations('portal.nav')
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const handleLogout = async () => {
@@ -122,7 +124,7 @@ export function PortalShell({ patient, hospital, children }: PortalShellProps) {
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             ))}
           </nav>
@@ -147,7 +149,7 @@ export function PortalShell({ patient, hospital, children }: PortalShellProps) {
                     )}
                   >
                     <item.icon className="h-4 w-4" />
-                    {item.label}
+                    {t(item.labelKey)}
                   </Link>
                 ))}
               </nav>

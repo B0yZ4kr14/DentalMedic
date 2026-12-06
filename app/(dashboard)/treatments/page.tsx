@@ -107,6 +107,7 @@ export default function TreatmentsPage() {
   const t = useTranslations('treatments.list')
   const tStatus = useTranslations('treatments.status')
   const tCategory = useTranslations('treatments.category')
+  const tCommon = useTranslations('common')
   const fmt = useClinicFormatters()
   const [treatments, setTreatments] = useState<Treatment[]>([])
   const [loading, setLoading] = useState(true)
@@ -293,14 +294,14 @@ export default function TreatmentsPage() {
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 className="w-[140px]"
-                placeholder="From Date"
+                placeholder={tCommon('filters.fromDate')}
               />
               <Input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 className="w-[140px]"
-                placeholder="To Date"
+                placeholder={tCommon('filters.toDate')}
               />
             </div>
           </div>

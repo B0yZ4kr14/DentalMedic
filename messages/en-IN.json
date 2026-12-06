@@ -10,7 +10,8 @@
       "export": "Export",
       "back": "Back",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "close": "Close"
     },
     "states": {
       "loading": "Loading…",
@@ -19,6 +20,24 @@
     },
     "pagination": {
       "page": "Page {page} of {totalPages}"
+    },
+    "export": {
+      "button": "Export",
+      "csv": "Export as CSV",
+      "excel": "Export as Excel",
+      "noData": "No data",
+      "nothingToExport": "Nothing to export",
+      "success": "Exported",
+      "rowsExported": "{count} rows exported as {format}",
+      "failed": "Export failed",
+      "error": "Something went wrong during export"
+    },
+    "filters": {
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "aria": {
+      "tabs": "Tabs"
     }
   },
   "auth": {
@@ -934,7 +953,8 @@
       "completed": "Completed",
       "defaulted": "Defaulted",
       "outstandingEmi": "Outstanding EMI",
-      "createPlan": "Create New Payment Plan"
+      "createPlan": "Create New Payment Plan",
+      "loadFailed": "Failed to fetch summary"
     },
     "invoiceEdit": {
       "title": "Edit Invoice {number}",
@@ -2526,7 +2546,8 @@
       "tip2": "Keep the camera steady and in focus",
       "tip3": "Show the affected area clearly",
       "tip4": "Include surrounding teeth for context",
-      "tip5": "Use a mirror if photographing the inside of your mouth"
+      "tip5": "Use a mirror if photographing the inside of your mouth",
+      "previewAlt": "Preview"
     },
     "video": {
       "loadFailed": "Failed to load consultation",
@@ -2591,6 +2612,17 @@
       "confirmedTitle": "Booking Confirmed!",
       "fieldAppointment": "Appointment",
       "viewMyAppointments": "View My Appointments"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "appointments": "Appointments",
+      "records": "Records",
+      "bills": "Bills",
+      "prescriptions": "Prescriptions",
+      "forms": "Forms",
+      "book": "Book Appointment",
+      "uploadPhoto": "Upload Photo",
+      "preferences": "My Preferences"
     }
   },
   "settings": {
@@ -7084,6 +7116,85 @@
       "errorPrefix": "Error: {message}",
       "unknownError": "Unknown error",
       "connectionError": "Connection error. Please try again."
+    }
+  },
+  "breadcrumb": {
+    "ariaLabel": "Breadcrumb",
+    "details": "Details",
+    "labels": {
+      "dashboard": "Dashboard",
+      "patients": "Patients",
+      "appointments": "Appointments",
+      "treatments": "Treatments",
+      "billing": "Billing",
+      "inventory": "Inventory",
+      "staff": "Staff",
+      "settings": "Settings",
+      "reports": "Reports",
+      "communications": "Communications",
+      "lab": "Lab Orders",
+      "prescriptions": "Prescriptions",
+      "medications": "Drug Catalog",
+      "video": "Video Consults",
+      "chat": "AI Chat",
+      "crm": "CRM",
+      "sterilization": "Sterilization",
+      "devices": "Devices",
+      "onboarding": "Onboarding",
+      "new": "New",
+      "edit": "Edit",
+      "invoices": "Invoices",
+      "payments": "Payments",
+      "insurance": "Insurance",
+      "payment-plans": "Payment Plans",
+      "pre-auth": "Pre-Authorizations",
+      "providers": "Providers",
+      "waitlist": "Waitlist",
+      "queue": "Queue",
+      "plans": "Treatment Plans",
+      "memberships": "Memberships",
+      "loyalty": "Loyalty",
+      "referrals": "Referrals",
+      "segments": "Segments",
+      "instruments": "Instruments",
+      "logs": "Cycle Logs",
+      "vendors": "Vendors",
+      "transactions": "Transactions",
+      "suppliers": "Suppliers",
+      "attendance": "Attendance",
+      "leaves": "Leaves",
+      "invites": "Invites",
+      "performance": "Performance",
+      "analytics": "Analytics",
+      "automations": "Automations",
+      "feedback": "Feedback",
+      "clinic": "Clinic",
+      "ai": "AI Features",
+      "forms": "Forms",
+      "integrations": "Integrations",
+      "pricing": "Pricing Advisor",
+      "security": "Security",
+      "system": "System",
+      "procedures": "Procedures",
+      "accept": "Accept",
+      "audit-log": "Audit Log",
+      "bills": "Bills",
+      "book": "Book",
+      "change-password": "Change Password",
+      "forgot-password": "Forgot Password",
+      "import": "Data Import",
+      "invite": "Invite",
+      "login": "Login",
+      "orders": "Orders",
+      "pay": "Pay",
+      "portal": "Patient Portal",
+      "profile": "Profile",
+      "records": "Records",
+      "reset-password": "Reset Password",
+      "setup-guide": "Setup Guide",
+      "signup": "Sign Up",
+      "upload-photo": "Upload Photo",
+      "verify-email": "Verify Email"
     }
   }
 }

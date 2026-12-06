@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -34,13 +35,14 @@ export function ExportMenu({
 }: ExportMenuProps) {
   const [exporting, setExporting] = useState(false)
   const { toast } = useToast()
+  const t = useTranslations('common.export')
 
   const handleExport = async (format: 'csv' | 'xlsx') => {
     setExporting(true)
     try {
       const data = await getData()
       if (!data || data.length === 0) {
-        toast({ title: 'No data', description: 'Nothing to export', variant: 'destructive' })
+        toast({ title: t('noData'), description: t('nothingToExport'), variant: 'destructive' })
         return
       }
       if (format === 'csv') {
@@ -49,13 +51,13 @@ export function ExportMenu({
         await downloadExcel(data, filename, sheetName)
       }
       toast({
-        title: 'Exported',
-        description: `${data.length} rows exported as ${format.toUpperCase()}`,
+        title: t('success'),
+        description: t('rowsExported', { count: data.length, format: format.toUpperCase() }),
       })
     } catch {
       toast({
-        title: 'Export failed',
-        description: 'Something went wrong during export',
+        title: t('failed'),
+        description: t('error'),
         variant: 'destructive',
       })
     } finally {
@@ -72,17 +74,17 @@ export function ExportMenu({
           ) : (
             <Download className="h-4 w-4 mr-2" />
           )}
-          Export
+          {t('button')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => handleExport('csv')}>
           <FileText className="h-4 w-4 mr-2" />
-          Export as CSV
+          {t('csv')}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleExport('xlsx')}>
           <FileSpreadsheet className="h-4 w-4 mr-2" />
-          Export as Excel
+          {t('excel')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

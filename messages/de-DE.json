@@ -10,7 +10,8 @@
       "export": "Exportieren",
       "back": "Zurück",
       "previous": "Vorherige",
-      "next": "Weiter"
+      "next": "Weiter",
+      "close": "Schließen"
     },
     "states": {
       "loading": "Wird geladen…",
@@ -19,6 +20,24 @@
     },
     "pagination": {
       "page": "Seite {page} von {totalPages}"
+    },
+    "export": {
+      "button": "Exportieren",
+      "csv": "Als CSV exportieren",
+      "excel": "Als Excel exportieren",
+      "noData": "Keine Daten",
+      "nothingToExport": "Nichts zu exportieren",
+      "success": "Exportiert",
+      "rowsExported": "{count} Zeilen als {format} exportiert",
+      "failed": "Export fehlgeschlagen",
+      "error": "Beim Export ist ein Fehler aufgetreten"
+    },
+    "filters": {
+      "fromDate": "Von Datum",
+      "toDate": "Bis Datum"
+    },
+    "aria": {
+      "tabs": "Tabs"
     }
   },
   "auth": {
@@ -934,7 +953,8 @@
       "completed": "Completed",
       "defaulted": "Defaulted",
       "outstandingEmi": "Outstanding EMI",
-      "createPlan": "Create New Payment Plan"
+      "createPlan": "Create New Payment Plan",
+      "loadFailed": "Zusammenfassung konnte nicht geladen werden"
     },
     "invoiceEdit": {
       "title": "Rechnung {number} bearbeiten",
@@ -2526,7 +2546,8 @@
       "tip2": "Keep the camera steady and in focus",
       "tip3": "Show the affected area clearly",
       "tip4": "Include surrounding teeth for context",
-      "tip5": "Use a mirror if photographing the inside of your mouth"
+      "tip5": "Use a mirror if photographing the inside of your mouth",
+      "previewAlt": "Vorschau"
     },
     "video": {
       "loadFailed": "Failed to load consultation",
@@ -2591,6 +2612,17 @@
       "confirmedTitle": "Booking Confirmed!",
       "fieldAppointment": "Appointment",
       "viewMyAppointments": "View My Appointments"
+    },
+    "nav": {
+      "dashboard": "Übersicht",
+      "appointments": "Termine",
+      "records": "Unterlagen",
+      "bills": "Rechnungen",
+      "prescriptions": "Rezepte",
+      "forms": "Formulare",
+      "book": "Termin buchen",
+      "uploadPhoto": "Foto hochladen",
+      "preferences": "Meine Einstellungen"
     }
   },
   "settings": {
@@ -7084,6 +7116,85 @@
       "errorPrefix": "Error: {message}",
       "unknownError": "Unknown error",
       "connectionError": "Connection error. Please try again."
+    }
+  },
+  "breadcrumb": {
+    "ariaLabel": "Brotkrümelnavigation",
+    "details": "Details",
+    "labels": {
+      "dashboard": "Übersicht",
+      "patients": "Patienten",
+      "appointments": "Termine",
+      "treatments": "Behandlungen",
+      "billing": "Abrechnung",
+      "inventory": "Lagerbestand",
+      "staff": "Personal",
+      "settings": "Einstellungen",
+      "reports": "Berichte",
+      "communications": "Kommunikation",
+      "lab": "Laboraufträge",
+      "prescriptions": "Rezepte",
+      "medications": "Medikamentenkatalog",
+      "video": "Videosprechstunden",
+      "chat": "KI-Chat",
+      "crm": "CRM",
+      "sterilization": "Sterilisation",
+      "devices": "Geräte",
+      "onboarding": "Ersteinrichtung",
+      "new": "Neu",
+      "edit": "Bearbeiten",
+      "invoices": "Rechnungen",
+      "payments": "Zahlungen",
+      "insurance": "Versicherung",
+      "payment-plans": "Zahlungspläne",
+      "pre-auth": "Vorautorisierungen",
+      "providers": "Anbieter",
+      "waitlist": "Warteliste",
+      "queue": "Warteschlange",
+      "plans": "Behandlungspläne",
+      "memberships": "Mitgliedschaften",
+      "loyalty": "Treue",
+      "referrals": "Empfehlungen",
+      "segments": "Segmente",
+      "instruments": "Instrumente",
+      "logs": "Zyklusprotokolle",
+      "vendors": "Laborpartner",
+      "transactions": "Transaktionen",
+      "suppliers": "Lieferanten",
+      "attendance": "Anwesenheit",
+      "leaves": "Urlaub",
+      "invites": "Einladungen",
+      "performance": "Leistung",
+      "analytics": "Analysen",
+      "automations": "Automatisierungen",
+      "feedback": "Feedback",
+      "clinic": "Klinik",
+      "ai": "KI-Funktionen",
+      "forms": "Formulare",
+      "integrations": "Integrationen",
+      "pricing": "Preisberater",
+      "security": "Sicherheit",
+      "system": "System",
+      "procedures": "Prozeduren",
+      "accept": "Annehmen",
+      "audit-log": "Prüfprotokoll",
+      "bills": "Rechnungen",
+      "book": "Buchen",
+      "change-password": "Passwort ändern",
+      "forgot-password": "Passwort vergessen",
+      "import": "Datenimport",
+      "invite": "Einladung",
+      "login": "Anmelden",
+      "orders": "Bestellungen",
+      "pay": "Bezahlen",
+      "portal": "Patientenportal",
+      "profile": "Profil",
+      "records": "Unterlagen",
+      "reset-password": "Passwort zurücksetzen",
+      "setup-guide": "Einrichtungsanleitung",
+      "signup": "Registrieren",
+      "upload-photo": "Foto hochladen",
+      "verify-email": "E-Mail bestätigen"
     }
   }
 }
