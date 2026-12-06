@@ -1,6 +1,6 @@
 # DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.2.0 · **Data:** 05/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.3.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
 
 Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
@@ -14,6 +14,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência saneada de 05/12/2026](evidence/2026-12-05.json).
 - [Evidência do rebrand da instalação](evidence/2026-12-05-rebrand.json).
 - [Evidência do deploy do código renomeado](evidence/2026-12-05-rebrand-deploy.json).
+- [Evidência do deploy do odontograma (3.3.0)](evidence/2026-12-06-dental-chart-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
@@ -26,19 +27,20 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 | ----------------------------- | ------------------------------------------------------------------------- |
 | Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
 | Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
-| Aplicativo e versão           | DentalMedic 3.2.0                                                         |
+| Aplicativo e versão           | DentalMedic 3.3.0                                                         |
 | Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                            |
 | Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
-| Commit-base da fonte          | `1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d`                                |
-| Imagem construída             | `dentalmedic-local:source-1df36cfee836`                                   |
-| ID local da imagem            | `sha256:a063bd479cbb18541f7c4650c80ccd2a5e844c0309a9c2b8c47ff0ddad0fd0d8` |
+| Commit-base da fonte          | `aed47851b66381e6fadf44eae89063cc29637e59`                                |
+| Tag da entrega                | `v3.3.0`                                                                  |
+| Imagem construída             | `dentalmedic-local:source-aed47851b663`                                   |
+| ID local da imagem            | `sha256:e4cd48bd864bd12cf6e3cd9ad4ee6e1e5a8dcd30f4734f1fa3e0759cf15f4fbb` |
 | Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
 | URL no desktop                | <http://localhost:3100>                                                   |
 | Projeto Compose               | `dentalmedic`                                                             |
 
 O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
 fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
-SHA-256 de 895 arquivos. Desde o deploy do código renomeado não há acréscimos
+SHA-256 de 909 arquivos. Desde o deploy do código renomeado não há acréscimos
 locais: o patch que removeva as credenciais de demonstração da página de login
 passou a fazer parte da árvore versionada, portanto a instalação corresponde
 agora ao commit publicado, sem adições.
@@ -66,6 +68,36 @@ mesmo; o serviço `migrate` executou e encerrou com código zero sem alterar
 tabelas. A aplicação servida responde com a marca `DentalMedic`; as duas
 ocorrências de "dental records management software" que restam no HTML são a keyword de categoria
 mantida de propósito, não a marca antiga.
+
+## Implantação do odontograma (2026-12-06)
+
+O odontograma do DentalMedic foi reformado para a release 3.3.0: anatomia real
+do dente, registo por superfície, comutação de notação e índice de cariès DMFT.
+A alteração foi feita por adaptação do **React Advanced Odontogram** (MIT), não
+por substituição — a decisão, os cálculos e o que ficou fora do âmbito estão
+documentados em [`docs/DENTAL-CHART.md`](../../DENTAL-CHART.md).
+
+| Passo                      | Resultado                                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Snapshot antes da operação | `snapshot.bak.20261206-091542`, `SHA256SUMS` conferido nos cinco arquivos                                                               |
+| Sincronização da fonte     | `rsync` sem `--delete`; 25 ficheiros transferidos, 15 criados, 0 removidos; runtime (`data/`, `browser/`, `backups/`) intacto           |
+| Build de produção          | `dentalmedic-local:source-aed47851b663`, Node `v24.23.0`                                                                                |
+| Manifesto de origem        | 909/909 hashes conferidos contra a árvore implantada                                                                                    |
+| Migração                   | `migrate deploy` sem migração pendente (`prisma/` idêntico à implantação anterior); 86 tabelas; sem rotação de credenciais              |
+| Containers                 | `dentalmedic-app-1` e `dentalmedic-migrate-1` recriados; `app` saudável; `mysql` não foi recriado                                       |
+| Readiness                  | `{"status":"ready","checks":{"database":"ok"}}`                                                                                         |
+| Reversão                   | Manifesto, `compose.yaml`, provisionador e validador anteriores guardados em `~/.config/dentalmedic/release-backup.bak.20261206-091855` |
+
+Nenhuma migração de base de dados foi executada: o odontograma continua a usar o
+modelo `DentalChartEntry` e nenhum modelo Prisma foi alterado. A imagem anterior
+(`dentalmedic-local:source-1df36cfee836`) foi mantida em disco para reversão, e
+o snapshot anterior a esta operação permanece disponível em
+`~/.local/share/dentalmedic/backups/`.
+
+O banco de produção não tem fichas de paciente, portanto o odontograma não pôde
+ser exercitado com dados reais no alvo; o desenho foi verificado pelos testes de
+componente (36 casos) e pela conferência do pacote servido, que contém o novo
+seletor de superfícies e o painel DMFT em português, inglês e alemão.
 
 ## Inventário inicial e serviços preservados
 

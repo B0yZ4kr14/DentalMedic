@@ -1,0 +1,93 @@
+{
+  "observed_at": "2026-12-06T09:24:00-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "operation": "dental-chart-deploy",
+  "release": "3.3.0",
+  "tag": "v3.3.0",
+  "branch": "feat/dental-chart-odontogram",
+  "source_manifest": {
+    "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
+    "commit": "aed47851b66381e6fadf44eae89063cc29637e59",
+    "version": "3.3.0",
+    "deployment_image": "dentalmedic-local:source-aed47851b663",
+    "files": 909,
+    "local_untracked_included": [],
+    "rebrand_carried_by_the_tree": true,
+    "schema_change": false
+  },
+  "image": {
+    "reference": "dentalmedic-local:source-aed47851b663",
+    "id": "sha256:e4cd48bd864bd12cf6e3cd9ad4ee6e1e5a8dcd30f4734f1fa3e0759cf15f4fbb",
+    "created": "2026-12-06T09:21:36.150165528-03:00",
+    "size_bytes": 676460729,
+    "node_runtime": "v24.23.0"
+  },
+  "containers": [
+    {
+      "name": "dentalmedic-app-1",
+      "image": "dentalmedic-local:source-aed47851b663",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "dentalmedic-migrate-1",
+      "image": "dentalmedic-local:source-aed47851b663",
+      "state": "exited",
+      "exit_code": 0,
+      "note": "prisma migrate deploy found no pending migration: prisma/ is byte-identical to the previous deployment (1df36cf), the odontogram work changed no model"
+    },
+    {
+      "name": "dentalmedic-mysql-1",
+      "image": "mysql:8.4",
+      "state": "running",
+      "health": "healthy",
+      "server_version": "8.4.13",
+      "note": "the container was not recreated; it has been up for the whole operation"
+    }
+  ],
+  "database": {
+    "name": "dental_medic",
+    "tables": 86,
+    "schema_changed_by_this_deployment": false,
+    "credentials_rotated": false
+  },
+  "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+  "http_verified": ["/api/health", "/api/ready", "/login", "/signup"],
+  "content_verified": {
+    "client_chunk_with_the_new_chart": "chunks/3sawgdg4ybsfe.js (HTTP 200, 98724 bytes, contains the surface picker)",
+    "german_catalogue_in_the_image": "de-DE.json contains the DMFT panel (1 match)",
+    "english_catalogue_in_the_image": "en-US.json contains the DMFT panel (1 match)"
+  },
+  "procedure": {
+    "snapshot_before_deploy": "snapshot.bak.20261206-091542",
+    "snapshot_verified": "sha256sum --check SHA256SUMS: database.sql, uploads.tar.gz, config.tar.gz, source.tar.gz and desktop.tar.gz all OK",
+    "release_backup": "/home/abilidebob/.config/dentalmedic/release-backup.bak.20261206-091855",
+    "release_backup_contents": [
+      "source-manifest.json",
+      "compose.yaml",
+      "provision.py",
+      "validate.py"
+    ],
+    "build_log": "/home/abilidebob/.config/dentalmedic/chart-build-20261206-091855.log",
+    "compose_backup": "/home/abilidebob/.config/dentalmedic/compose.yaml.bak.20261206-092147",
+    "source_sync": "rsync without --delete; .git, node_modules, .next, lib/generated, .env, data, browser, backups, uploads, .husky/_, tsconfig.tsbuildinfo and next-env.d.ts excluded; 25 files transferred, 15 created, 0 deleted",
+    "rollback": "the previous manifest, compose file, provisioner and validator were kept and restored on any failure; the image used before this deployment stayed on disk"
+  },
+  "images_after": [
+    "dentalmedic-local:source-aed47851b663",
+    "dentalmedic-local:source-1df36cfee836",
+    "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "dentalmedic-local:source-b3fb958a277a"
+  ],
+  "rollback_target": "dentalmedic-local:source-1df36cfee836 (the image served before this deployment, still on disk, with its manifest in release-backup.bak.20261206-091855)",
+  "notes": [
+    "The odontogram was adapted, not replaced: the FDI/Universal/Palmer numbering of React Advanced Odontogram (MIT) was ported to lib/dental/numbering.ts and the anatomy, the surface charting and the DMFT index were written for DentalMedic. No artwork, font or stylesheet of the upstream project was redistributed.",
+    "The chart keeps the DentalChartEntry model: no Prisma schema change, therefore no migration on the live database and no credential rotation.",
+    "The dental chart is now translated into German; the section was in English only.",
+    "The production database has no patient records, so the chart could not be exercised against live data on the host; the rendering was verified by the component tests (36 cases in tests/components/clinical-components.test.tsx) and by the content check of the served bundle.",
+    "The services DentalPin on the same host were not touched.",
+    "A temporary copy of the browser profile was made to attempt a visual check and was deleted afterwards; the original profile was not modified."
+  ]
+}

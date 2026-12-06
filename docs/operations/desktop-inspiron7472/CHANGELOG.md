@@ -2,6 +2,39 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.3.0 — 2026-12-06
+
+Implantação do odontograma reformado (release 3.3.0). A instalação deixou de
+servir o commit `1df36cfee836` e passou a servir o commit `aed47851b663` do
+mesmo repositório, sem alterar o esquema do banco nem as credenciais.
+
+- Snapshot verificado antes da operação (`snapshot.bak.20261206-091542`): os
+  cinco arquivos conferidos por `sha256sum --check SHA256SUMS`.
+- Fonte sincronizada por `rsync` sem `--delete`, excluindo `.git`,
+  `node_modules`, `.next`, `lib/generated`, `.env`, `data/`, `browser/`,
+  `backups/`, `uploads/`, `.husky/_`, `tsconfig.tsbuildinfo` e
+  `next-env.d.ts`; 25 ficheiros transferidos, 15 criados, 0 removidos e a
+  árvore de runtime intacta.
+- Imagem de produção reconstruída a partir da fonte publicada:
+  `dentalmedic-local:source-aed47851b663`.
+- Manifesto de origem reescrito: origem
+  `https://github.com/B0yZ4kr14/DentalMedic.git`, commit
+  `aed47851b66381e6fadf44eae89063cc29637e59`, 909 ficheiros verificados por
+  SHA-256, tag da entrega `v3.3.0`.
+- `prisma/` inalterado: `migrate deploy` não encontrou migração pendente e o
+  banco continua com 86 tabelas e as mesmas credenciais.
+- Recriados `dentalmedic-app-1` e `dentalmedic-migrate-1`; `app` saudável e
+  `ready` com `database: ok`; `mysql` não foi recriado.
+- Reversão: manifesto, `compose.yaml`, provisionador e validador anteriores
+  guardados em `~/.config/dentalmedic/release-backup.bak.20261206-091855`; a
+  imagem anterior (`dentalmedic-local:source-1df36cfee836`) foi mantida em
+  disco.
+- Acrescentada evidência saneada do deploy
+  ([2026-12-06-dental-chart-deploy.json](evidence/2026-12-06-dental-chart-deploy.json)).
+- A evidência e o histórico das versões 1.0.0, 1.1.0 e 1.2.0 permanecem sem
+  reescrita.
+- Os serviços DentalPin do mesmo host não foram tocados.
+
 ## 1.2.0 — 2026-12-05
 
 Implantação do código renomeado no alvo. A instalação deixou de servir o
