@@ -9,6 +9,7 @@ import React from 'react'
 
 const mockPush = vi.fn()
 const mockToast = vi.fn()
+const mockSignInEmail = vi.fn()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
@@ -62,6 +63,16 @@ vi.mock('next/link', () => ({
   ),
 }))
 
+// A conta fica pronta: a página inicia sessão de seguida, sem e-mail de
+// verificação para esperar.
+vi.mock('@/lib/auth-client', () => ({
+  // Lazy: the factory runs before the const above is initialised.
+  signIn: { email: (...args: unknown[]) => mockSignInEmail(...args) },
+  signOut: vi.fn(),
+  oidcEnabled: false,
+  signInWithOidc: vi.fn(),
+}))
+
 import SignupPage from '@/app/(auth)/signup/page'
 
 // ---------------------------------------------------------------------------
@@ -76,6 +87,8 @@ describe('SignupPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     ;(global.fetch as any) = vi.fn()
+    // The sign-in after the signup succeeds.
+    mockSignInEmail.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null })
   })
 
   describe('Rendering', () => {
@@ -291,7 +304,13 @@ describe('SignupPage', () => {
         )
       })
 
-      expect(mockPush).toHaveBeenCalledWith('/verify-email?email=test%40test.com')
+      // There is no e-mail to wait for: the new administrator is signed in and
+      // lands on the dashboard.
+      expect(mockSignInEmail).toHaveBeenCalledWith({
+        email: 'test@test.com',
+        password: 'password123',
+      })
+      expect(mockPush).toHaveBeenCalledWith('/dashboard')
     })
 
     it('shows error toast when API returns error', async () => {

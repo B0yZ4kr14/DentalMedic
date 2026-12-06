@@ -5,6 +5,10 @@ import prisma from '@/lib/prisma'
 import nodemailer from 'nodemailer'
 import type { Transporter } from 'nodemailer'
 import { enqueue } from '@/lib/queue'
+import { emailEnabled, NOTE_EMAIL_DISABLED } from '@/lib/email-enabled'
+
+/** The message the API surfaces when the installation has e-mail off. */
+export const EMAIL_DISABLED = 'Email is disabled on this installation'
 
 export interface EmailConfig {
   host: string
@@ -143,10 +147,15 @@ class EmailService {
 
   /** Check that the clinic's SMTP settings are complete and connect. */
   async initialize(hospitalId: string): Promise<void> {
+    if (!emailEnabled()) throw new Error(EMAIL_DISABLED)
     await this.getTransport(hospitalId)
   }
 
   async sendEmail(payload: EmailPayload): Promise<string> {
+    // The installation has e-mail switched off: nothing is queued, and the
+    // caller is told why rather than getting a half-sent message.
+    if (!emailEnabled()) throw new Error(EMAIL_DISABLED)
+
     // Validate email address
     if (!this.isValidEmail(payload.to)) {
       throw new Error('Invalid email address')
@@ -220,6 +229,17 @@ class EmailService {
   // the outcome. This is the unit the queue runs (inline or in the worker); it
   // throws on failure so BullMQ retries and the inline path surfaces the error.
   async dispatchLog(emailLogId: string, payload: EmailPayload): Promise<void> {
+    if (!emailEnabled()) {
+      await prisma.emailLog.update({
+        where: { id: emailLogId },
+        data: {
+          status: 'CANCELLED',
+          errorMessage: NOTE_EMAIL_DISABLED,
+        },
+      })
+      return
+    }
+
     try {
       const { transporter, config } = await this.getTransport(payload.hospitalId)
 

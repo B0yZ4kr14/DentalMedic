@@ -1,6 +1,6 @@
 // @ts-nocheck
-// Billing for staff who can't see the clinic's finances, and the staff
-// invitations page (Staff → Invites, which used to be a missing page).
+// Billing for staff who can't see the clinic's finances: the sidebar offers
+// them the billing pages their role can open, and nothing else.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
@@ -23,7 +23,6 @@ vi.mock('recharts', () => {
 })
 
 import BillingPage from '@/app/(dashboard)/billing/page'
-import StaffInvitesPage from '@/app/(dashboard)/staff/invites/page'
 
 const links = () => screen.getAllByRole('link').map((a) => a.getAttribute('href'))
 
@@ -100,80 +99,5 @@ describe('billing overview', () => {
         '/billing/reports',
       ])
     )
-  })
-})
-
-describe('staff invitations', () => {
-  const day = 86400000
-  const invites = [
-    {
-      id: 'i1',
-      email: 'new@clinic.test',
-      name: 'Neha',
-      role: 'DOCTOR',
-      status: 'PENDING',
-      expiresAt: new Date(Date.now() + 3 * day).toISOString(),
-      createdAt: new Date().toISOString(),
-      acceptedAt: null,
-    },
-    {
-      id: 'i2',
-      email: 'late@clinic.test',
-      name: 'Ravi',
-      role: 'ACCOUNTANT',
-      status: 'PENDING',
-      expiresAt: new Date(Date.now() - day).toISOString(),
-      createdAt: new Date(Date.now() - 8 * day).toISOString(),
-      acceptedAt: null,
-    },
-    {
-      id: 'i3',
-      email: 'in@clinic.test',
-      name: 'Meena',
-      role: 'LAB_TECH',
-      status: 'ACCEPTED',
-      expiresAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-      acceptedAt: new Date().toISOString(),
-    },
-  ]
-
-  it('lists invitations with their state, and resends a pending one', async () => {
-    global.fetch = vi.fn(async (url, init) => {
-      if (init?.method === 'POST') return { ok: true, json: async () => ({ emailSent: true }) }
-      return { ok: true, json: async () => ({ invites }) }
-    })
-    await act(async () => {
-      render(<StaffInvitesPage />)
-    })
-    expect(await screen.findByText('Neha')).toBeInTheDocument()
-    expect(screen.getByText('Pending')).toBeInTheDocument()
-    // Still pending in the database, but past its date.
-    expect(screen.getByText('Expired')).toBeInTheDocument()
-    expect(screen.getByText('Accepted')).toBeInTheDocument()
-    // Pending ones can be resent or cancelled; the accepted one can't.
-    expect(screen.getAllByRole('button', { name: 'Resend' })).toHaveLength(2)
-
-    await act(async () => {
-      fireEvent.click(screen.getAllByRole('button', { name: 'Resend' })[0])
-    })
-    await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith('/api/staff-invites/i1', { method: 'POST' })
-    )
-  })
-
-  it('invites someone new', async () => {
-    global.fetch = vi.fn(async (url, init) => {
-      if (init?.method === 'POST') return { ok: true, json: async () => ({ emailSent: false }) }
-      return { ok: true, json: async () => ({ invites: [] }) }
-    })
-    await act(async () => {
-      render(<StaffInvitesPage />)
-    })
-    expect(await screen.findByText('No invitations yet')).toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Invite staff' })[0])
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Asha Rao' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'asha@clinic.test' } })
-    expect(screen.getByRole('button', { name: 'Send invitation' })).toBeDisabled()
   })
 })

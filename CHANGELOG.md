@@ -11,6 +11,48 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-06
+
+Authentication becomes entirely local. **No e-mail is needed to run the app**:
+no SMTP server, no domain, no transactional provider.
+
+### Removed
+
+- **Password reset by e-mail.** Better Auth is no longer given a
+  `sendResetPassword` function, so `/request-password-reset` answers **400
+  `RESET_PASSWORD_DISABLED`** and no reset link can be sent even by accident.
+  The `/forgot-password` and `/reset-password` pages now say who sets a
+  password — the clinic administrator, from Settings → Staff — and the login
+  link reads "Access help" instead of "Forgot password?".
+- **The e-mail verification of the clinic signup.** The new administrator is
+  signed in by the page that creates the clinic and lands on the dashboard;
+  no token is written and no e-mail is sent.
+- **The invitations.** The Staff → Invites page, the invitation routes and the
+  acceptance page are gone. A member of the clinic is created in **Staff →
+  New** with a temporary password, and chooses their own the first time they
+  sign in — the same way an administrator has always been able to reset it.
+  The `StaffInvite` table is left in the database, unused, like the other
+  vestigial tables.
+- `lib/email-helpers.ts` (invitation, verification and reset e-mails) and the
+  reset-token handling in `lib/auth-passwords.ts`.
+
+### Added
+
+- **`EMAIL_ENABLED`.** Set it to `false` and the installation sends no e-mail
+  at all: reminders are skipped, scheduled messages are closed with the
+  reason, and a manual send says so instead of failing halfway. The
+  operations that would have triggered an e-mail — booking an appointment,
+  for instance — keep working. On by default, so an installation with SMTP
+  and no opinion keeps sending.
+
+### Tests
+
+- `tests/unit/local-only-auth.test.ts` pins the three things that make the
+  authentication local: Better Auth has no reset function, the e-mail
+  authentication flows are gone from the code, and the e-mail switch refuses
+  to queue anything when it is off.
+- The tests that covered the removed flows were rewritten or removed.
+
 ## [3.5.2] - 2026-12-06
 
 Removes the last English strings that survived the Brazilian Portuguese

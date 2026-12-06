@@ -13,7 +13,6 @@ vi.mock('bcryptjs', () => ({
 
 vi.mock('@/lib/api-helpers', () => ({
   generateUniqueSlug: vi.fn().mockResolvedValue('test-dental-clinic'),
-  generateToken: vi.fn().mockReturnValue('mock-verification-token-abc123'),
   PLAN_LIMITS: {
     FREE: { patientLimit: 100, staffLimit: 5, storageLimitMb: 500 },
     PROFESSIONAL: { patientLimit: 1000, staffLimit: 25, storageLimitMb: 5000 },
@@ -21,16 +20,10 @@ vi.mock('@/lib/api-helpers', () => ({
   },
 }))
 
-vi.mock('@/lib/email-helpers', () => ({
-  sendVerificationEmail: vi.fn().mockResolvedValue(true),
-}))
-
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
 import { POST as signupPOST } from '@/app/api/public/signup/route'
-import { POST as verifyPOST, GET as verifyGET } from '@/app/api/public/verify-email/route'
 import { prisma } from '@/lib/prisma'
-import { sendVerificationEmail } from '@/lib/email-helpers'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -53,7 +46,10 @@ const validSignup = {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. POST /api/public/signup
+// POST /api/public/signup
+//
+// There is no verification e-mail: this installation authenticates locally,
+// so the clinic is ready the moment the route answers.
 // ═════════════════════════════════════════════════════════════════════════════
 
 describe('POST /api/public/signup', () => {
@@ -121,12 +117,8 @@ describe('POST /api/public/signup', () => {
     expect(res.status).toBe(200)
     expect(body.success).toBe(true)
     expect(body.hospitalId).toBe('h1')
-    expect(body.emailSent).toBe(true)
-
-    // The verification email is logged against the new clinic.
-    expect(sendVerificationEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ hospitalId: 'h1' })
-    )
+    // Ready to use: the page signs the new administrator in.
+    expect(body.signedIn).toBe(true)
 
     // Self-hosted clinics are created unlimited (no 3-staff / 100-patient cap)
     expect(mockTx.hospital.create).toHaveBeenCalledWith(
@@ -172,9 +164,8 @@ describe('POST /api/public/signup', () => {
     })
   })
 
-  it('handles email sending failure gracefully', async () => {
+  it('never asks for an e-mail to be sent', async () => {
     vi.mocked(prisma.user.findUnique).mockResolvedValue(null)
-    vi.mocked(sendVerificationEmail).mockResolvedValue(false)
 
     const mockTx = {
       hospital: { create: vi.fn().mockResolvedValue({ id: 'h1' }) },
@@ -191,8 +182,12 @@ describe('POST /api/public/signup', () => {
 
     expect(res.status).toBe(200)
     expect(body.success).toBe(true)
-    expect(body.emailSent).toBe(false)
-    expect(body.message).toContain('SMTP')
+    // No verification token is written and no e-mail is sent: the address is
+    // only a login identifier.
+    const hospitalData = mockTx.hospital.create.mock.calls[0][0].data
+    expect(hospitalData.emailVerificationToken).toBeUndefined()
+    expect(hospitalData.emailVerificationExpiry).toBeUndefined()
+    expect(body.emailSent).toBeUndefined()
   })
 
   it('returns 500 on unexpected error', async () => {
@@ -203,106 +198,5 @@ describe('POST /api/public/signup', () => {
 
     expect(res.status).toBe(500)
     expect(body.error).toContain('error occurred during signup')
-  })
-})
-
-// ═════════════════════════════════════════════════════════════════════════════
-// 2. POST /api/public/verify-email
-// ═════════════════════════════════════════════════════════════════════════════
-
-describe('POST /api/public/verify-email', () => {
-  beforeEach(() => vi.clearAllMocks())
-
-  it('returns 400 for missing token', async () => {
-    const res = await verifyPOST(makeReq('/api/public/verify-email', 'POST', {}))
-    const body = await res.json()
-
-    expect(res.status).toBe(400)
-    expect(body.error).toBe('Invalid token')
-  })
-
-  it('returns 400 for invalid/expired token', async () => {
-    vi.mocked(prisma.hospital.findFirst).mockResolvedValue(null)
-
-    const res = await verifyPOST(
-      makeReq('/api/public/verify-email', 'POST', {
-        token: 'expired-token-xyz',
-      })
-    )
-    const body = await res.json()
-
-    expect(res.status).toBe(400)
-    expect(body.error).toContain('Invalid or expired')
-  })
-
-  it('verifies email and clears token', async () => {
-    vi.mocked(prisma.hospital.findFirst).mockResolvedValue({
-      id: 'h1',
-      slug: 'test-dental',
-      emailVerificationToken: 'valid-token',
-    } as any)
-    vi.mocked(prisma.hospital.update).mockResolvedValue({} as any)
-
-    const res = await verifyPOST(
-      makeReq('/api/public/verify-email', 'POST', {
-        token: 'valid-token',
-      })
-    )
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.success).toBe(true)
-    expect(body.hospitalSlug).toBe('test-dental')
-    expect(prisma.hospital.update).toHaveBeenCalledWith({
-      where: { id: 'h1' },
-      data: {
-        emailVerificationToken: null,
-        emailVerificationExpiry: null,
-      },
-    })
-  })
-})
-
-// ═════════════════════════════════════════════════════════════════════════════
-// 3. GET /api/public/verify-email
-// ═════════════════════════════════════════════════════════════════════════════
-
-describe('GET /api/public/verify-email', () => {
-  beforeEach(() => vi.clearAllMocks())
-
-  it('returns 400 when token is missing', async () => {
-    const res = await verifyGET(new Request('http://localhost/api/public/verify-email'))
-    const body = await res.json()
-
-    expect(res.status).toBe(400)
-    expect(body.error).toBe('Token is required')
-  })
-
-  it('returns valid=false for invalid token', async () => {
-    vi.mocked(prisma.hospital.findFirst).mockResolvedValue(null)
-
-    const res = await verifyGET(new Request('http://localhost/api/public/verify-email?token=bad'))
-    const body = await res.json()
-
-    expect(res.status).toBe(400)
-    expect(body.valid).toBe(false)
-  })
-
-  it('returns hospital info for valid token', async () => {
-    vi.mocked(prisma.hospital.findFirst).mockResolvedValue({
-      id: 'h1',
-      name: 'Test Dental',
-      email: 'admin@test.com',
-    } as any)
-
-    const res = await verifyGET(
-      new Request('http://localhost/api/public/verify-email?token=valid-token')
-    )
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.valid).toBe(true)
-    expect(body.hospitalName).toBe('Test Dental')
-    expect(body.email).toBe('admin@test.com')
   })
 })

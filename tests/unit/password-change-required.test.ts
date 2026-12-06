@@ -144,23 +144,11 @@ describe('GET /api/password-policy', () => {
   const get = (query = '') =>
     passwordPolicy(new NextRequest(`http://localhost/api/password-policy${query}`))
 
-  it('gives a reset link’s clinic rules without signing in', async () => {
-    h.verificationFindFirst.mockResolvedValue({ value: 'u1' })
-    h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: false })
-    h.settingFindMany.mockResolvedValue([{ key: 'passwordMinLength', value: '12' }])
-
+  it('needs a session: there is no reset token any more', async () => {
+    // Passwords are reset by the clinic administrator, not by a link in an
+    // e-mail, so a token buys nothing.
     const res = await get('?resetToken=tok')
-    const body = await res.json()
-    expect(res.status).toBe(200)
-    expect(body.passwordPolicy.minLength).toBe(12)
-    expect(body).not.toHaveProperty('mustChangePassword')
-  })
-
-  it('says when a reset link has expired or was used', async () => {
-    h.verificationFindFirst.mockResolvedValue(null)
-    const res = await get('?resetToken=old')
-    expect(res.status).toBe(404)
-    expect(await res.json()).toMatchObject({ code: 'INVALID_TOKEN' })
+    expect(res.status).toBe(401)
   })
 
   it('gives a signed-in user their clinic’s rules, even while a change is required', async () => {
@@ -171,7 +159,7 @@ describe('GET /api/password-policy', () => {
     expect(body.passwordPolicy.requireUppercase).toBe(true)
   })
 
-  it('needs a session or a reset token', async () => {
+  it('needs a session', async () => {
     expect((await get()).status).toBe(401)
   })
 })

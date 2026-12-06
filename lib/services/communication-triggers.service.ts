@@ -7,6 +7,7 @@ import { emailService } from './email.service'
 import { templateService } from './template.service'
 import { addDays, startOfDay, endOfDay, format, subDays } from 'date-fns'
 import { logger } from '@/lib/logger'
+import { emailEnabled } from '@/lib/email-enabled'
 
 class CommunicationTriggersService {
   // Send appointment reminders (24 hours before)
@@ -93,8 +94,9 @@ class CommunicationTriggersService {
           }
         }
 
-        // Send Email if enabled
-        if (preferences?.emailEnabled !== false && appointment.patient.email) {
+        // Send Email if enabled — and if this installation sends e-mail at all.
+        // A reminder must never be the reason a booking fails.
+        if (emailEnabled() && preferences?.emailEnabled !== false && appointment.patient.email) {
           const emailTemplate = await templateService.getDefaultTemplate(
             appointment.hospitalId,
             'APPOINTMENT',

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/hooks/use-toast'
+import { signIn } from '@/lib/auth-client'
 
 type SignupFormData = {
   hospitalName: string
@@ -82,13 +83,22 @@ export default function SignupPage() {
         return
       }
 
-      toast({
-        title: t('accountCreated'),
-        description: t('checkEmail'),
+      // The account is ready: this installation authenticates locally, so
+      // there is no e-mail to verify. Sign the new administrator in straight
+      // away instead of asking them to type the same password twice.
+      const { error: signInError } = await signIn.email({
+        email: data.email,
+        password: data.password,
       })
+      if (signInError) {
+        toast({ title: t('accountCreated'), description: t('signInAgain') })
+        router.push('/login')
+        return
+      }
 
-      // Redirect to verification pending page
-      router.push(`/verify-email?email=${encodeURIComponent(data.email)}`)
+      toast({ title: t('accountCreated'), description: t('signedIn') })
+      router.push('/dashboard')
+      router.refresh()
     } catch {
       toast({
         variant: 'destructive',

@@ -53,6 +53,7 @@ Exact npm scripts from `package.json`:
 ## Layout & conventions
 
 - `app/(auth)/`: staff authentication; `app/(dashboard)/`: staff modules; `app/portal/`: patient portal; `app/pay/`: public payment links; `app/api/**/route.ts`: HTTP handlers.
+- **Authentication is local**: address + password, no e-mail. There is no reset link, no verification link and no invitation; the clinic administrator sets a password from Settings → Staff and the person changes it at their next sign-in. Better Auth has no `sendResetPassword`, so `/request-password-reset` is refused. Outgoing e-mail (notifications only) is switched off per installation with `EMAIL_ENABLED=false` — see `lib/email-enabled.ts`.
 - `components/ui/` contains shadcn primitives; feature components and hooks live in `components/` and `hooks/`. Files are generally kebab-case; exported React components are PascalCase.
 - `lib/services/` handles communications; `lib/queue/` background jobs; `lib/payment-gateways/`, `lib/tax/`, `lib/storage/` and `lib/ai/` hold integrations.
 - `@/*` resolves from the repository root, not a `src/` directory. Prettier uses two spaces, single quotes, no semicolons, ES5 trailing commas and a 100-character width.

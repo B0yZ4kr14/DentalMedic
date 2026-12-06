@@ -12,11 +12,10 @@ export interface PasswordPolicyState {
 
 /**
  * The password rules for whoever is choosing a new password: the signed-in
- * user's clinic, or with `resetToken` the clinic of the account being reset
- * ('invalid' when that link has expired or was used). If the rules can't be
- * loaded the defaults are shown; the server checks the real ones either way.
+ * user's clinic. If the rules can't be loaded the defaults are shown; the
+ * server checks the real ones either way.
  */
-export function usePasswordPolicy(resetToken?: string | null): PasswordPolicyState {
+export function usePasswordPolicy(): PasswordPolicyState {
   const [state, setState] = useState<PasswordPolicyState>({
     status: 'loading',
     policy: DEFAULT_PASSWORD_POLICY,
@@ -25,16 +24,9 @@ export function usePasswordPolicy(resetToken?: string | null): PasswordPolicySta
 
   useEffect(() => {
     let cancelled = false
-    const url = resetToken
-      ? `/api/password-policy?resetToken=${encodeURIComponent(resetToken)}`
-      : '/api/password-policy'
-    fetch(url)
+    fetch('/api/password-policy')
       .then(async (res) => {
         if (cancelled) return
-        if (res.status === 404 && resetToken) {
-          setState((s) => ({ ...s, status: 'invalid' }))
-          return
-        }
         const data = res.ok ? await res.json() : {}
         if (cancelled) return
         setState({
@@ -49,7 +41,7 @@ export function usePasswordPolicy(resetToken?: string | null): PasswordPolicySta
     return () => {
       cancelled = true
     }
-  }, [resetToken])
+  }, [])
 
   return state
 }

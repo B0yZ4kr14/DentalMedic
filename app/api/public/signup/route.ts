@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-import { generateUniqueSlug, generateToken, PLAN_LIMITS } from '@/lib/api-helpers'
+import { generateUniqueSlug, PLAN_LIMITS } from '@/lib/api-helpers'
 import { Plan, Role } from '@/lib/generated/prisma/enums'
-import { sendVerificationEmail } from '@/lib/email-helpers'
 import { logger } from '@/lib/logger'
 import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -49,9 +48,9 @@ export async function POST(request: Request) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Generate email verification token
-    const verificationToken = generateToken(32)
-    const verificationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+    // No verification token: this installation authenticates locally (user +
+    // password) and the new administrator is signed in by the page that calls
+    // this route. Nothing has to be confirmed by e-mail.
 
     // Create hospital and admin user in a transaction
     const result = await prisma.$transaction(async (tx) => {
@@ -68,8 +67,6 @@ export async function POST(request: Request) {
           patientLimit: PLAN_LIMITS.SELF_HOSTED.patientLimit,
           staffLimit: PLAN_LIMITS.SELF_HOSTED.staffLimit,
           storageLimitMb: PLAN_LIMITS.SELF_HOSTED.storageLimitMb,
-          emailVerificationToken: verificationToken,
-          emailVerificationExpiry: verificationExpiry,
         },
       })
 
@@ -101,24 +98,12 @@ export async function POST(request: Request) {
       return { hospital, user }
     })
 
-    // Send verification email (non-blocking — logs error if SMTP not configured)
-    const emailSent = await sendVerificationEmail({
-      hospitalId: result.hospital.id,
-      to: email,
-      userName: adminName,
-      hospitalName,
-      token: verificationToken,
-    })
-
     return NextResponse.json({
       success: true,
-      message: emailSent
-        ? 'Account created successfully. Please check your email to verify your account.'
-        : 'Account created successfully. Email verification pending — please configure SMTP settings.',
+      message: 'Account created successfully.',
       hospitalId: result.hospital.id,
-      emailSent,
-      // Development-only: show token for testing
-      ...(process.env.NODE_ENV === 'development' && { verificationToken }),
+      // The account is ready to use: the caller signs it in.
+      signedIn: true,
     })
   } catch (error) {
     logger.error({ err: error }, 'Signup error:')

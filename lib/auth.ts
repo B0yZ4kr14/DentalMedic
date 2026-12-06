@@ -6,12 +6,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/a
 import bcrypt from 'bcryptjs'
 import { prisma } from './prisma'
 import { mirrorCredentialPassword } from './auth-credentials'
-import {
-  afterPasswordReset,
-  checkNewPassword,
-  sendResetLink,
-  userIdForResetToken,
-} from './auth-passwords'
+import { checkNewPassword } from './auth-passwords'
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './password-policy'
 import { trustedProxies } from './trusted-proxies'
 import { currentAuditActor } from './audit-context'
@@ -65,7 +60,7 @@ const oidcPlugins = oidcEnabled
             scopes: ['openid', 'email', 'profile'],
             // SSO signs existing staff in (matched by verified email); it never
             // creates users. Every user must belong to a hospital, which only
-            // the app's signup / invite / staff flows can provide.
+            // the app's signup / staff flows can provide.
             disableSignUp: true,
           },
         ],
@@ -81,8 +76,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
-    // Users are created by the app (clinic signup, invites, staff management,
-    // data import), never through Better Auth's own /sign-up/email endpoint.
+    // Users are created by the app (clinic signup, staff management, data
+    // import), never through Better Auth's own /sign-up/email endpoint.
     disableSignUp: true,
     // Preserve existing bcrypt hashes (and keep hashing new passwords with
     // bcrypt) so the migration needs no password resets.
@@ -91,11 +86,13 @@ export const auth = betterAuth({
     // before-hook below; these are only the outer bounds.
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
-    // Forgot password: a one-time link, valid for an hour, by email.
-    sendResetPassword: sendResetLink,
-    resetPasswordTokenExpiresIn: 60 * 60,
+    // No password reset by e-mail. The address is a login identifier and
+    // nothing else: this installation authenticates locally (user + password)
+    // and the clinic administrator sets a new password from Settings → Staff.
+    // Without `sendResetPassword`, Better Auth refuses /request-password-reset
+    // with RESET_PASSWORD_DISABLED, so no reset link can be sent even by
+    // accident, and the app runs without an SMTP server.
     revokeSessionsOnPasswordReset: true,
-    onPasswordReset: afterPasswordReset,
   },
 
   user: {
@@ -136,30 +133,20 @@ export const auth = betterAuth({
     customRules: {
       '/sign-in/email': { window: 60, max: 5 },
       '/sign-in/oauth2': { window: 60, max: 10 },
-      // Each request sends an email.
-      '/request-password-reset': { window: 60, max: 3 },
-      '/reset-password': { window: 60, max: 10 },
       '/change-password': { window: 60, max: 5 },
     },
   },
 
-  // A new password (change or reset) must follow the clinic's rules.
+  // A new password (a change by the signed-in user) must follow the clinic's rules.
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== '/change-password' && ctx.path !== '/reset-password') return
+      if (ctx.path !== '/change-password') return
       const body = (ctx.body ?? {}) as Record<string, unknown>
-      let userId: string | null = null
-      if (ctx.path === '/change-password') {
-        userId = (await getSessionFromCtx(ctx))?.user.id ?? null
-      } else {
-        const token = body.token ?? (ctx.query as Record<string, unknown> | undefined)?.token
-        if (typeof token === 'string') userId = await userIdForResetToken(token)
-      }
+      const userId = (await getSessionFromCtx(ctx))?.user.id ?? null
       // The audit log shows the new password as set by the user themselves.
       const actor = currentAuditActor()
       if (actor && userId) actor.userId = userId
       await checkNewPassword({
-        path: ctx.path,
         userId,
         newPassword: body.newPassword,
         currentPassword: body.currentPassword,
