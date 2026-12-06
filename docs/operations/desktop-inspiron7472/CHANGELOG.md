@@ -2,6 +2,35 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.5.0 — 2026-12-06
+
+Conclusão do _onboarding_ da clínica `E. Smith Odontologia`. Operação de dados
+sobre o perfil da clínica: **nenhum código, imagem, esquema ou credencial foi
+alterado** — a instalação continua a servir a release 3.3.1
+(`13ce601e3c6d`), sem reinício e sem migração.
+
+- O assistente foi concluído pela mesma API que usa o formulário
+  (`POST /api/onboarding`), com a sessão do administrador da clínica que já
+  existia na base de dados.
+- Gravado: morada `1 Test Street`, cidade `Chennai`, estado `Tamil Nadu`,
+  pincode `600001` e o horário do assistente (segunda a sexta 09:00–18:00,
+  sábado 09:00–14:00, domingo fechado). São **dados de teste**, escolhidos
+  pelo responsável da instalação: a clínica tem email temporário e nome
+  genérico, e o assistente só aceita estados da Índia e pincodes de cinco
+  dígitos.
+- Não gravados: tagline, site, GST, número de registo e dados bancários —
+  todos opcionais. Alteráveis em Definições.
+- `onboardingCompleted` passou de `0` para `1`; a base continua com 86
+  tabelas.
+- Validado: `/dashboard`, `/patients`, `/appointments`, `/settings`,
+  `/billing` e `/reports` respondem 200 sem qualquer redireccionamento, e o
+  painel foi verificado em browser (navegação completa, sem erros de
+  consola).
+- Acrescentada evidência saneada da operação
+  ([2026-12-06-onboarding-completion.json](evidence/2026-12-06-onboarding-completion.json)).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.4.0 — 2026-12-06
 
 Correcção do ciclo de redireccionamento que impedia o acesso de uma clínica

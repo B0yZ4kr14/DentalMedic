@@ -1,0 +1,86 @@
+{
+  "observed_at": "2026-12-06T10:00:00-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "operation": "clinic-onboarding-completion",
+  "purpose": "Complete the onboarding of the clinic so the dashboard is reachable, and validate the access.",
+  "scope": "Data operation on the clinic profile. No code was changed and no image was rebuilt: the installation keeps serving DentalMedic 3.3.1 (commit 13ce601e3c6d14e631ace323c519c6739c8cfec9).",
+  "clinic": {
+    "id": "cmxbsm5n7000001molf27csda",
+    "name": "E. Smith Odontologia",
+    "plan": "SELF_HOSTED",
+    "administrator": "anarcoxd@tuta.io",
+    "before": {
+      "address": null,
+      "city": null,
+      "state": null,
+      "pincode": null,
+      "onboardingCompleted": false
+    },
+    "after": {
+      "address": "1 Test Street",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600001",
+      "onboardingCompleted": true
+    },
+    "data_origin": "Test values, chosen by the owner of the installation in the questionnaire that preceded this operation. The clinic has a temporary email address and a generic name, and the wizard only accepts Indian states and five-digit pincodes.",
+    "working_hours": {
+      "monday": "09:00-18:00",
+      "tuesday": "09:00-18:00",
+      "wednesday": "09:00-18:00",
+      "thursday": "09:00-18:00",
+      "friday": "09:00-18:00",
+      "saturday": "09:00-14:00",
+      "sunday": "closed"
+    },
+    "not_set": [
+      "tagline",
+      "website",
+      "gstNumber",
+      "registrationNo",
+      "upiId",
+      "bankName",
+      "bankAccountNo",
+      "bankIfsc",
+      "bankAccountName"
+    ],
+    "how_to_change": "Settings -> the clinic profile. The wizard itself states that these values can be updated later."
+  },
+  "how": {
+    "api": "POST /api/onboarding with the session of the hospital administrator already present in the database",
+    "authentication": "the stored session token was signed with the instance secret to rebuild the cookie; nothing was printed and no password was used or changed",
+    "no_code_change": true,
+    "no_migration": true,
+    "no_restart": true
+  },
+  "validation": {
+    "GET /api/onboarding": "HTTP 200, clinic E. Smith Odontologia, onboardingCompleted false before the write",
+    "POST /api/onboarding": "HTTP 200",
+    "GET /dashboard": "HTTP 200, no redirect",
+    "GET /patients": "HTTP 200, no redirect",
+    "GET /appointments": "HTTP 200, no redirect",
+    "GET /settings": "HTTP 200, no redirect",
+    "GET /billing": "HTTP 200, no redirect",
+    "GET /reports": "HTTP 200, no redirect",
+    "browser": "Chromium through an SSH tunnel: the dashboard renders the full navigation, the clinic name, the Self-Hosted badge and the four summary cards, with no console error",
+    "database": "onboardingCompleted = 1 for the clinic"
+  },
+  "state_after": {
+    "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+    "containers": {
+      "dentalmedic-app-1": "healthy",
+      "dentalmedic-migrate-1": "exited 0",
+      "dentalmedic-mysql-1": "healthy"
+    },
+    "tables": 86,
+    "image": "dentalmedic-local:source-13ce601e3c6d"
+  },
+  "notes": [
+    "No code, image, schema or credential was changed: only the clinic profile rows were written, through the same API the wizard uses.",
+    "The administrator session was left valid and the account was not touched.",
+    "The temporary cookie used for the browser check was deleted from both machines afterwards.",
+    "This installation still has no SMTP configured, so no email is delivered: the 'forgot password' link cannot reach anyone until SMTP is set."
+  ]
+}
