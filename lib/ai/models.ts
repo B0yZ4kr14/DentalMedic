@@ -10,6 +10,13 @@
  * Strategy: use Flash for structured-output tasks (intent detection, JSON
  * generation, simple chat) and only escalate to Pro/Opus for tasks that
  * require deep reasoning, clinical accuracy, or long-form analysis.
+ *
+ * The ids below are OpenRouter identifiers. An installation that talks to a
+ * different gateway — OmniRoute, a corporate proxy — overrides them per tier
+ * with the environment, without a code change:
+ *
+ *   AI_MODEL=auto/best-reasoning             → every tier
+ *   AI_MODEL_CHAT=auto/best-fast             → one tier
  */
 
 export interface ModelConfig {
@@ -81,12 +88,31 @@ export const SKILL_MODEL_MAP: Record<string, string> = {
   'consent-generator': 'clinical', // legal/clinical document generation
 }
 
+/**
+ * The model id a tier should use.
+ *
+ * `AI_MODEL_<TIER>` wins over `AI_MODEL`; with neither set, the tier keeps the
+ * OpenRouter id declared above. An unknown tier falls back to `default`.
+ */
+function modelOverride(tier: string): string | undefined {
+  const specific = process.env[`AI_MODEL_${tier.toUpperCase()}`]?.trim()
+  if (specific) return specific
+  return process.env.AI_MODEL?.trim() || undefined
+}
+
+/** The model id used when a caller does not pass one. */
+export function defaultModel(): string {
+  return modelOverride('default') || AI_MODELS.default.model
+}
+
 export function getModelForSkill(skillName: string): ModelConfig {
-  return AI_MODELS[SKILL_MODEL_MAP[skillName] || 'default']
+  return getModelByTier(SKILL_MODEL_MAP[skillName] || 'default')
 }
 
 export function getModelByTier(tier: string): ModelConfig {
-  return AI_MODELS[tier] || AI_MODELS.default
+  const config = AI_MODELS[tier] || AI_MODELS.default
+  const override = modelOverride(tier)
+  return override ? { ...config, model: override } : config
 }
 
 /**
