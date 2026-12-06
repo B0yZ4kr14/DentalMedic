@@ -1994,75 +1994,108 @@
       "listening": "Listening…"
     },
     "chart": {
-      "title": "Interactive Dental Chart",
-      "description": "Click on a tooth to view or update its condition. FDI notation is used.",
-      "upperJaw": "Upper Jaw (Maxilla)",
-      "lowerJaw": "Lower Jaw (Mandible)",
-      "midline": "Midline",
-      "q1": "Q1 (UR)",
-      "q2": "Q2 (UL)",
-      "q3": "Q3 (LL)",
-      "q4": "Q4 (LR)",
+      "title": "Interaktives Zahnschema",
+      "description": "Zahn anklicken, um den Befund anzuzeigen oder zu bearbeiten, Notation umschalten und betroffene Flächen wählen.",
+      "upperJaw": "Oberkiefer (Maxilla)",
+      "lowerJaw": "Unterkiefer (Mandibula)",
+      "midline": "Mittellinie",
+      "q1": "Q1 (OK rechts)",
+      "q2": "Q2 (OK links)",
+      "q3": "Q3 (UK links)",
+      "q4": "Q4 (UK rechts)",
+      "notation": {
+        "label": "Notation",
+        "fdi": "FDI (zweistellig)",
+        "universal": "Universal (ADA)",
+        "palmer": "Palmer (Quadrant)"
+      },
       "summary": {
-        "present": "Present Teeth",
-        "caries": "Caries",
-        "filled": "Filled",
-        "missing": "Missing"
+        "present": "Vorhandene Zähne",
+        "caries": "Karies",
+        "filled": "Gefüllt",
+        "missing": "Fehlend"
       },
       "dialog": {
-        "title": "Tooth {number} - {name}",
-        "description": "View or update the condition of this tooth",
-        "conditionLabel": "Condition",
-        "severityLabel": "Severity",
-        "surfacesLabel": "Surfaces Affected",
-        "notesLabel": "Notes",
-        "notesPlaceholder": "Add any additional notes...",
-        "historyLabel": "History",
-        "cancel": "Cancel",
-        "save": "Save Changes"
+        "title": "Zahn {number} – {name}",
+        "description": "Befund dieses Zahns anzeigen oder bearbeiten",
+        "conditionLabel": "Befund",
+        "severityLabel": "Schweregrad",
+        "surfacesLabel": "Betroffene Flächen",
+        "notesLabel": "Notizen",
+        "notesPlaceholder": "Zusätzliche Notizen hinzufügen …",
+        "historyLabel": "Verlauf",
+        "cancel": "Abbrechen",
+        "save": "Änderungen speichern"
       },
       "condition": {
-        "HEALTHY": "Healthy",
-        "CARIES": "Caries",
-        "FILLED": "Filled",
-        "CROWN": "Crown",
-        "BRIDGE": "Bridge",
-        "IMPLANT": "Implant",
-        "ROOT_CANAL": "Root Canal",
-        "EXTRACTION": "Extraction",
-        "MISSING": "Missing",
-        "FRACTURED": "Fractured",
-        "SENSITIVE": "Sensitive",
-        "MOBILITY": "Mobility"
+        "HEALTHY": "Gesund",
+        "CARIES": "Karies",
+        "FILLED": "Gefüllt",
+        "CROWN": "Krone",
+        "BRIDGE": "Brücke",
+        "IMPLANT": "Implantat",
+        "ROOT_CANAL": "Wurzelkanal",
+        "EXTRACTION": "Extraktion",
+        "MISSING": "Fehlend",
+        "FRACTURED": "Frakturiert",
+        "SENSITIVE": "Empfindlich",
+        "MOBILITY": "Mobilität",
+        "ABSCESS": "Abszess",
+        "PERIODONTAL": "Parodontal"
       },
       "severity": {
-        "MILD": "Mild",
-        "MODERATE": "Moderate",
-        "SEVERE": "Severe"
+        "MILD": "Leicht",
+        "MODERATE": "Mittel",
+        "SEVERE": "Schwer"
       },
       "surfaces": {
         "mesial": "Mesial",
         "distal": "Distal",
-        "occlusal": "Occlusal",
-        "buccal": "Buccal",
-        "lingual": "Lingual"
+        "occlusal": "Okklusal",
+        "buccal": "Bukkal",
+        "lingual": "Lingual",
+        "incisal": "Inzisal",
+        "facial": "Fazial",
+        "palatal": "Palatal"
       },
       "toothName": {
-        "thirdMolar": "Third Molar",
-        "secondMolar": "Second Molar",
-        "firstMolar": "First Molar",
-        "secondPremolar": "Second Premolar",
-        "firstPremolar": "First Premolar",
-        "canine": "Canine",
-        "lateralIncisor": "Lateral Incisor",
-        "centralIncisor": "Central Incisor"
+        "thirdMolar": "Weisheitszahn",
+        "secondMolar": "Zweiter Molar",
+        "firstMolar": "Erster Molar",
+        "secondPremolar": "Zweiter Vorbackenzahn",
+        "firstPremolar": "Erster Vorbackenzahn",
+        "canine": "Eckzahn",
+        "lateralIncisor": "Seitlicher Schneidezahn",
+        "centralIncisor": "Mittlerer Schneidezahn"
+      },
+      "dmft": {
+        "title": "DMFT-Index",
+        "description": "Zerstört, fehlend und gefüllt — der WHO-Standardindex für Karies.",
+        "decayed": "Zerstört (D)",
+        "missing": "Fehlend (M)",
+        "filled": "Gefüllt (F)",
+        "index": "DMFT",
+        "note": "Berechnet über {count} bleibende Zähne; Weisheitszähne sind ausgenommen und ein Implantat zählt als fehlender natürlicher Zahn.",
+        "category": {
+          "none": "Keine Karieserfahrung",
+          "low": "Geringe Karieserfahrung",
+          "moderate": "Mittlere Karieserfahrung",
+          "high": "Hohe Karieserfahrung"
+        }
+      },
+      "surfacePicker": {
+        "hint": "Auf die Fläche in der Kauflächenansicht klicken, um sie zu markieren oder zu löschen."
+      },
+      "tooltip": {
+        "tooth": "Zahn {number}",
+        "surfaces": "Flächen: {list}"
       },
       "toast": {
-        "error": "Error",
-        "loadError": "Failed to load dental chart",
-        "saveError": "Failed to save entry",
-        "successTitle": "Success",
-        "toothUpdated": "Tooth {number} updated successfully"
+        "error": "Fehler",
+        "loadError": "Zahnschema konnte nicht geladen werden",
+        "saveError": "Eintrag konnte nicht gespeichert werden",
+        "successTitle": "Erfolg",
+        "toothUpdated": "Zahn {number} wurde aktualisiert"
       }
     }
   },

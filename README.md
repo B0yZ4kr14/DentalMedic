@@ -63,7 +63,9 @@ server at no cost.
 
 - **Patient records**: demographics, medical history, allergies, documents and
   a full visit timeline
-- **Interactive dental chart** (FDI notation) with conditions per tooth
+- **Interactive dental chart** with real tooth anatomy, charting per surface
+  (mesial, distal, occlusal, buccal, lingual), FDI / Universal / Palmer
+  notation and a WHO DMFT caries index
 - **Treatments and treatment plans** with a procedure catalogue and
   follow-ups
 - **Digital prescriptions** with a medication catalogue, printable
@@ -204,14 +206,15 @@ Email and SMS are set up per clinic in **Settings → Communications**; the
 
 ## Documentation
 
-| Guide                                    | What it covers                                                |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| [Self-hosting](SELF_HOSTING.md)          | Installing, HTTPS, email, backups, upgrades, troubleshooting  |
-| [Development](docs/DEVELOPMENT.md)       | Running from source, the dev services, scripts, tests         |
-| [File storage](docs/STORAGE.md)          | Local disk or S3, and moving between them                     |
-| [Localization](docs/LOCALIZATION.md)     | Languages, tax systems, translating the UI and API messages   |
-| [Infrastructure](docs/INFRASTRUCTURE.md) | How DentalMedic is packaged and deployed, and what comes next |
-| [Changelog](CHANGELOG.md)                | What changed in each release, and how to upgrade              |
+| Guide                                    | What it covers                                                 |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| [Self-hosting](SELF_HOSTING.md)          | Installing, HTTPS, email, backups, upgrades, troubleshooting   |
+| [Development](docs/DEVELOPMENT.md)       | Running from source, the dev services, scripts, tests          |
+| [File storage](docs/STORAGE.md)          | Local disk or S3, and moving between them                      |
+| [Localization](docs/LOCALIZATION.md)     | Languages, tax systems, translating the UI and API messages    |
+| [Dental chart](docs/DENTAL-CHART.md)     | The odontogram: anatomy, surfaces, notation and the DMFT index |
+| [Infrastructure](docs/INFRASTRUCTURE.md) | How DentalMedic is packaged and deployed, and what comes next  |
+| [Changelog](CHANGELOG.md)                | What changed in each release, and how to upgrade               |
 
 ## FAQ
 
