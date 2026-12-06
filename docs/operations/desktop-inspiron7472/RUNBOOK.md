@@ -260,12 +260,25 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
   endereço _tailnet-only_ do tailnet, alcançado pelo `tailscale0` do host. As
   variáveis vivem em `~/.config/dentalmedic/app.env` (`AI_PROVIDER`,
   `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `AI_MODEL`, `AI_MODEL_CHAT`,
-  `AI_MODEL_FAST`, `AI_MODEL_COMMAND`) — **não imprimir os valores**. O
-  endereço público de Funnel do OmniRoute **não** deve ser usado: a mesma
-  chave de cliente passa a ser válida na Internet aberta. Para verificar o
-  estado: `GET /api/ai/key-status` (a sessão tem de estar autenticada).
-  Sem credenciais, as rotas de IA respondem 503 (falta de configuração) ou 502
-  (falha do gateway) — nunca 500.
+  `AI_MODEL_FAST`, `AI_MODEL_COMMAND`) — **não imprimir os valores**. Para
+  verificar o estado: `GET /api/ai/key-status` (a sessão tem de estar
+  autenticada). Sem credenciais, as rotas de IA respondem 503 (falta de
+  configuração) ou 502 (falha do gateway) — nunca 500.
+  - **Funnel público do OmniRoute: ligado, por decisão explícita** (2026-12-06).
+    O `tailscale serve` desta máquina publica
+    `https://d3ll3591.tailbda57.ts.net` (porta 443) e encaminha para o gateway
+    em `127.0.0.1:20128`; a porta 8443 continua _tailnet-only_. **Risco
+    aceite:** com o Funnel ligado, a chave de cliente do gateway passa a ser
+    válida na Internet aberta, e a chave que a instalação usa é a mesma.
+    - A instalação **tem de continuar a usar o endereço _tailnet-only_**:
+      `OPENROUTER_BASE_URL="https://d3ll3591.tailbda57.ts.net:8443/v1"`. Não
+      apontar para o endereço público.
+    - Para desligar o Funnel, se um dia for preciso:
+      `tailscale funnel --https=443 off`. Para o repor:
+      `tailscale funnel --https=443 on`. Nenhuma das duas acções afecta a
+      instalação, que não depende do endereço público.
+    - Se a chave do gateway for exposta ou rodada, actualizar
+      `OPENROUTER_API_KEY` no `app.env` e recriar o contentor `app`.
 - **Paciente fictício de demonstração:** `PAT202600001` existe para exercitar
   o odontograma e a ficha do paciente. Apagá-lo pela ficha apaga também os
   achados de odontograma associados. Não confundir com dados reais.
