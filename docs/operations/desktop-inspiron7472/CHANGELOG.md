@@ -2,6 +2,46 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.7.0 — 2026-12-06
+
+Release **3.5.2** implantada: os últimos literais fixos em inglês da
+interface passaram para os catálogos. **Sem alteração de esquema e sem
+migração de dados.**
+
+- **3.5.2 — `76f59db279da`** (`dentalmedic-local:source-76f59db279da`,
+  manifesto de 925 ficheiros). A migalha de navegação nomeava cada módulo a
+  partir de uma tabela escrita dentro do componente, pelo que uma clínica em
+  português continuava a ler "Patients > Details" no topo de todas as
+  páginas. Os 73 rótulos de rota, o rótulo de um registo e o nome acessível do
+  trilho vêm agora do catálogo; **dezanove rotas** (entre elas `/bills`,
+  `/records`, `/reset-password` e `/audit-log`) não tinham rótulo nenhum e
+  caíam no _slug_ em inglês.
+- **Também traduzidos:** o rótulo do botão de fechar do diálogo (a única
+  desviação deliberada do _primitive_ shadcn de origem), o menu de exportação
+  com as suas quatro mensagens, os nove rótulos da navegação do portal do
+  paciente, o título do separador do navegador, os _placeholders_ de data,
+  os rótulos acessíveis das abas e da pré-visualização da fotografia.
+- **Um defeito de idioma corrigido pelo caminho:** o painel de faturação
+  decidia mostrar a dica "precisa de outro papel" procurando a palavra
+  inglesa `permission` na mensagem de erro. A API responde na língua de quem
+  pergunta, pelo que a dica nunca aparecia em português; passou a depender do
+  código HTTP.
+- **Catálogos:** 99 strings novas por idioma (en-US, en-IN, de-DE, pt-BR),
+  **zero** strings existentes alteradas ou removidas — verificado por
+  comparação com o commit anterior.
+- **Validado em browser**, com a clínica em `pt-BR`: "Pacientes > Detalhes",
+  "Configurações > Faturamento", "Trilha de navegação", "Exportar", "Data
+  inicial" / "Data final", "Abas", "Fechar" e as nove entradas do portal do
+  paciente. Nenhum resto de inglês nas páginas verificadas e nenhuma resposta
+  ≥ 400.
+- Snapshot verificado antes da operação
+  (`snapshot.bak.20261206-132236`); reversão da release em
+  `~/.config/dentalmedic/release-backup.bak.20261206-132246`.
+- Evidência saneada da operação:
+  [2026-12-06-i18n-hardcoded-strings-deploy.json](evidence/2026-12-06-i18n-hardcoded-strings-deploy.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.6.0 — 2026-12-06
 
 Odontograma padrão validado, IA ligada ao OmniRoute pelo tailnet e caminho de

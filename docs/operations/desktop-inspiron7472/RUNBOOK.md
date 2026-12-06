@@ -125,6 +125,32 @@ Pontos a respeitar:
   apaga-a a seguir.
 - Não imprime segredos.
 
+## Conferir a interface em português
+
+A clínica deste alvo está em `pt-BR`, por isso a forma de confirmar uma
+release não é só o smoke test: é ver a interface. O que se olha, e onde:
+
+| Onde                    | O que tem de aparecer                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Ficha de um paciente    | migalha `Pacientes > Detalhes`                                                                                                         |
+| Definições › Facturação | migalha `Configurações > Faturamento`                                                                                                  |
+| Qualquer página         | nome acessível da migalha `Trilha de navegação`                                                                                        |
+| Lista de pacientes      | botão `Exportar`, e não `Export`                                                                                                       |
+| Faturas e tratamentos   | `Data inicial` / `Data final`                                                                                                          |
+| Relatórios de estoque   | abas com o nome acessível `Abas`                                                                                                       |
+| Portal do paciente      | `Painel`, `Consultas`, `Prontuário`, `Faturas`, `Prescrições`, `Formulários`, `Agendar consulta`, `Enviar foto`, `Minhas preferências` |
+
+Para aceder ao portal do paciente sem tocar nos dados, o _cookie_
+`patient-portal-token` pode ser forjado com o `NEXTAUTH_SECRET` da
+instância (é um JWT HS256 com `patientId`, `hospitalId` e `phone`); é o que
+o ensaio de validação usa. **Nunca imprima o segredo**, e apague o ficheiro
+do _cookie_ depois do ensaio.
+
+Um literal em inglês que reapareça é um defeito, não um detalhe: a release
+tem de trazer os catálogos actualizados (`messages/pt-BR.json`), e o
+`tests/unit/i18n-hardcoded-literals.test.ts` falha se um literal fixo
+voltar a um componente.
+
 ## Ensaio de recuperação existente
 
 O seguinte comando é um **teste com criação de container**, não um diagnóstico
