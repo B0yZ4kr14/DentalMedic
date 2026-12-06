@@ -94,17 +94,40 @@ vi.mock('@/components/ui/dialog', () => ({
   DialogFooter: ({ children }: any) => <div data-testid="dialog-footer">{children}</div>,
 }))
 
-vi.mock('@/components/ui/select', () => ({
-  Select: ({ children, value, onValueChange }: any) => (
-    <div data-testid="select" data-value={value}>
-      {children}
-    </div>
-  ),
-  SelectContent: ({ children }: any) => <div>{children}</div>,
-  SelectItem: ({ children, value }: any) => <option value={value}>{children}</option>,
-  SelectTrigger: ({ children }: any) => <div>{children}</div>,
-  SelectValue: () => <span />,
-}))
+// The Select mock carries the value through a context so a test can pick an
+// option exactly like the real Radix component does.
+vi.mock('@/components/ui/select', async () => {
+  const ReactModule = await import('react')
+  const SelectContext = ReactModule.createContext({
+    value: undefined as string | undefined,
+    onValueChange: undefined as ((value: string) => void) | undefined,
+  })
+
+  return {
+    Select: ({ children, value, onValueChange }: any) => (
+      <SelectContext.Provider value={{ value, onValueChange }}>
+        <div data-testid="select" data-value={value}>
+          {children}
+        </div>
+      </SelectContext.Provider>
+    ),
+    SelectContent: ({ children }: any) => <div>{children}</div>,
+    SelectItem: ({ children, value }: any) => {
+      const context = ReactModule.useContext(SelectContext)
+      return (
+        <button
+          type="button"
+          data-testid={`select-item-${value}`}
+          onClick={() => context.onValueChange?.(value)}
+        >
+          {children}
+        </button>
+      )
+    },
+    SelectTrigger: ({ children }: any) => <div>{children}</div>,
+    SelectValue: () => <span />,
+  }
+})
 
 vi.mock('@/components/ui/checkbox', () => ({
   Checkbox: ({ id, checked, onCheckedChange }: any) => (
@@ -244,10 +267,11 @@ describe('DentalChart', () => {
   it('renders quadrant labels', async () => {
     render(<DentalChart patientId="p1" />)
     await waitFor(() => {
-      expect(screen.getByText('Q1 (UR)')).toBeInTheDocument()
-      expect(screen.getByText('Q2 (UL)')).toBeInTheDocument()
-      expect(screen.getByText('Q3 (LL)')).toBeInTheDocument()
-      expect(screen.getByText('Q4 (LR)')).toBeInTheDocument()
+      // The labels appear on the chart and again in the DMFT breakdown.
+      expect(screen.getAllByText('Q1 (UR)').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('Q2 (UL)').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('Q3 (LL)').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getAllByText('Q4 (LR)').length).toBeGreaterThanOrEqual(1)
     })
   })
 
@@ -318,7 +342,8 @@ describe('DentalChart', () => {
     fireEvent.click(screen.getByText('11').closest('button')!)
 
     await waitFor(() => {
-      const select = screen.getAllByTestId('select')[0]
+      // The chart renders three selects: notation (0), condition (1), severity (2).
+      const select = screen.getAllByTestId('select')[1]
       expect(select).toHaveAttribute('data-value', 'CARIES')
     })
   })
@@ -434,14 +459,14 @@ describe('DentalChart', () => {
     })
   })
 
-  it('renders FDI description text', async () => {
+  it('renders the chart description text', async () => {
     render(<DentalChart patientId="p1" />)
     await waitFor(() => {
-      expect(screen.getByText(/FDI notation/)).toBeInTheDocument()
+      expect(screen.getByText(/switch the notation/)).toBeInTheDocument()
     })
   })
 
-  it('renders dialog with surface checkboxes', async () => {
+  it('renders dialog with the occlusal surface picker', async () => {
     render(<DentalChart patientId="p1" />)
     await waitFor(() => expect(screen.getByText('Interactive Dental Chart')).toBeInTheDocument())
 
@@ -449,15 +474,17 @@ describe('DentalChart', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Surfaces Affected')).toBeInTheDocument()
-      expect(screen.getByTestId('checkbox-mesial')).toBeInTheDocument()
-      expect(screen.getByTestId('checkbox-distal')).toBeInTheDocument()
-      expect(screen.getByTestId('checkbox-occlusal')).toBeInTheDocument()
-      expect(screen.getByTestId('checkbox-buccal')).toBeInTheDocument()
-      expect(screen.getByTestId('checkbox-lingual')).toBeInTheDocument()
+      expect(screen.getByTestId('surface-picker')).toBeInTheDocument()
+      // Tooth 11 is an upper incisor: incisal edge, labial and palatal faces.
+      expect(screen.getByRole('checkbox', { name: 'Mesial' })).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: 'Distal' })).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: 'Incisal' })).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: 'Facial' })).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: 'Palatal' })).toBeInTheDocument()
     })
   })
 
-  it('pre-fills surface checkboxes from existing data', async () => {
+  it('pre-fills the surface picker from existing data', async () => {
     render(<DentalChart patientId="p1" />)
     await waitFor(() => expect(screen.getByText('Interactive Dental Chart')).toBeInTheDocument())
 
@@ -465,8 +492,8 @@ describe('DentalChart', () => {
     fireEvent.click(screen.getByText('11').closest('button')!)
 
     await waitFor(() => {
-      expect(screen.getByTestId('checkbox-mesial')).toBeChecked()
-      expect(screen.getByTestId('checkbox-distal')).not.toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'Mesial' })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'Distal' })).not.toBeChecked()
     })
   })
 
@@ -478,9 +505,46 @@ describe('DentalChart', () => {
     fireEvent.click(screen.getByText('12').closest('button')!)
 
     await waitFor(() => {
-      const select = screen.getAllByTestId('select')[0]
+      // The chart renders three selects: notation (0), condition (1), severity (2).
+      const select = screen.getAllByTestId('select')[1]
       expect(select).toHaveAttribute('data-value', 'CARIES') // default
-      expect(screen.getByTestId('checkbox-mesial')).not.toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'Mesial' })).not.toBeChecked()
+    })
+  })
+
+  it('switches the tooth labels to the Universal notation', async () => {
+    render(<DentalChart patientId="p1" />)
+    await waitFor(() => expect(screen.getByText('Interactive Dental Chart')).toBeInTheDocument())
+
+    // Tooth 16 is "5" in the Universal (ADA) notation.
+    expect(screen.getByText('16')).toBeInTheDocument()
+
+    const notationSelect = screen.getAllByTestId('select')[0]
+    expect(notationSelect).toHaveAttribute('data-value', 'FDI')
+
+    fireEvent.click(screen.getByTestId('select-item-UNIVERSAL'))
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('select')[0]).toHaveAttribute('data-value', 'UNIVERSAL')
+      // Tooth 16 is "5" in the Universal (ADA) notation, tooth 36 is "17".
+      expect(screen.getByText('5')).toBeInTheDocument()
+      expect(screen.getByText('17')).toBeInTheDocument()
+    })
+  })
+
+  it('renders the DMFT index with the counts of the chart', async () => {
+    render(<DentalChart patientId="p1" />)
+    await waitFor(() => expect(screen.getByText('Interactive Dental Chart')).toBeInTheDocument())
+
+    await waitFor(() => {
+      expect(screen.getByText('DMFT index')).toBeInTheDocument()
+      expect(screen.getByText('Decayed (D)')).toBeInTheDocument()
+      expect(screen.getByText('Missing (M)')).toBeInTheDocument()
+      expect(screen.getByText('Filled (F)')).toBeInTheDocument()
+      // Tooth 11 is decayed, tooth 21 filled and tooth 36 missing.
+      expect(screen.getByText('Decayed (D)').previousSibling).toHaveTextContent('1')
+      expect(screen.getByText('Missing (M)').previousSibling).toHaveTextContent('1')
+      expect(screen.getByText('Filled (F)').previousSibling).toHaveTextContent('1')
     })
   })
 
