@@ -14,6 +14,7 @@
 // patient's own setting, else their clinic's, else the default.
 
 import deDE from '@/messages/api/de-DE.json'
+import ptBR from '@/messages/api/pt-BR.json'
 import type { Locale } from './config'
 
 type Catalogue = Record<string, string>
@@ -21,6 +22,7 @@ type Catalogue = Record<string, string>
 // English needs no catalogue: the source text is English.
 const catalogues: Partial<Record<Locale, Catalogue>> = {
   'de-DE': deDE as Catalogue,
+  'pt-BR': ptBR as Catalogue,
 }
 
 type Values = Record<string, string | number | null | undefined>

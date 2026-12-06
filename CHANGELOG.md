@@ -11,6 +11,39 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-06
+
+Adds Brazilian Portuguese as a first-class locale and closes two gaps in the
+odontogram.
+
+### Added
+
+- **Portuguese (Brazil) throughout the app.** `pt-BR` joins `en-IN`, `en-US`
+  and `de-DE`: a complete UI catalogue (5948 strings) and a complete set of
+  API error messages (599), with regional defaults of BRL, BR and
+  America/Sao_Paulo. The language switcher names it through
+  `Intl.DisplayNames`, so there is no table to keep in sync.
+- The chart now accepts the twenty **primary (deciduous) teeth**
+  (`51-55, 61-65, 71-75, 81-85`), which the numbering module already handled.
+  Findings on them are reported separately in the summary: the WHO DMFT index
+  covers the permanent dentition only, so a deciduous tooth must not distort
+  it, but it must not vanish from the record either.
+
+### Fixed
+
+- **The legend had two colours missing.** `ABSCESS` and `PERIODONTAL` were
+  offered as conditions but had no swatch and no fill, so the legend showed
+  them without a square and a tooth charted with them came out green, like a
+  healthy one. Both now have a colour of their own.
+
+### Tests
+
+- `tests/unit/i18n-pt-br.test.ts` fails if the Portuguese catalogue drifts
+  from the English one — a missing key, a changed `{placeholder}`, an
+  untranslated message the API sends, or a stale entry nobody sends any more.
+- `tests/unit/dental-chart-conditions.test.ts` fails if a condition is ever
+  offered without a colour.
+
 ## [3.4.1] - 2026-12-06
 
 Lets a self-hosted installation point the AI at any OpenAI-compatible gateway

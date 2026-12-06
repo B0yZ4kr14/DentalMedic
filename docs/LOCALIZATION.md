@@ -2,7 +2,9 @@
 
 **Status:** steps 1–5 have shipped (see §3) — locale plumbing, client-UI string
 extraction, the tax-provider abstraction, per-country seed data, and a second
-locale (`de-DE`) end-to-end. The sections below record the design and the
+locale (`de-DE`) end-to-end. A third locale, `pt-BR`, has since joined them:
+a complete catalogue (5948 strings) and a complete set of API messages
+(599), with tests that fail if either drifts from the English source. The sections below record the design and the
 original India-coupling baseline; where they describe the pre-extraction state
 ("still a literal", "still India-shaped"), read that as the starting point, not
 today's. API error messages are translated too (§5).
@@ -246,6 +248,27 @@ Sequenced so that contributors are not editing the same files simultaneously.
    exercises VAT (MwSt.), decimal-comma formatting and string expansion; its
    catalogue is a complete clone of `en-IN` with real German on the core flows
    and English fallback for the long tail.
+6. ~~**A third locale, Brazilian Portuguese**~~ **Done.** `pt-BR` (BRL,
+   America/Sao_Paulo) with a complete catalogue and a complete API-message
+   catalogue, both validated against the English source by
+   `tests/unit/i18n-pt-br.test.ts`.
+
+### Adding a locale
+
+Four steps, in this order:
+
+1. `lib/i18n/config.ts` — add the tag to `locales` and its regional defaults
+   (currency, country, timezone) to `localeDefaults`. The label in the
+   language switcher comes from `Intl.DisplayNames`, so there is no table to
+   update.
+2. `messages/<tag>.json` — the UI catalogue. It must mirror the English
+   catalogue key for key, with the same `{placeholders}` in every string.
+3. `messages/api/<tag>.json` — the API error messages, keyed by the English
+   text the route sends. Register it in `lib/i18n/api-messages.ts`.
+4. A test that fails when either catalogue drifts from the English source.
+   `tests/unit/i18n-pt-br.test.ts` is the model: it checks structural parity,
+   placeholders, and that every message the code sends has a translation while
+   no stale entry is left behind.
 
 ## 4. Conventions
 

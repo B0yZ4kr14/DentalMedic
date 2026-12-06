@@ -95,6 +95,25 @@ its state engine keys everything by the permanent number. DentalMedic stores
 primary teeth under their own FDI numbers (`PRIMARY_TEETH`), so no remap is
 needed; the conversion tables are the same.
 
+## Two gaps closed in 3.5.0
+
+**Colours.** `ABSCESS` and `PERIODONTAL` were offered by the chart but had no
+swatch and no fill: the legend showed them without a square and a tooth
+charted with them came out green, like a healthy one. Both now have a colour
+of their own, and `tests/unit/dental-chart-conditions.test.ts` fails if any
+condition is ever offered without one.
+
+**Primary teeth.** The API accepted only the permanent dentition
+(`11-18, 21-28, 31-38, 41-48`), even though the numbering module and the data
+model handle the primary one. It now accepts the twenty deciduous teeth
+(`51-55, 61-65, 71-75, 81-85`) as well, and the summary reports findings on
+them separately (`primaryTeeth`) — the WHO index covers the permanent
+dentition only, so counting a deciduous tooth there would distort it, but the
+finding must not disappear from the record either.
+
+The chart grid still draws the permanent dentition; a dentition switch is the
+next step (see _Out of scope_).
+
 ## Data model
 
 **No Prisma schema change was made**, so no migration runs against a live
@@ -103,10 +122,9 @@ database. `DentalChartEntry` already stores the five charting surfaces
 condition, the severity and the dates, and the API already scopes the queries
 to the authenticated `hospitalId`.
 
-The chart renders the 32 permanent teeth. The numbering module also covers the
-20 primary teeth, but the API still rejects them (`Invalid tooth number. Use
-FDI notation (11-18, 21-28, 31-38, 41-48)`), so the chart stays on the
-permanent dentition until the model allows the primary one.
+The chart renders the 32 permanent teeth. The numbering module covers the 20
+primary teeth too, and since 3.5.0 the API records them as well; the grid
+still draws the permanent dentition only.
 
 ## Surfaces
 

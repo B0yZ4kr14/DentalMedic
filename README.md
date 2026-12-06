@@ -181,7 +181,7 @@ Sign in at <http://localhost:3000> as `admin@demo-dental.com` / `Admin@123`.
 | Database  | [MySQL 8](https://www.mysql.com/) with [Prisma 7](https://www.prisma.io/)                                                       |
 | Auth      | [Better Auth](https://www.better-auth.com/): email and password, optional OpenID Connect SSO                                    |
 | UI        | [Tailwind CSS 4](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/), [shadcn/ui](https://ui.shadcn.com/)          |
-| i18n      | [next-intl](https://next-intl.dev/): en-IN, en-US and de-DE                                                                     |
+| i18n      | [next-intl](https://next-intl.dev/): en-IN, en-US, de-DE and pt-BR                                                              |
 | AI        | [OpenRouter](https://openrouter.ai/), [Anthropic](https://www.anthropic.com/) or [AWS Bedrock](https://aws.amazon.com/bedrock/) |
 | Jobs      | Built-in scheduler; optional [BullMQ](https://bullmq.io/) queue on Redis                                                        |
 | Storage   | Local disk or any S3-compatible bucket                                                                                          |

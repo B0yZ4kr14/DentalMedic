@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { PERMANENT_TEETH, PRIMARY_TEETH } from '@/lib/dental'
 
 // GET - Get dental chart entries for a patient
 export async function GET(request: NextRequest) {
@@ -145,17 +146,16 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate tooth number (FDI notation: 11-18, 21-28, 31-38, 41-48)
-    const validToothNumbers = [
-      11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37,
-      38, 41, 42, 43, 44, 45, 46, 47, 48,
-    ]
+    // Validate the tooth number (FDI notation). The permanent dentition and
+    // the primary one are both accepted: a child has deciduous teeth, and
+    // the numbering module already converts them for every notation.
+    const validToothNumbers = [...PERMANENT_TEETH, ...PRIMARY_TEETH]
 
     if (!validToothNumbers.includes(toothNumber)) {
       return NextResponse.json(
         {
           error: await translateError(
-            'Invalid tooth number. Use FDI notation (11-18, 21-28, 31-38, 41-48)'
+            'Invalid tooth number. Use FDI notation (11-18, 21-28, 31-38, 41-48 for permanent teeth; 51-55, 61-65, 71-75, 81-85 for primary teeth)'
           ),
         },
         { status: 400 }

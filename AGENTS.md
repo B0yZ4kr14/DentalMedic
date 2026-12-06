@@ -59,7 +59,7 @@ Exact npm scripts from `package.json`:
 - Staff API handlers call `requireAuthAndRole(allowedRoles?)` from `lib/api-helpers.ts`, return its error response on failure, and scope clinic queries to the authenticated `hospitalId`.
 - Import the shared, audit-enabled `prisma` from `@/lib/prisma`; it wraps Prisma with `withAuditLog` and shares one connection pool per process.
 - API responses use `NextResponse.json`; user-facing errors use `await translateError(...)` from `lib/i18n/api-messages`. Server failures use `logger.error({ err: error }, 'message')` from `lib/logger`; that logger is server-only.
-- UI text uses next-intl catalogues in `messages/`; API translations live in `messages/api/`. Supported locales are `en-IN`, `en-US`, `de-DE`; locale comes from user/clinic context, not locale URL segments. Use `useClinicFormatters()` and `lib/i18n/` for clinic-aware dates/currency; see `docs/LOCALIZATION.md`.
+- UI text uses next-intl catalogues in `messages/`; API translations live in `messages/api/`. Supported locales are `en-IN`, `en-US`, `de-DE`, `pt-BR`; locale comes from user/clinic context, not locale URL segments. Use `useClinicFormatters()` and `lib/i18n/` for clinic-aware dates/currency; see `docs/LOCALIZATION.md`.
 - CONTRIBUTING.md specifies Conventional Commits (`feat(scope): ...`, `fix(scope): ...`). The pre-commit hook typechecks staged TS changes, lints staged code and formats staged files; pre-push blocks direct pushes to `main`/`develop` and runs Vitest.
 
 ## Database & pitfalls
