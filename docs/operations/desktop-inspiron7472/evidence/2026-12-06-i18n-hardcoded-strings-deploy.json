@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-06",
+  "scope": "Deployment and validation of the release 3.5.2 on the desktop-inspiron7472 installation: the last hardcoded English strings of the interface were moved into the catalogues, so a clinic running in Brazilian Portuguese reads the whole trail in Portuguese. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.5.2",
+    "tag": "v3.5.2",
+    "commit": "76f59db279da3ede619a737dfe200be39ae068e6",
+    "image": "dentalmedic-local:source-76f59db279da",
+    "manifest_files": 925,
+    "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-132246",
+    "schema_change": false,
+    "data_migration": false
+  },
+  "snapshot_before_the_operation": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-132236",
+  "what_changed": {
+    "breadcrumb": "The 73 route labels, the label of a record ('Details') and the accessible name of the trail now come from the catalogue instead of a table inside components/ui/breadcrumb.tsx. Nineteen routes had no label at all and fell back to the English slug.",
+    "dialog": "The screen-reader label of the close button ('Close') is translated — the one deliberate deviation from the upstream shadcn primitive.",
+    "export_menu": "The button, the two menu entries and the four toast messages.",
+    "patient_portal": "The nine navigation labels and the browser tab title.",
+    "pages": "The date placeholders ('From Date', 'To Date'), the accessible name of the report tabs and of the photo preview.",
+    "bug": "The billing dashboard decided whether to show the 'you need another role' hint by looking for the English word 'permission' in the error message. The API answers in the reader's language, so the hint never appeared in Portuguese; it now keys off the HTTP status."
+  },
+  "catalogues": {
+    "locales": ["en-US", "en-IN", "de-DE", "pt-BR"],
+    "strings_added_per_locale": 99,
+    "existing_strings_changed": 0,
+    "existing_strings_removed": 0
+  },
+  "browser_validation": {
+    "clinic_locale": "pt-BR",
+    "breadcrumb_on_a_record": "Pacientes > Detalhes",
+    "breadcrumb_on_a_nested_route": "Configurações > Faturamento",
+    "breadcrumb_accessible_name": "Trilha de navegação",
+    "breadcrumb_on_a_top_level_route": "absent, by design",
+    "export_menu_button": "Exportar",
+    "date_placeholders": ["Data inicial", "Data final"],
+    "report_tabs_accessible_name": "Abas",
+    "dialog_close_label": "Fechar",
+    "patient_portal_navigation": "9 of 9 labels in Portuguese",
+    "english_leftovers": "none on the pages that were checked",
+    "responses_400_or_more": 0
+  },
+  "regression_guards": [
+    "tests/unit/i18n-hardcoded-literals.test.ts",
+    "tests/components/breadcrumb-i18n.test.tsx",
+    "tests/unit/i18n-pt-br.test.ts",
+    "tests/unit/locale-de.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 216 warnings (baseline)",
+    "format": "pass",
+    "tests": "4826 passed, 239 files",
+    "build": "pass"
+  }
+}
