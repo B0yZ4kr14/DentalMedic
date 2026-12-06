@@ -1,0 +1,121 @@
+{
+  "observed_at": "2026-12-06T09:50:00-03:00",
+  "host": "desktop-inspiron7472",
+  "user": "abilidebob",
+  "home": "/home/abilidebob",
+  "operation": "onboarding-redirect-loop-fix",
+  "symptom_reported": "The clinic could not be signed into or opened: the browser gave up with too many redirects.",
+  "root_cause": {
+    "summary": "The onboarding wizard lived inside the (dashboard) route group, whose layout redirects a clinic with onboardingCompleted = false to /onboarding. The layout therefore wrapped the wizard and redirected /onboarding to /onboarding: an infinite redirect loop.",
+    "layout": "app/(dashboard)/layout.tsx",
+    "wizard_before": "app/(dashboard)/onboarding/page.tsx",
+    "wizard_after": "app/(onboarding)/onboarding/page.tsx",
+    "pre_existing": true,
+    "introduced_by": "present at commit 1df36cfee836 and in the initial commit; not caused by the 3.3.0 odontogram deployment",
+    "detection": "The comment in the layout already announced the exception ('except if already on onboarding page') but the code never implemented it."
+  },
+  "release": "3.3.1",
+  "tag": "v3.3.1",
+  "source_manifest": {
+    "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
+    "commit": "13ce601e3c6d14e631ace323c519c6739c8cfec9",
+    "version": "3.3.1",
+    "deployment_image": "dentalmedic-local:source-13ce601e3c6d",
+    "files": 911,
+    "local_untracked_included": [],
+    "schema_change": false,
+    "data_migration": false
+  },
+  "image": {
+    "reference": "dentalmedic-local:source-13ce601e3c6d",
+    "id": "sha256:5926fcec31191a305b16644237a82b1d1a22be902975754f59cae8deb8e4e49d",
+    "created": "2026-12-06T09:44:35.32834211-03:00",
+    "size_bytes": 676558870,
+    "node_runtime": "v24.23.0"
+  },
+  "containers": [
+    {
+      "name": "dentalmedic-app-1",
+      "image": "dentalmedic-local:source-13ce601e3c6d",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "dentalmedic-migrate-1",
+      "image": "dentalmedic-local:source-13ce601e3c6d",
+      "state": "exited",
+      "exit_code": 0,
+      "note": "prisma migrate deploy found no pending migration: prisma/ is unchanged"
+    },
+    {
+      "name": "dentalmedic-mysql-1",
+      "image": "mysql:8.4",
+      "state": "running",
+      "health": "healthy",
+      "server_version": "8.4.13",
+      "note": "not recreated; up for the whole operation"
+    }
+  ],
+  "database": {
+    "name": "dental_medic",
+    "tables": 86,
+    "schema_changed_by_this_deployment": false,
+    "credentials_rotated": false,
+    "clinic": {
+      "name": "E. Smith Odontologia",
+      "onboardingCompleted": false,
+      "note": "The clinic still has to complete the wizard; the data was not modified by the deployment."
+    }
+  },
+  "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+  "http_verified": ["/api/health", "/api/ready", "/login", "/signup"],
+  "diagnosis_before_the_fix": {
+    "sign_in_endpoint": "POST /api/auth/sign-in/email answers 401 INVALID_EMAIL_OR_PASSWORD for a wrong password: the auth stack works",
+    "login_page": "HTTP 200 with the email and password form",
+    "session": "one BaSession row, created 2026-12-06T12:05:08Z from Chrome on Linux X11: the sign-in itself had succeeded",
+    "session_validation": "GET /api/auth/get-session with the signed cookie answers 200 with the account, role ADMIN and the clinic id",
+    "secrets": "NEXTAUTH_SECRET, ENCRYPTION_KEY, NEXTAUTH_URL and DATABASE_URL are byte-identical before and after the deployment: the 3.3.0 deploy did not invalidate the session",
+    "redirect_loop": "GET /onboarding answered 307 with location /onboarding: the page redirected to itself"
+  },
+  "verification_after_the_fix": {
+    "GET /onboarding": "HTTP 200, the wizard renders",
+    "GET /dashboard": "HTTP 307 to /onboarding, then HTTP 200: the intended enforcement of an unfinished clinic, without the loop",
+    "GET /": "HTTP 307 to /dashboard",
+    "browser": "Chromium through an SSH tunnel: the wizard rendered the four steps (Clinic Details, Working Hours, Payment Setup, Complete) with no console error",
+    "session": "GET /api/auth/get-session still answers 200 with the account and the role"
+  },
+  "procedure": {
+    "snapshot_before_deploy": "snapshot.bak.20261206-094059",
+    "snapshot_verified": "sha256sum --check SHA256SUMS: database.sql, uploads.tar.gz, config.tar.gz, source.tar.gz and desktop.tar.gz all OK",
+    "release_backup": "/home/abilidebob/.config/dentalmedic/release-backup.bak.20261206-094204",
+    "release_backup_contents": [
+      "source-manifest.json",
+      "compose.yaml",
+      "provision.py",
+      "validate.py"
+    ],
+    "build_log": "/home/abilidebob/.config/dentalmedic/fix-build-20261206-094204.log",
+    "compose_backup": "/home/abilidebob/.config/dentalmedic/compose.yaml.bak.20261206-094446",
+    "source_sync": "rsync without --delete; the route that this release removes was deleted explicitly afterwards, otherwise the tree would carry two pages resolving to /onboarding and the build would fail",
+    "rollback": "the previous manifest, compose file, provisioner and validator were kept and restored on any failure; the images of the previous releases stayed on disk"
+  },
+  "images_after": [
+    "dentalmedic-local:source-13ce601e3c6d",
+    "dentalmedic-local:source-aed47851b663",
+    "dentalmedic-local:source-1df36cfee836",
+    "dentalmedic-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "dentalmedic-local:source-b3fb958a277a"
+  ],
+  "rollback_target": "dentalmedic-local:source-aed47851b663 (the image served before this release) or dentalmedic-local:source-1df36cfee836 (the image served before the odontogram release), both still on disk with their manifests",
+  "tests": {
+    "regression_test": "tests/unit/onboarding-route.test.ts: fails if the wizard is moved back into the (dashboard) group and pins the redirect itself",
+    "suite": "4769 tests in 232 files, all green; typecheck, lint (0 errors) and format check green; production build green"
+  },
+  "notes": [
+    "The fix is a routing change only: the wizard moved to its own route group and the address did not change.",
+    "No data was written: the clinic keeps onboardingCompleted = false and the account, password, sessions and credentials were not touched.",
+    "The session created during the failed attempt was kept; it is valid until its expiry and lets the user continue without signing in again.",
+    "The DentalPin services on the same host were not touched.",
+    "The temporary cookie used for the browser check was deleted from both machines afterwards."
+  ]
+}

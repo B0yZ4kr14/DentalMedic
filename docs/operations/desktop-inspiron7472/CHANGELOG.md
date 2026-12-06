@@ -2,6 +2,48 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.4.0 — 2026-12-06
+
+Correcção do ciclo de redireccionamento que impedia o acesso de uma clínica
+recém-criada. A instalação deixou de servir o commit `aed47851b663` e passou a
+servir o commit `13ce601e3c6d` (release 3.3.1), sem alterar o esquema do banco
+nem os dados.
+
+- Causa: o assistente de _onboarding_ vivia dentro do grupo `(dashboard)`, cujo
+  layout desvia as clínicas com `onboardingCompleted = false` para
+  `/onboarding`. O layout envolvia o próprio assistente e desviava
+  `/onboarding` para `/onboarding`: um ciclo de redireccionamento infinito. O
+  utilizador ficava com sessão iniciada, mas o browser desistia com "too many
+  redirects". O defeito existia desde o commit inicial e não foi introduzido pela
+  release 3.3.0.
+- Correcção: o assistente passou para o grupo próprio
+  `app/(onboarding)/onboarding`; o endereço não muda. A `(dashboard)` continua a
+  desviar as clínicas por concluir para o assistente, agora sem ciclo.
+- Snapshot verificado antes da operação (`snapshot.bak.20261206-094059`).
+- Fonte sincronizada por `rsync` sem `--delete`; a rota removida por esta
+  release foi apagada explicitamente depois da sincronização, porque a árvore
+  ficaria com duas páginas a resolver `/onboarding` e o build falharia.
+- Imagem reconstruída: `dentalmedic-local:source-13ce601e3c6d`.
+- Manifesto de origem reescrito: 911 ficheiros verificados por SHA-256, tag
+  `v3.3.1`.
+- `prisma/` inalterado: `migrate deploy` sem migração pendente; 86 tabelas.
+- Recriados `dentalmedic-app-1` e `dentalmedic-migrate-1`; `app` saudável e
+  `ready` com `database: ok`; `mysql` não foi recriado.
+- Verificado no browser: `/onboarding` responde 200 e desenha o assistente de
+  quatro passos; `/dashboard` desvia para `/onboarding` e termina em 200, sem
+  ciclo; sem erros de consola.
+- Nenhum dado foi escrito: a clínica mantém `onboardingCompleted = false` e
+  tem de concluir o assistente; a conta, a palavra-passe, as sessões e as
+  credenciais não foram tocadas.
+- Reversão: manifesto, `compose.yaml`, provisionador e validador anteriores em
+  `~/.config/dentalmedic/release-backup.bak.20261206-094204`; as imagens das
+  releases anteriores continuam em disco.
+- Acrescentada evidência saneada do deploy
+  ([2026-12-06-onboarding-fix-deploy.json](evidence/2026-12-06-onboarding-fix-deploy.json)).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+- Os serviços DentalPin do mesmo host não foram tocados.
+
 ## 1.3.0 — 2026-12-06
 
 Implantação do odontograma reformado (release 3.3.0). A instalação deixou de
