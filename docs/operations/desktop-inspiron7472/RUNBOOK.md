@@ -204,14 +204,30 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
   diagnóstico de rotina nem como atualizador genérico.
 - **Logs:** inspecionar localmente e sanear antes de compartilhar. Não imprimir
   `docker compose config` expandido, `.env`, dump SQL ou anexos em suporte externo.
-- **Correio não configurado:** esta instalação não tem SMTP configurado. O
-  registo e a palavra-passe forgotten work, but no email is delivered: the app
-  logs `Email not configured` and the verification email never leaves. The
-  login is not blocked by this (`requireEmailVerification` is off), but the
-  "forgot password" link cannot reach anyone. The reset token is still written
-  to `BaVerification` (`identifier` = the account email), so the reset link can
-  be rebuilt by hand; otherwise configure SMTP in `~/.config/dentalmedic/app.env`
-  before relying on the flow.
+- **Correio sem SMTP real:** a instalação relay-a pelo **Mailpit**, um contentor
+  na rede `dentalmedic_default` com `127.0.0.1:1025` (SMTP) e `127.0.0.1:8025`
+  (interface web) publicadas — nada exposto na LAN. O Mailpit **captura** as
+  mensagens, não as entrega. Para ver as mensagens capturadas:
+  `curl -fsS http://127.0.0.1:8025/api/v1/messages?limit=5`. Para as remover:
+  `curl -fsS -X DELETE http://127.0.0.1:8025/api/v1/messages`. O pedido de
+  recuperação de palavra-passe tem limite de **3 por minuto** por IP: repetir
+  ensaios depressa devolve 429; esperar a janela. Para produção, substituir
+  `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`SMTP_FROM` em
+  `~/.config/dentalmedic/app.env` por credenciais reais e recriar o
+  contentor `app` — o contentor Mailpit pode então ser removido.
+- **IA através do OmniRoute:** a instalação usa o gateway OmniRoute pelo
+  endereço _tailnet-only_ do tailnet, alcançado pelo `tailscale0` do host. As
+  variáveis vivem em `~/.config/dentalmedic/app.env` (`AI_PROVIDER`,
+  `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `AI_MODEL`, `AI_MODEL_CHAT`,
+  `AI_MODEL_FAST`, `AI_MODEL_COMMAND`) — **não imprimir os valores**. O
+  endereço público de Funnel do OmniRoute **não** deve ser usado: a mesma
+  chave de cliente passa a ser válida na Internet aberta. Para verificar o
+  estado: `GET /api/ai/key-status` (a sessão tem de estar autenticada).
+  Sem credenciais, as rotas de IA respondem 503 (falta de configuração) ou 502
+  (falha do gateway) — nunca 500.
+- **Paciente fictício de demonstração:** `PAT202600001` existe para exercitar
+  o odontograma e a ficha do paciente. Apagá-lo pela ficha apaga também os
+  achados de odontograma associados. Não confundir com dados reais.
 - **Atualizações:** nenhuma rotina de upgrade/rollback de schema foi homologada.
   Fazer backup e ensaio separado antes de trocar fonte, imagem ou versão MySQL;
   atualizar o manifesto apenas após auditoria. A tag `mysql:8.4` é mutável.

@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-06",
+  "scope": "Validation of the standard odontogram, of the AI gateway and of the password-reset e-mail path on the desktop-inspiron7472 installation. Sanitised: no secret values, no tokens, no clinic records.",
+  "releases": [
+    {
+      "version": "3.4.0",
+      "tag": "v3.4.0",
+      "commit": "5c6733f82f08816e0dc468f827537ad28c78cc73",
+      "image": "dentalmedic-local:source-5c6733f82f08",
+      "manifest_files": 916,
+      "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-102407",
+      "schema_change": false,
+      "data_migration": false
+    },
+    {
+      "version": "3.4.1",
+      "tag": "v3.4.1",
+      "commit": "88e475a90fca05f0da2f11b4d276e61e55beadbd",
+      "image": "dentalmedic-local:source-88e475a90fca",
+      "manifest_files": 917,
+      "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-103137",
+      "schema_change": false,
+      "data_migration": false
+    }
+  ],
+  "snapshot_before_the_operation": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-102351",
+  "upstream_validation": {
+    "project": "React Advanced Odontogram v2.9.0 (MIT, Zoltan Dul)",
+    "commit": "98b96cb",
+    "repository_modified": false,
+    "upstream_suite": {
+      "command": "vitest run",
+      "test_files": "243 passed | 1 skipped (244)",
+      "tests": "2414 passed | 2 skipped (2416)",
+      "failures": 0
+    },
+    "numbering_differential": {
+      "compared": "DentalMedic lib/dental/numbering.ts against the upstream src/utils/numbering.ts",
+      "space": "FDI 0-99, the three notation systems (FDI, Universal, Palmer), plus malformed inputs",
+      "cases": 439,
+      "divergences": 0
+    }
+  },
+  "odontogram": {
+    "consolidation": "The second odontogram under components/treatments/ was removed; the treatment editor uses components/dental-chart/tooth-picker.tsx, built on the same anatomy, data source and condition colours as the chart.",
+    "browser_validation": {
+      "chart_tab": "32 teeth rendered, DMFT panel present",
+      "treatment_editor_picker": "32 teeth rendered, recorded findings highlighted, counter '0 teeth selected'",
+      "console_errors": 0
+    },
+    "regression_guards": [
+      "tests/unit/dental-chart-standard.test.ts",
+      "tests/unit/dental-numbering.test.ts",
+      "tests/unit/dental-dmft.test.ts",
+      "tests/unit/dental-chart-summary.test.ts",
+      "tests/unit/dental-tooth-shapes.test.ts"
+    ]
+  },
+  "ai_gateway": {
+    "gateway": "OmniRoute, reached over the tailnet at https://<host>.tailbda57.ts.net:8443/v1 (tailnet-only address; the public Funnel address was not used)",
+    "transport": "HTTPS with the tailnet certificate; the installation reaches the gateway through tailscale0",
+    "environment": [
+      "AI_PROVIDER=openrouter",
+      "OPENROUTER_API_KEY=<client key, value never printed>",
+      "OPENROUTER_BASE_URL=https://<host>.tailbda57.ts.net:8443/v1",
+      "AI_MODEL=auto/best-reasoning",
+      "AI_MODEL_CHAT=auto/best-fast",
+      "AI_MODEL_FAST=auto/best-fast",
+      "AI_MODEL_COMMAND=auto/best-fast"
+    ],
+    "validation": {
+      "key_status": "{\"provider\":\"openrouter\",\"configured\":true}",
+      "patient_summary": "HTTP 200 with a generated summary and highlights",
+      "settings_page": "AI settings shows the provider as configured"
+    },
+    "note": "Without credentials the AI clinical route answers 503 instead of 500, and the provider's raw message is no longer sent to the browser."
+  },
+  "mail_relay": {
+    "relay": "Mailpit container on the installation's own Docker network",
+    "published_ports": ["127.0.0.1:1025 (SMTP)", "127.0.0.1:8025 (web interface)"],
+    "lan_exposure": "none",
+    "validation": {
+      "request": "POST /api/auth/request-password-reset -> HTTP 200",
+      "captured_message": {
+        "subject": "Reset your DentalMedic password",
+        "from": "noreply@dentalmedic.local",
+        "to": "the clinic administrator"
+      },
+      "token": "present in the link (24 characters, value never printed), stored in BaVerification as identifier reset-password:<token> bound to that account",
+      "links": "GET of the reset link and of /reset-password both answered 200",
+      "cleanup": "0 reset tokens and 0 captured messages left behind"
+    },
+    "limitation": "Mailpit captures the message; it is not delivered to a real mailbox. Production needs real SMTP credentials and a real sender domain."
+  },
+  "demo_patient": {
+    "purpose": "Fictitious patient created to exercise the odontogram and the patient record end to end.",
+    "patient_id": "PAT202600001",
+    "chart_entries": 7,
+    "conditions": [
+      "16 CARIES (occlusal)",
+      "26 FILLED (occlusal)",
+      "36 ROOT_CANAL",
+      "46 MISSING",
+      "11 CROWN",
+      "21 SENSITIVE (mesial)",
+      "18 EXTRACTION"
+    ],
+    "reversible": "Created through the same API the interface uses; deletable from the patient record."
+  },
+  "installation_state": {
+    "version": "3.4.1",
+    "app_container": "healthy",
+    "mysql_container": "healthy",
+    "mailpit_container": "healthy",
+    "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+    "tables": 86,
+    "loopback_binding": "127.0.0.1:3100 only; MySQL publishes no host port",
+    "migrate_exit": 0
+  },
+  "repository_checks": {
+    "typecheck": "pass",
+    "lint": "0 errors, 216 warnings (baseline)",
+    "format": "pass",
+    "tests": "4787 passed (235 files)",
+    "build": "pass"
+  }
+}

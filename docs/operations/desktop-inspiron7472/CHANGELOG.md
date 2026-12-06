@@ -2,6 +2,57 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.6.0 — 2026-12-06
+
+Odontograma padrão validado, IA ligada ao OmniRoute pelo tailnet e caminho de
+recuperação de palavra-passe verificado. Duas releases Successivas, **sem
+alteração de esquema e sem migração de dados**.
+
+- **3.4.0 — odontograma único.** A instalação passou a servir
+  `5c6733f82f08` (`dentalmedic-local:source-5c6733f82f08`, manifesto de 916
+  ficheiros). O odontograma antigo que vivia em `components/treatments/` foi
+  removido: lia uma forma de dados que a API nunca devolvia e mostrava uma
+  condição que o enum da base de dados não tem. O editor de tratamentos passou
+  a usar o odontograma padrão. A rota `POST /api/ai/clinical` deixou de
+  responder 500 com a mensagem bruta do fornecedor de IA quando não há
+  credenciais: passou a 503 (falta de configuração) ou 502 (falha do
+  fornecedor).
+- **3.4.1 — gateway de IA configurável.** `88e475a90fca`
+  (`dentalmedic-local:source-88e475a90fca`, manifesto de 917 ficheiros). O
+  `OPENROUTER_BASE_URL` e o `AI_MODEL` / `AI_MODEL_<TIER>` passaram a existir,
+  para que a instalação aponte a qualquer gateway compatível com OpenAI.
+- **Validação do upstream.** O React Advanced Odontogram v2.9.0 foi instalado
+  **sem modificar o seu repositório** e a suite dele correu: 2414 testes
+  verdes, 2 ignorados, nenhuma falha. A numeração portada foi comparada com a
+  implementação original em 439 casos (espaço FDI completo, três notações e
+  entradas malformadas): **zero divergências**.
+- **Exercício real do odontograma.** Foi criado um paciente fictício
+  (`PAT202600001`) com sete achados de odontograma, pela mesma API que a
+  interface usa. Na ficha do paciente o odontograma desenhou os 32 dentes com
+  o painel DMFT; no editor de tratamentos o picker padrão desenhou os 32
+  dentes com os achados registados. Sem erros de consola.
+- **IA ligada ao OmniRoute pelo tailnet.** O gateway é alcançado pelo
+  endereço _tailnet-only_ (`https://<host>.tailbda57.ts.net:8443/v1`), pelo
+  `tailscale0` do host, com o certificado do tailnet. O endereço público de
+  Funnel **não** foi usado. `GET /api/ai/key-status` responde
+  `{"provider":"openrouter","configured":true}` e o resumo 360° do paciente
+  fictício foi gerado pela IA (HTTP 200).
+- **Relé de correio local (Mailpit).** Container na rede da instalação, com as
+  portas publicadas **apenas em `127.0.0.1`** (1025 SMTP, 8025 interface).
+  Sem isto a aplicação registava `Email not configured` e nenhum e-mail
+  saía. O pedido de recuperação de palavra-passe foi disparado, a mensagem
+  foi capturada, o link foi conferido contra o token guardado na base de
+  dados e ambos os links responderam 200. A mensagem e o token foram removidos
+  no fim, como combinado.
+- Snapshot verificado antes da operação
+  (`snapshot.bak.20261206-102351`); reversão das releases em
+  `~/.config/dentalmedic/release-backup.bak.20261206-102407` e
+  `~/.config/dentalmedic/release-backup.bak.20261206-103137`.
+- Evidência saneada da operação:
+  [2026-12-06-odontogram-ai-and-mail-validation.json](evidence/2026-12-06-odontogram-ai-and-mail-validation.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.5.0 — 2026-12-06
 
 Conclusão do _onboarding_ da clínica `E. Smith Odontologia`. Operação de dados
