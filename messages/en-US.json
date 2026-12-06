@@ -2017,7 +2017,8 @@
         "present": "Present Teeth",
         "caries": "Caries",
         "filled": "Filled",
-        "missing": "Missing"
+        "missing": "Missing",
+        "primaryTeeth": "{count} primary teeth with findings"
       },
       "dialog": {
         "title": "Tooth {number} - {name}",

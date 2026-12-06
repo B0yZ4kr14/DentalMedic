@@ -60,8 +60,8 @@ export interface ChartSummary {
   crownedTeeth: number
   implantTeeth: number
   rootCanalTeeth: number
-  /** Teeth carrying at least one active finding. */
-  primaryTeeth?: number
+  /** Deciduous teeth carrying at least one active finding. */
+  primaryTeeth: number
   affectedTeeth: number
   /** WHO DMFT index (28 teeth, third molars excluded). */
   dmft: DmftIndex

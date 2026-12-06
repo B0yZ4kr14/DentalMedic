@@ -109,7 +109,24 @@ describe('chart summary', () => {
     expect(summary.decayedTeeth).toBe(0)
     expect(summary.filledTeeth).toBe(0)
     expect(summary.affectedTeeth).toBe(0)
+    expect(summary.primaryTeeth).toBe(0)
     expect(summary.dmft.dmft).toBe(0)
+  })
+
+  it('counts findings on deciduous teeth apart, without touching the WHO index', () => {
+    const states = aggregateToothStates([
+      entry({ toothNumber: 16, condition: 'CARIES', occlusal: true }),
+      entry({ toothNumber: 54, condition: 'CARIES', occlusal: true }),
+      entry({ toothNumber: 64, condition: 'FILLED', occlusal: true }),
+    ])
+
+    const summary = computeChartSummary(states)
+    // The deciduous findings are reported...
+    expect(summary.primaryTeeth).toBe(2)
+    // ...but they do not enter the index, which covers permanent teeth only.
+    expect(summary.dmft.decayed).toBe(1)
+    expect(summary.dmft.filled).toBe(0)
+    expect(summary.totalTeeth).toBe(32)
   })
 
   it('counts a tooth once even with several entries (regression)', () => {
