@@ -20,7 +20,11 @@ const signupSchema = z.object({
 // Creating a clinic is public, so it has to be throttled: every call writes
 // a hospital, a user, a staff member and a credential, and hashes a
 // password. A script would otherwise fill the database and burn CPU.
-const MAX_SIGNUPS_PER_IP = 10
+//
+// Thirty an hour per address: enough for a clinic trying the product (and
+// for the installation's own smoke test), far from enough for a flood. The
+// counter lives in the app process, so it starts fresh on every restart.
+const MAX_SIGNUPS_PER_IP = 30
 const SIGNUP_WINDOW_MS = 60 * 60 * 1000
 
 export async function POST(request: NextRequest) {

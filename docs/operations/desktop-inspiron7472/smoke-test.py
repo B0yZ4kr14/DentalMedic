@@ -141,7 +141,23 @@ try:
     )
     payload = json.loads(body) if body.startswith("{") else {}
     hospital_id = payload.get("hospitalId")
-    step("registo público cria a clínica", status == 200 and bool(hospital_id), f"HTTP {status}")
+    # The public sign-up is throttled per client address (the abuse guard for
+    # an endpoint that creates a clinic per call). If the window is spent,
+    # say so plainly instead of failing every step that follows.
+    throttled = status == 429
+    step(
+        "registo público cria a clínica",
+        status == 200 and bool(hospital_id),
+        "HTTP 429 — a quota de registos deste endereço está esgotada; esperar a janela"
+        if throttled
+        else f"HTTP {status}",
+    )
+    if throttled:
+        raise SystemExit(
+            "O registo público está limitado a 30 por hora e por endereço: "
+            "esperar a janela (ou reiniciar o contentor app, que zera a "
+            "contagem em memória) e repetir o smoke test."
+        )
 
     user_row = mysql(f"SELECT id FROM User WHERE email = '{EMAIL}';")
     user_id = user_row.splitlines()[-1].strip() if user_row else None

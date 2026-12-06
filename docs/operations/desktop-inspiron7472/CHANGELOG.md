@@ -2,6 +2,49 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.10.0 — 2026-12-06
+
+Release **3.6.3**: todas as rotas API auditadas por autenticação e
+isolamento multi-tenant, com duas falhas fechadas. **Sem alteração de esquema
+e sem migração de dados.**
+
+- **3.6.3 — `cb7fab020e4c`** (`dentalmedic-local:source-cb7fab020e4c`,
+  manifesto de 923 ficheiros). Duas falhas fechadas:
+  - **As leituras dos dispositivos podiam ser enviadas por qualquer pessoa,
+    para qualquer dispositivo.** `POST /api/devices/data` não tinha
+    autenticação nenhuma — o comentário prometia uma chave de API que nunca
+    existiu no esquema — e procurava o dispositivo só pelo identificador.
+    Qualquer pessoa escrevia leituras no equipamento de outra clínica e
+    mudava-lhe o estado. O endpoint passou a exigir a sessão de um
+    colaborador da clínica dona do dispositivo, e o dispositivo é procurado
+    dentro dessa clínica. Uma chave por dispositivo seria a forma certa
+    para uma frota real que fala por si; enquanto o modelo `Device` não a
+    tiver, o endpoint é só da equipa.
+  - **O registo público não tinha limite de taxa.** Cada chamada escreve uma
+    clínica, um utilizador, um colaborador e uma credencial, e calcula um
+    hash da senha: um script enchia a base de dados e queimava CPU. Agora
+    são dez registos por hora e por endereço, com o limitador que as outras
+    rotas públicas já usavam.
+- **A auditoria em si.** Foram percorridos os **327 handlers** de rota e as
+  **723 chamadas Prisma** por trás deles, à procura de sessão, de filtro de
+  clínica e de identificador de clínica vindo do pedido. Os handlers sem
+  autenticação que sobram são os públicos de propósito: o login e o token
+  móvel, o OTP do portal do paciente, a marcação e os links de pagamento
+  públicos, os callbacks do OAuth (com `state` assinado), as rotas cron (que
+  percorrem todas as clínicas de propósito), as sondas de saúde, o pixel de
+  seguimento do e-mail e o webhook do pagamento (com assinatura verificada).
+  Tudo o resto já estava limitado: o filtro está no `where`, ou o registo é
+  lido e a clínica dele verificada no código antes de ser tocado.
+- A página de dispositivos passou a dizer que aqueles endpoints exigem a
+  sessão de um colaborador da clínica dona do dispositivo.
+- Snapshot verificado antes da operação
+  (`snapshot.bak.20261206-173757`, `SHA256SUMS` OK); reversão da release em
+  `~/.config/dentalmedic/release-backup.bak.20261206-173800`.
+- Evidência saneada da operação:
+  [2026-12-06-route-audit-deploy.json](evidence/2026-12-06-route-audit-deploy.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.9.0 — 2026-12-06
 
 Release **3.6.2**: três falhas de segurança fechadas, clínicas impedidas de
