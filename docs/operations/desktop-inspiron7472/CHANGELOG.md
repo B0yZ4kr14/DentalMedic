@@ -55,6 +55,16 @@ como as outras tabelas vestigiais.
   reversões das releases em
   `~/.config/dentalmedic/release-backup.bak.20261206-144027` e
   `~/.config/dentalmedic/release-backup.bak.20261206-155132`.
+- **Funnel público do OmniRoute: mantido ligado, por decisão explícita.** O
+  `tailscale serve` desta máquina continua a publicar
+  `https://d3ll3591.tailbda57.ts.net` (porta 443) para o gateway em
+  `127.0.0.1:20128`, e a porta 8443 continua _tailnet-only_. O risco fica
+  aceite e escrito: com o Funnel ligado, a chave de cliente do gateway é
+  válida na Internet aberta. A instalação **não depende** do endereço
+  público — continua em `https://d3ll3591.tailbda57.ts.net:8443/v1` — e o CLI
+  `omni` fala com o servidor local. O RUNBOOK passou a registar o estado, o
+  risco aceite e o procedimento para desligar e repor
+  (`tailscale funnel --https=443 off` / `on`), que não afectam a instalação.
 - Evidência saneada das operações:
   [2026-12-06-local-only-auth-deploy.json](evidence/2026-12-06-local-only-auth-deploy.json)
   e
