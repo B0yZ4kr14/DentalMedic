@@ -2009,6 +2009,10 @@
         "universal": "Universal (ADA)",
         "palmer": "Palmer (Quadrant)"
       },
+      "picker": {
+        "hint": "Wählen Sie die Zähne aus, für die diese Behandlung gilt. Die erfassten Befunde stammen aus dem Zahnstatus.",
+        "selected": "{count} Zähne ausgewählt"
+      },
       "summary": {
         "present": "Vorhandene Zähne",
         "caries": "Karies",

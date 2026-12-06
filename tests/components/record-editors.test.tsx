@@ -4,8 +4,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import React from 'react'
 
 // Heavy children that aren't under test here.
-vi.mock('@/components/treatments/dental-chart', () => ({
-  DentalChart: ({ selectedTeeth }) => <div data-testid="chart">{selectedTeeth.join(',')}</div>,
+vi.mock('@/components/dental-chart', () => ({
+  ToothPicker: ({ selectedTeeth }) => <div data-testid="chart">{selectedTeeth.join(',')}</div>,
 }))
 vi.mock('@/components/ai/treatment-assist', () => ({ TreatmentAssist: () => null }))
 vi.mock('@/components/clinical/voice-input', () => ({ VoiceInput: () => null }))

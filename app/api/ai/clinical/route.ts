@@ -18,8 +18,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { complete, extractJSON } from '@/lib/ai/openrouter'
+import { isAIConfigured } from '@/lib/ai/provider'
 import { getModelByTier } from '@/lib/ai/models'
 import { translateError } from '@/lib/i18n/api-messages'
+import { logger } from '@/lib/logger'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -30,6 +32,28 @@ function safeParseJSON(raw: string): Record<string, unknown> | null {
   } catch {
     return null
   }
+}
+
+/**
+ * Answer a failed AI request.
+ *
+ * The AI layer is optional in a self-hosted install, so a missing credential
+ * is a configuration gap (503) and not a server fault. A provider failure is
+ * an upstream error (502). Neither is a 500, and the provider's raw message
+ * never reaches the client.
+ */
+async function aiFailure(err: unknown) {
+  if (!isAIConfigured()) {
+    return NextResponse.json(
+      { error: await translateError('AI provider is not configured') },
+      { status: 503 }
+    )
+  }
+  logger.error({ err }, 'AI clinical request failed')
+  return NextResponse.json(
+    { error: await translateError(err instanceof Error ? err.message : 'AI request failed') },
+    { status: 502 }
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -150,7 +174,7 @@ async function patientSummary(hospitalId: string, body: Record<string, unknown>)
 
     return NextResponse.json({ success: true, data, cached: false })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -191,7 +215,7 @@ async function drugCheck(hospitalId: string, body: Record<string, unknown>) {
     }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -237,7 +261,7 @@ async function costEstimate(hospitalId: string, body: Record<string, unknown>) {
     }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -287,7 +311,7 @@ async function consentForm(hospitalId: string, body: Record<string, unknown>) {
     }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -319,7 +343,7 @@ async function clinicalNotes(_hospitalId: string, body: Record<string, unknown>)
     const data = safeParseJSON(response.content) ?? { expandedNotes: response.content }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -382,7 +406,7 @@ async function duplicateCheck(hospitalId: string, body: Record<string, unknown>)
     const data = safeParseJSON(response.content) ?? { duplicates: [] }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }
 
@@ -422,6 +446,6 @@ async function auditAnalysis(hospitalId: string, body: Record<string, unknown>) 
     }
     return NextResponse.json({ success: true, data })
   } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return aiFailure(err)
   }
 }

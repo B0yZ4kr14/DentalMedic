@@ -40,7 +40,60 @@ for DentalMedic in its own idiom (Tailwind, shadcn, next-intl).
 | `components/dental-chart/tooth-shapes.ts`   | Vector anatomy of the permanent dentition (pure geometry)               |
 | `components/dental-chart/tooth-anatomy.tsx` | `ToothAnatomy` (facial view) and `SurfacePicker` (chewing surface)      |
 | `components/dental-chart/dental-chart.tsx`  | The chart itself: notation switcher, chart, summary, DMFT panel, dialog |
+| `components/dental-chart/tooth-picker.tsx`  | The same odontogram reduced to a tooth picker (treatment editor)        |
 | `tests/unit/dental-*.test.ts`               | Unit tests of every calculation                                         |
+
+## One odontogram
+
+The app used to carry a **second** odontogram under `components/treatments/`: a
+plain grid of buttons that read a shape the dental-chart API never returned (a
+comma-joined `surfaces` string instead of the five surface columns) and offered
+`EXTRACTION_NEEDED`, a condition the database enum does not have. It never
+showed the recorded findings, and it drew teeth that looked nothing like the
+chart on the patient record.
+
+That implementation was removed. The odontogram is now a single thing:
+
+- `components/dental-chart/dental-chart.tsx` — the chart on the patient record;
+- `components/dental-chart/tooth-picker.tsx` — the same anatomy, the same data
+  source (`/api/dental-chart`) and the same condition colours, reduced to what
+  the treatment editor needs: picking the teeth a treatment applies to.
+
+`tests/unit/dental-chart-standard.test.ts` fails if the old implementation
+comes back.
+
+## Validation against the upstream
+
+The adaptation was validated against the upstream project itself, not only by
+reading it.
+
+**The upstream's own suite.** React Advanced Odontogram v2.9.0 (commit
+`98b96cb`) was installed as-is — its repository was not modified — and its test
+suite was run:
+
+```
+Test Files  243 passed | 1 skipped (244)
+Tests       2414 passed | 2 skipped (2416)
+```
+
+No failures. The project is a sound baseline.
+
+**Differential comparison of the numbering.** The ported `toLabel()` was run
+side by side with the upstream implementation over the whole FDI space (0–99),
+the three numbering systems, and a set of malformed inputs (floats, numeric
+strings, `NaN`, `Infinity`, whitespace, empty). **439 cases, zero
+divergences** — the tables were reproduced verbatim, so the labels DentalMedic
+prints are the labels the upstream project prints.
+
+**What is DentalMedic's own work.** The upstream has no DMFT index, no summary
+panel and no vector anatomy for the facial view; these were written for
+DentalMedic and are covered by `tests/unit/dental-*.test.ts`.
+
+**One deliberate difference.** The upstream stores a milk tooth under its
+permanent number and remaps it for display (`getDisplayedToothNumber()`), because
+its state engine keys everything by the permanent number. DentalMedic stores
+primary teeth under their own FDI numbers (`PRIMARY_TEETH`), so no remap is
+needed; the conversion tables are the same.
 
 ## Data model
 

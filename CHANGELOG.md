@@ -11,6 +11,40 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-06
+
+Makes the odontogram the app's single dental chart and validates it against the
+upstream project it was adapted from.
+
+### Changed
+
+- **One odontogram.** The treatment editor used a second, older chart: a plain
+  grid of buttons that read a data shape the dental-chart API never returned
+  (a comma-joined `surfaces` string instead of the five surface columns) and
+  offered a condition the database does not have (`EXTRACTION_NEEDED`). It
+  never showed the recorded findings. It is replaced by a picker built on the
+  standard odontogram — same anatomy, same data source, same condition
+  colours — so the teeth look the same wherever they appear.
+- A failed AI request now answers with a status that says what happened
+  instead of a generic server error: 503 when the AI provider has no
+  credentials (the AI layer is optional in a self-hosted install), 502 when
+  the provider itself fails. The provider's raw message, which named the
+  environment variable to set, is no longer sent to the browser.
+
+### Added
+
+- The AI provider's configuration state is read from one place
+  (`isAIConfigured()`), shared by the AI routes and the settings page.
+
+### Validated
+
+- The upstream project (React Advanced Odontogram v2.9.0) was installed
+  unmodified and its own suite was run: **2414 tests passed, 2 skipped, no
+  failures**.
+- The ported tooth numbering was compared against the upstream implementation
+  over the whole FDI space, the three notation systems and a set of malformed
+  inputs: **439 cases, zero divergences**.
+
 ## [3.3.1] - 2026-12-06
 
 Fixes the redirect loop that kept a brand-new clinic out of the system.

@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ArrowLeft, Search, User, Stethoscope, Save, AlertCircle } from 'lucide-react'
-import { DentalChart } from '@/components/treatments/dental-chart'
+import { ToothPicker } from '@/components/dental-chart'
 import { procedureCategoryConfig } from '@/lib/treatment-utils'
 import { TreatmentAssist } from '@/components/ai/treatment-assist'
 import { VoiceInput } from '@/components/clinical/voice-input'
@@ -515,7 +515,7 @@ export function TreatmentEditor({ treatmentId }: { treatmentId?: string }) {
 
         {/* Dental Chart */}
         {selectedPatient && (
-          <DentalChart
+          <ToothPicker
             patientId={selectedPatient.id}
             selectedTeeth={formData.toothNumbers}
             onTeethSelect={(teeth) => setFormData({ ...formData, toothNumbers: teeth })}
