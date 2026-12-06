@@ -61,9 +61,11 @@ receptionist. Never seed a production database.
 | Mailpit | 1025, 8025 | Captures every outbound email. Read them at <http://localhost:8025> |
 
 Mailpit is the useful one right away. Point the `SMTP_*` variables at it (the
-values are commented into `.env.example`) and you can exercise password resets,
-invitations and reminders with no credentials and no risk of emailing a real
-person.
+values are commented into `.env.example`) and you can exercise the
+notification paths — reminders, confirmations, the messages staff send by
+hand — with no credentials and no risk of emailing a real person. Passwords
+are not part of it: authentication is local, so no reset link, verification
+link or invitation is ever sent.
 
 `createbuckets` runs once, creates the MinIO bucket and exits. Seeing it as
 `Exited (0)` in `docker compose ps` is success, not a failure.
@@ -152,7 +154,7 @@ npm run db:studio          # Prisma Studio
 ```
 DentalMedic/
 ├── app/
-│   ├── (auth)/          # sign-in, sign-up, password reset, invitations
+│   ├── (auth)/          # sign-in, sign-up, password change, access help
 │   ├── (dashboard)/     # the staff app, one folder per module
 │   ├── portal/          # the patient portal
 │   ├── pay/             # public payment links

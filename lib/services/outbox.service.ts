@@ -15,6 +15,7 @@ import prisma from '@/lib/prisma'
 import { enqueue } from '@/lib/queue'
 import { logger } from '@/lib/logger'
 import { isWithinSmsHours } from '@/lib/services/sms.service'
+import { emailEnabled, NOTE_EMAIL_DISABLED } from '@/lib/email-enabled'
 
 // A message more than this late is not sent: a reminder or greeting that
 // arrives a day or more after its time does more harm than good.
@@ -82,6 +83,14 @@ async function drainEmail(now: Date, cutoff: Date): Promise<ChannelResult> {
 
   for (const row of due) {
     if (!(await claim('email', row.id))) continue
+
+    // The installation has e-mail switched off: the row is closed with the
+    // reason instead of being queued for a send that can never happen.
+    if (!emailEnabled()) {
+      await cancel('email', row.id, NOTE_EMAIL_DISABLED)
+      result.cancelled++
+      continue
+    }
 
     if (row.attachments) {
       await cancel('email', row.id, NOTE_ATTACHMENTS)

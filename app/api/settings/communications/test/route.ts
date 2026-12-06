@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { smsService } from '@/lib/services/sms.service'
 import { emailService } from '@/lib/services/email.service'
+import { emailEnabled } from '@/lib/email-enabled'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
 
@@ -73,6 +74,15 @@ export async function POST(request: NextRequest) {
 
     // Test Email connection
     if (type === 'email') {
+      if (!emailEnabled()) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: await translateError('Email is disabled on this installation'),
+          },
+          { status: 400 }
+        )
+      }
       if (!testData?.email) {
         return NextResponse.json(
           { error: await translateError('Email address is required for email test') },

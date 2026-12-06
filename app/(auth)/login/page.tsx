@@ -96,7 +96,7 @@ function LoginForm() {
             <div className="flex items-center justify-between">
               <Label htmlFor="password">{t('password')}</Label>
               <a href="/forgot-password" className="text-sm text-primary hover:underline">
-                {t('forgotPassword')}
+                {t('accessHelp')}
               </a>
             </div>
             <Input

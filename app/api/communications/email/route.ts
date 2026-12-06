@@ -4,6 +4,7 @@ import { emailService } from '@/lib/services/email.service'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { emailEnabled } from '@/lib/email-enabled'
 
 // Query-string filters for GET. Dates may be plain dates or full timestamps.
 const historySchema = z.object({
@@ -57,6 +58,15 @@ export async function POST(req: NextRequest) {
   if (error || !hospitalId) {
     return (
       error || NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 })
+    )
+  }
+
+  // The installation can have e-mail switched off (a clinic that reaches its
+  // patients by phone). Say so plainly instead of failing on the send.
+  if (!emailEnabled()) {
+    return NextResponse.json(
+      { error: await translateError('Email is disabled on this installation') },
+      { status: 400 }
     )
   }
 

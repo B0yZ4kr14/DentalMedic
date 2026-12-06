@@ -1,5 +1,10 @@
 // @ts-nocheck
-// Forgot password, reset password, change password, and the login link.
+// The access-help page, the retired reset link, change password, and the
+// login link.
+//
+// There is no password reset by e-mail: /forgot-password explains that the
+// clinic administrator sets the password, and /reset-password says the same
+// for a link that is no longer valid.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import React from 'react'
@@ -57,9 +62,9 @@ beforeEach(() => {
 })
 
 describe('login', () => {
-  it('links to forgot password', () => {
+  it('links to the access help', () => {
     render(<LoginPage />)
-    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Access help' })).toHaveAttribute(
       'href',
       '/forgot-password'
     )
@@ -67,76 +72,28 @@ describe('login', () => {
 })
 
 describe('/forgot-password', () => {
-  it('asks for a link and says the same thing whether or not the email exists', async () => {
-    h.requestPasswordReset.mockResolvedValue({ data: { status: true }, error: null })
+  it('sends no e-mail: it says who sets the password', () => {
     render(<ForgotPasswordPage />)
-    type('Email', 'asha@clinic.test')
-    fireEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }))
 
-    expect(await screen.findByText('Check your email')).toBeInTheDocument()
-    expect(h.requestPasswordReset).toHaveBeenCalledWith({
-      email: 'asha@clinic.test',
-      redirectTo: '/reset-password',
-    })
-    expect(screen.getByText(/If asha@clinic.test has an account/)).toBeInTheDocument()
-  })
-
-  it('checks the address first, and explains a rate limit', async () => {
-    render(<ForgotPasswordPage />)
-    type('Email', 'not-an-email')
-    fireEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid email address.')
-    expect(h.requestPasswordReset).not.toHaveBeenCalled()
-
-    h.requestPasswordReset.mockResolvedValue({ error: { status: 429 } })
-    type('Email', 'asha@clinic.test')
-    fireEvent.click(screen.getByRole('button', { name: 'Send Reset Link' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests')
+    expect(screen.getByText('Access to your account')).toBeInTheDocument()
+    expect(screen.getByText('Ask your clinic administrator')).toBeInTheDocument()
+    // No address field, no button that would send anything.
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send Reset Link' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login')
   })
 })
 
 describe('/reset-password', () => {
-  it('sets a new password that meets the clinic’s rules', async () => {
+  it('explains that a reset link is no longer valid', () => {
     h.params = new URLSearchParams('token=tok123')
-    h.resetPassword.mockResolvedValue({ data: { status: true }, error: null })
     render(<ResetPasswordPage />)
 
-    await screen.findByText('Choose a new password')
-    expect(global.fetch).toHaveBeenCalledWith('/api/password-policy?resetToken=tok123')
-    expect(screen.getByText('Be at least 10 characters')).toBeInTheDocument()
-    expect(screen.queryByText('Include a symbol')).not.toBeInTheDocument()
-
-    type('New password', 'short1A')
-    type('Confirm new password', 'short1A')
-    fireEvent.click(screen.getByRole('button', { name: 'Set New Password' }))
-    expect(screen.getByRole('alert')).toHaveTextContent("doesn't meet the rules")
-    expect(h.resetPassword).not.toHaveBeenCalled()
-
-    type('New password', 'Longer-pass-1')
-    type('Confirm new password', 'Longer-pass-2')
-    fireEvent.click(screen.getByRole('button', { name: 'Set New Password' }))
-    expect(screen.getByRole('alert')).toHaveTextContent("don't match")
-
-    type('Confirm new password', 'Longer-pass-1')
-    fireEvent.click(screen.getByRole('button', { name: 'Set New Password' }))
-    expect(await screen.findByText('Password changed')).toBeInTheDocument()
-    expect(h.resetPassword).toHaveBeenCalledWith({ newPassword: 'Longer-pass-1', token: 'tok123' })
-  })
-
-  it('says an expired or used link doesn’t work, before and after submitting', async () => {
-    h.params = new URLSearchParams('error=INVALID_TOKEN')
-    const { unmount } = render(<ResetPasswordPage />)
-    expect(await screen.findByText("This link doesn't work")).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Request a New Link' })).toHaveAttribute(
-      'href',
-      '/forgot-password'
-    )
-    unmount()
-
-    policyApi(404, { code: 'INVALID_TOKEN' })
-    h.params = new URLSearchParams('token=old')
-    render(<ResetPasswordPage />)
-    expect(await screen.findByText("This link doesn't work")).toBeInTheDocument()
+    expect(screen.getByText('This link is no longer valid')).toBeInTheDocument()
+    expect(screen.getByText('Ask your clinic administrator')).toBeInTheDocument()
+    // It never asks for a new password: the administrator sets it.
+    expect(screen.queryByLabelText('New password')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login')
   })
 })
 

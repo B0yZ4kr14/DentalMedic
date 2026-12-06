@@ -118,8 +118,9 @@ patient chat
 - **Role-based access** for admins, doctors, receptionists, accountants and lab
   technicians
 - **Single sign-on** with any OpenID Connect provider (optional)
-- **Password policy** per clinic, self-service password reset, and enforced
-  password changes for accounts an admin set up
+- **Password policy** per clinic and enforced password changes for accounts an
+  admin set up — authentication is local (address and password), so no mail
+  server is needed to run the app
 - **Audit log** of who changed what: every change to clinic records with its
   old and new values, plus sign-ins, AI actions and data imports
 - **Encrypted** payment-gateway credentials
@@ -247,8 +248,9 @@ change to the code is scanned with CodeQL. Report vulnerabilities privately thro
 **What do I need to run it?**
 A server with Docker: a 2–4 GB VPS is enough for a single clinic, and the image
 also runs on ARM machines such as a Raspberry Pi. You need a domain name for
-HTTPS, and email (SMTP) is strongly recommended for password resets and
-reminders.
+HTTPS. Email (SMTP) is optional and carries notifications only — reminders and
+the messages staff send by hand. Passwords are set locally, by the clinic
+administrator, so the app runs with no mail server at all.
 
 **Do I have to use the AI features?**
 No. They are optional and off until you add an API key for OpenRouter,
