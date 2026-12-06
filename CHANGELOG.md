@@ -11,6 +11,22 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-06
+
+The setup guide stops sending people to a page that is no longer there.
+
+### Fixed
+
+- **The clinic's setup guide still taught "Invite Staff via Email"**, a page
+  that release 3.6.0 removed, and the German catalogue had never translated
+  that guide at all. It now explains how an administrator sets a new password
+  for someone who has forgotten theirs, in all four languages.
+- The e-mail section of the same guide now says what e-mail is for —
+  notifications only — and that a clinic can run with `EMAIL_ENABLED=false`.
+- The breadcrumb no longer calls the access-help and reset pages "Forgot
+  Password" and "Reset Password", and no longer names the removed
+  verification page.
+
 ## [3.6.0] - 2026-12-06
 
 Authentication becomes entirely local. **No e-mail is needed to run the app**:

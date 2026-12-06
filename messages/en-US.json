@@ -3628,22 +3628,21 @@
               }
             },
             {
-              "title": "Invite Staff via Email",
-              "description": "Send an invitation email so staff can set up their own accounts.",
+              "title": "Reset a Staff Member's Password",
+              "description": "Someone forgot their password. You set a new temporary one; they choose their own at the next sign-in.",
               "steps": [
-                "Go to Staff → Invites tab",
-                "Click \"+ Send Invite\"",
-                "Enter the staff member's email address and select their role",
-                "Click \"Send Invite\" — they'll receive an email with a signup link",
-                "The invite appears as \"Pending\" until they accept"
+                "Go to Staff from the left sidebar",
+                "Open the staff member whose password you want to change",
+                "Set a new temporary password and save",
+                "Hand the temporary password over — they are asked to choose their own at their next sign-in"
               ],
               "tips": [
-                "Email invites require your SMTP/email to be configured first (see Email Setup below)",
-                "Invites expire after 7 days — you can resend if needed"
+                "No e-mail is involved: this installation signs people in locally, so the password reaches them however you like",
+                "Their other sessions are ended at once, so the old password stops working immediately"
               ],
               "link": {
-                "label": "Go to Staff Invites",
-                "href": "/staff/invites"
+                "label": "Go to Staff Management",
+                "href": "/staff"
               }
             }
           ]
@@ -3948,7 +3947,7 @@
         },
         "email": {
           "title": "Email Setup (SMTP)",
-          "description": "Send emails for appointment confirmations, invoices, and reports",
+          "description": "Send appointment confirmations, invoices and reports by email. Passwords never travel by email: people sign in locally.",
           "estimatedTime": "10 min",
           "guides": [
             {
@@ -3972,7 +3971,8 @@
                 "Common SMTP servers: Hostinger (smtp.hostinger.com:587), Gmail (smtp.gmail.com:587), Outlook (smtp.office365.com:587)",
                 "If using Gmail, you need to create an \"App Password\" (not your regular password)",
                 "Port 587 uses STARTTLS, Port 465 uses SSL — both are secure",
-                "If the test email fails, double-check your password and port number"
+                "If the test email fails, double-check your password and port number",
+                "The clinic can run without e-mail at all: with EMAIL_ENABLED=false the reminders are simply skipped"
               ],
               "link": {
                 "label": "Go to Communication Settings",
@@ -7069,7 +7069,7 @@
       "bills": "Bills",
       "book": "Book",
       "change-password": "Change Password",
-      "forgot-password": "Forgot Password",
+      "forgot-password": "Access help",
       "import": "Data Import",
       "login": "Login",
       "orders": "Orders",
@@ -7077,11 +7077,10 @@
       "portal": "Patient Portal",
       "profile": "Profile",
       "records": "Records",
-      "reset-password": "Reset Password",
+      "reset-password": "Access help",
       "setup-guide": "Setup Guide",
       "signup": "Sign Up",
-      "upload-photo": "Upload Photo",
-      "verify-email": "Verify Email"
+      "upload-photo": "Upload Photo"
     }
   }
 }

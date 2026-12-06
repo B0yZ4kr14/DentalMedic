@@ -173,6 +173,37 @@ describe('the e-mail authentication flows', () => {
   it('offers no invitation in the menu', () => {
     expect(read('config/nav.ts')).not.toContain("'Invites'")
   })
+
+  it('sends nobody to a page that no longer exists', () => {
+    for (const locale of ['en-US', 'en-IN', 'de-DE', 'pt-BR']) {
+      const data = JSON.parse(read(`messages/${locale}.json`))
+      const links: string[] = []
+      const walk = (node: unknown) => {
+        if (Array.isArray(node)) return node.forEach(walk)
+        if (node && typeof node === 'object') {
+          for (const [key, value] of Object.entries(node)) {
+            if (key === 'href' && typeof value === 'string') links.push(value)
+            walk(value)
+          }
+        }
+      }
+      walk(data)
+      for (const href of links) {
+        expect(href, locale).not.toBe('/staff/invites')
+        expect(href, locale).not.toBe('/verify-email')
+        expect(href, locale).not.toBe('/invite/accept')
+      }
+    }
+  })
+
+  it('does not teach the invitation any more', () => {
+    for (const locale of ['en-US', 'en-IN', 'de-DE', 'pt-BR']) {
+      const data = JSON.parse(read(`messages/${locale}.json`))
+      const guide = data.settings.setupGuide.sections.staff.guides[1]
+      expect(guide.link.href, locale).toBe('/staff')
+      expect(JSON.stringify(guide), locale).not.toMatch(/invit/i)
+    }
+  })
 })
 
 // ── The catalogues no longer carry the removed flows ───────────────────────

@@ -3628,22 +3628,21 @@
               }
             },
             {
-              "title": "Invite Staff via Email",
-              "description": "Send an invitation email so staff can set up their own accounts.",
+              "title": "Passwort eines Mitarbeiters zurücksetzen",
+              "description": "Jemand hat sein Passwort vergessen. Sie legen ein neues temporäres Passwort fest; die Person wählt bei der nächsten Anmeldung ihr eigenes.",
               "steps": [
-                "Go to Staff → Invites tab",
-                "Click \"+ Send Invite\"",
-                "Enter the staff member's email address and select their role",
-                "Click \"Send Invite\" — they'll receive an email with a signup link",
-                "The invite appears as \"Pending\" until they accept"
+                "Öffnen Sie im linken Seitenrand Personal",
+                "Öffnen Sie den Mitarbeiter, dessen Passwort Sie ändern möchten",
+                "Legen Sie ein neues temporäres Passwort fest und speichern",
+                "Händigen Sie das temporäre Passwort aus — bei der nächsten Anmeldung wird die Person nach einem eigenen gefragt"
               ],
               "tips": [
-                "Email invites require your SMTP/email to be configured first (see Email Setup below)",
-                "Invites expire after 7 days — you can resend if needed"
+                "Es ist keine E-Mail beteiligt: Diese Installation meldet sich lokal an, das Passwort erreicht die Person also auf dem Weg, der Ihnen passt",
+                "Die übrigen Sitzungen werden sofort beendet, das alte Passwort wirkt also keine Sekunde länger"
               ],
               "link": {
-                "label": "Go to Staff Invites",
-                "href": "/staff/invites"
+                "label": "Zur Personalverwaltung",
+                "href": "/staff"
               }
             }
           ]
@@ -3948,7 +3947,7 @@
         },
         "email": {
           "title": "Email Setup (SMTP)",
-          "description": "Send emails for appointment confirmations, invoices, and reports",
+          "description": "Terminbestätigungen, Rechnungen und Berichte per E-Mail senden. Passwörter werden nie per E-Mail versendet: die Anmeldung erfolgt lokal.",
           "estimatedTime": "10 min",
           "guides": [
             {
@@ -3972,7 +3971,8 @@
                 "Common SMTP servers: Hostinger (smtp.hostinger.com:587), Gmail (smtp.gmail.com:587), Outlook (smtp.office365.com:587)",
                 "If using Gmail, you need to create an \"App Password\" (not your regular password)",
                 "Port 587 uses STARTTLS, Port 465 uses SSL — both are secure",
-                "If the test email fails, double-check your password and port number"
+                "If the test email fails, double-check your password and port number",
+                "Die Praxis kann ganz ohne E-Mail laufen: Mit EMAIL_ENABLED=false werden die Erinnerungen einfach übersprungen"
               ],
               "link": {
                 "label": "Go to Communication Settings",
@@ -7069,7 +7069,7 @@
       "bills": "Rechnungen",
       "book": "Buchen",
       "change-password": "Passwort ändern",
-      "forgot-password": "Passwort vergessen",
+      "forgot-password": "Zugangshilfe",
       "import": "Datenimport",
       "login": "Anmelden",
       "orders": "Bestellungen",
@@ -7077,11 +7077,10 @@
       "portal": "Patientenportal",
       "profile": "Profil",
       "records": "Unterlagen",
-      "reset-password": "Passwort zurücksetzen",
+      "reset-password": "Zugangshilfe",
       "setup-guide": "Einrichtungsanleitung",
       "signup": "Registrieren",
-      "upload-photo": "Foto hochladen",
-      "verify-email": "E-Mail bestätigen"
+      "upload-photo": "Foto hochladen"
     }
   }
 }
