@@ -2,6 +2,65 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.9.0 — 2026-12-06
+
+Release **3.6.2**: três falhas de segurança fechadas, clínicas impedidas de
+ver os dados umas das outras, e a instalação sem correio a dizê-lo onde
+importa. **Sem alteração de esquema e sem migração de dados.**
+
+- **3.6.2 — `48e97e7fc504`** (`dentalmedic-local:source-48e97e7fc504`,
+  manifesto de 922 ficheiros). Três falhas fechadas:
+  - **As respostas aos inquéritos eram lidas sem sessão.** A verificação de
+    sessão estava comentada e não havia filtro de clínica: qualquer pessoa
+    lia as respostas de qualquer clínica — com o endereço IP e o agente do
+    utilizador do inquirido — adivinhando o identificador do inquérito. O
+    GET passou a exigir sessão e só responde a inquéritos da clínica com
+    sessão iniciada; e um paciente nomeado numa resposta tem de pertencer à
+    clínica do inquérito.
+  - **O `state` do OAuth do calendário era forjável.** Era JSON codificado
+    em base64, sem assinatura: qualquer um escrevia um `state` a nomear outro
+    utilizador, fazia a sua própria autorização e completava o callback com
+    os seus tokens guardados contra a integração de calendário desse
+    utilizador — as consultas da vítima passavam a sincronizar para a conta
+    do atacante. O `state` passa a ser assinado com o segredo do servidor e a
+    ter prazo (`lib/oauth-state.ts`); ambos os callbacks comparam a
+    assinatura em tempo constante e confirmam que o utilizador ainda
+    pertence à clínica que o `state` nomeia.
+  - **A assinatura de e-mail cruzava clínicas.** `generateEmailHTML` lia a
+    assinatura da clínica da tabela de definições sem `hospitalId`, pelo que
+    um lembrete podia sair com a assinatura de outra clínica no rodapé.
+- **Duas linhas entre clínicas fechadas:** o paciente nomeado num envio é
+  agora procurado dentro da clínica que envia (o id vinha do chamador), e a
+  resposta de um inquérito não pode apontar para o paciente de outra clínica.
+- **A instalação sem correio passou a dizê-lo.** Com `EMAIL_ENABLED=false` as
+  rotas de envio respondiam 400, mas as definições ainda guardavam host,
+  utilizador e palavra-passe SMTP que nenhuma mensagem usaria. A rota de
+  definições passou a recusar, a página avisa que o e-mail está desativado
+  nesta instalação e desactiva "Salvar" e "Enviar e-mail de teste", e o GET
+  diz à página se a instalação envia e-mail. O separador de SMS não é
+  afectado.
+- O proxy deixou de listar `/verify-email` e `/invite/accept` como rotas
+  públicas (ambas removidas na 3.6.0).
+- **Validado no host:** respostas a inquéritos sem sessão → 401; inquérito de
+  outra clínica → 404; guardar definições de e-mail → 400; callback OAuth
+  com `state` forjado → `error=invalid_state`; `/verify-email` → já não é
+  público. O **smoke test** passou inteiro e repôs a base de dados ao estado
+  anterior. Em **browser** (pt-BR): o aviso aparece na página de comunicações
+  e os dois botões de e-mail estão desactivados, o de SMS não; **0
+  respostas ≥ 400**.
+- A primeira tentativa parou no passo 3/6 com um erro de sintaxe no
+  escritor do manifesto (um apóstrofo dentro de uma nota entre aspas
+  simples). A reversão repôs o manifesto, o `compose.yaml` e a imagem
+  anteriores e a instalação ficou na 3.6.1; o escritor foi corrigido e a
+  implantação repetida do início.
+- Snapshot verificado antes da operação
+  (`snapshot.bak.20261206-163101`, `SHA256SUMS` OK); reversão da release em
+  `~/.config/dentalmedic/release-backup.bak.20261206-163404`.
+- Evidência saneada da operação:
+  [2026-12-06-security-fixes-deploy.json](evidence/2026-12-06-security-fixes-deploy.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  reescrita.
+
 ## 1.8.0 — 2026-12-06
 
 Duas releases Successivas: a autenticação passou a ser **inteiramente local** e a

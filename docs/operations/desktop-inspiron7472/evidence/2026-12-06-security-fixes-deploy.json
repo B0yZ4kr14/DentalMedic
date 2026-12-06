@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-06",
+  "scope": "Deployment and validation of the release 3.6.2 on the desktop-inspiron7472 installation: three security holes closed, clinics stopped from reading each other's data, and the installation with e-mail switched off now says so where it matters. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.6.2",
+    "tag": "v3.6.2",
+    "commit": "48e97e7fc504bc42f42222e94fcc05f5771cb672",
+    "image": "dentalmedic-local:source-48e97e7fc504",
+    "manifest_files": 922,
+    "release_backup": "~/.config/dentalmedic/release-backup.bak.20261206-163404",
+    "schema_change": false,
+    "data_migration": false
+  },
+  "snapshot_before_the_operation": "~/.local/share/dentalmedic/backups/snapshot.bak.20261206-163101 (SHA256SUMS checked: database.sql, uploads.tar.gz, config.tar.gz, source.tar.gz, desktop.tar.gz — all OK)",
+  "security_fixes": {
+    "survey_responses": "GET /api/communications/surveys/[id]/responses had its session check commented out and no clinic filter: anyone could read any clinic's answers — with the respondent's IP address and user agent — by guessing a survey id. It now needs a session and only answers a survey of the signed-in clinic. A patient named in a submitted answer must belong to that survey's clinic.",
+    "oauth_state": "The calendar OAuth state (Google and Outlook) was unsigned base64url JSON: anyone could write one naming another user, run their own authorisation and land the callback with their own tokens stored against that user's calendar integration. The state is now signed with the server secret and carries an expiry (lib/oauth-state.ts); both callbacks verify the signature in constant time before using anything it carries, and check that the user still belongs to the clinic the state names.",
+    "email_signature": "generateEmailHTML read the clinic's signature from the settings table without a hospitalId, so a reminder could carry another clinic's signature in the footer."
+  },
+  "tenant_isolation": {
+    "patient_in_a_send": "The patient id in a send comes from the caller and was used as-is, so the e-mail log row could point at another clinic's patient. The patient is now looked up within the clinic that sends.",
+    "survey_answer": "A survey answer can name a patient, but only one of the survey's clinic."
+  },
+  "coherence": {
+    "email_settings": "An installation with EMAIL_ENABLED=false refused to send e-mail but still stored SMTP settings — a host, a user and a password no message would ever use. The settings endpoint now answers 400, the settings page says the installation has e-mail switched off and disables the save and test buttons, and the GET tells the page whether the installation sends e-mail at all.",
+    "proxy": "The proxy no longer lists /verify-email and /invite/accept as public routes: both pages were removed in 3.6.0."
+  },
+  "api_checks": [
+    {
+      "request": "GET /api/communications/surveys/<id>/responses (no session)",
+      "result": "401 Unauthorized"
+    },
+    {
+      "request": "GET /api/communications/surveys/<id>/responses (session, survey of another clinic)",
+      "result": "404 — survey not found"
+    },
+    {
+      "request": "POST /api/settings/communications (type=email)",
+      "result": "400 — e-mail is disabled on this installation"
+    },
+    { "request": "GET /api/settings/communications", "result": "emailEnabled: false" },
+    {
+      "request": "GET /api/integrations/google-calendar/callback (forged state)",
+      "result": "307 → /settings/integrations?error=invalid_state"
+    },
+    {
+      "request": "GET /api/integrations/outlook-calendar/callback (no state)",
+      "result": "307 → /settings/integrations?error=missing_params"
+    },
+    {
+      "request": "GET /verify-email (no session)",
+      "result": "307 → /login (the route is no longer public)"
+    }
+  ],
+  "smoke_test": {
+    "script": "~/.config/dentalmedic/smoke-test.py",
+    "result": "all steps passed",
+    "database_restored": true
+  },
+  "browser_validation": {
+    "clinic_locale": "pt-BR",
+    "communications_page_notice": "O e-mail está desativado nesta instalação",
+    "communications_page_explanation": "Esta instalação não envia e-mails: as configurações abaixo são mantidas, mas nada é enviado até o administrador voltar a ativar o e-mail.",
+    "save_email_button_disabled": true,
+    "send_test_email_button_disabled": true,
+    "save_sms_button_enabled": true,
+    "integrations_page": "opens without errors",
+    "responses_400_or_more": 0
+  },
+  "deployment_notes": [
+    "The first attempt stopped at step 3/6 with a syntax error in the manifest writer (an apostrophe inside a single-quoted note). The rollback restored the previous manifest, compose file and image and the installation stayed on 3.6.1; the writer was corrected and the deployment re-run from the start."
+  ],
+  "regression_guards": [
+    "tests/unit/oauth-state.test.ts",
+    "tests/api/calendar-oauth-callback.test.ts",
+    "tests/api/surveys-detail-responses.test.ts",
+    "tests/unit/email-service.test.ts",
+    "tests/api/settings-communications.test.ts",
+    "tests/unit/proxy.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 209 warnings (baseline)",
+    "format": "pass",
+    "tests": "4811 passed, 239 files",
+    "build": "pass"
+  }
+}
