@@ -148,6 +148,11 @@ token foram removidos no fim.
 > uma caixa real. Para produção são necessárias credenciais SMTP reais e um
 > remetente com domínio próprio.
 
+O ensaio é repetível: `docs/operations/desktop-inspiron7472/mail-check.py` (no
+host, `~/.config/dentalmedic/mail-check.py`) dispara o pedido, lê a mensagem
+capturada, confere o link contra o token na base de dados e deixa a instalação
+como a encontrou — sem mensagens capturadas e sem tokens pendentes.
+
 ## Correcção do ciclo de _onboarding_ (2026-12-06)
 
 Uma clínica criada na página de registo não conseguia abrir página nenhuma: o
