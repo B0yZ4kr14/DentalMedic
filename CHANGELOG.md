@@ -11,6 +11,39 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-06
+
+Reworks the dental chart into a real odontogram: every tooth is drawn with
+its anatomy, findings are charted on the surface they affect, the notation
+can be switched and the chart reports the WHO DMFT caries index. No database
+migration: the chart keeps using the data it already had.
+
+### Added
+
+- The dental chart draws every tooth with its anatomy (incisor, canine,
+  premolar and molar, upper and lower), with the affected surfaces
+  highlighted.
+- Findings are charted per surface (mesial, distal, occlusal, buccal and
+  lingual) on the chewing surface of the tooth, with the clinical name of
+  each surface: an upper incisor is charted as _incisal / facial / palatal_,
+  a molar as _occlusal / buccal / palatal_.
+- The chart switches between the FDI, Universal (ADA) and Palmer notations.
+  The chart keeps storing FDI numbers; only the label under each tooth
+  changes.
+- A DMFT panel reports the WHO caries index (decayed, missing and filled
+  teeth) with the breakdown per quadrant. Third molars are excluded from the
+  index, as WHO recommends.
+- The conditions _abscess_ and _periodontal_ can be recorded, which the data
+  model already allowed.
+- A German translation of the dental chart, which was only available in
+  English.
+
+### Fixed
+
+- The summary counted findings instead of teeth, so a tooth with two findings
+  was counted twice. It now counts distinct teeth, and the number of present
+  teeth is right when a tooth carries more than one entry.
+
 ## [3.2.0] - 2026-11-18
 
 Adds a full audit trail: every change to clinic records and every sign-in is
