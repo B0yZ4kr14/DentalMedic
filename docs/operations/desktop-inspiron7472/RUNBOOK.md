@@ -98,6 +98,33 @@ Não anexar o snapshot, SQL, arquivos `.env` ou logs clínicos ao Git/chat.
 Backups do mesmo disco não cobrem falha física, roubo ou perda do host. Não há
 agendamento, retenção ou destino off-host configurado nesta entrega.
 
+## Smoke test de acesso
+
+Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e
+a abertura do painel. Cria uma clínica descartável, percorre os fluxos reais e
+remove no fim tudo o que criou, confirmando que a base de dados fica com as
+contagens que tinha.
+
+No alvo, com o serviço a correr:
+
+```sh
+python3 "$HOME/.config/dentalmedic/smoke-test.py"
+```
+
+O script está versionado em
+[`smoke-test.py`](smoke-test.py); copie-o para o alvo antes de correr. Termina
+com `RESULTADO: todos os passos passaram` e código de saída 0 quando tudo
+está bem.
+
+Pontos a respeitar:
+
+- O endereço tem de ser o que a aplicação reconhece como o seu
+  (`NEXTAUTH_URL`, normalmente `http://localhost:3100`): o Better Auth
+  valida o `Origin` e responde 403 a um endereço diferente.
+- O script não toca na clínica do utilizador: trabalha numa clínica própria e
+  apaga-a a seguir.
+- Não imprime segredos.
+
 ## Ensaio de recuperação existente
 
 O seguinte comando é um **teste com criação de container**, não um diagnóstico
@@ -177,6 +204,14 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
   diagnóstico de rotina nem como atualizador genérico.
 - **Logs:** inspecionar localmente e sanear antes de compartilhar. Não imprimir
   `docker compose config` expandido, `.env`, dump SQL ou anexos em suporte externo.
+- **Correio não configurado:** esta instalação não tem SMTP configurado. O
+  registo e a palavra-passe forgotten work, but no email is delivered: the app
+  logs `Email not configured` and the verification email never leaves. The
+  login is not blocked by this (`requireEmailVerification` is off), but the
+  "forgot password" link cannot reach anyone. The reset token is still written
+  to `BaVerification` (`identifier` = the account email), so the reset link can
+  be rebuilt by hand; otherwise configure SMTP in `~/.config/dentalmedic/app.env`
+  before relying on the flow.
 - **Atualizações:** nenhuma rotina de upgrade/rollback de schema foi homologada.
   Fazer backup e ensaio separado antes de trocar fonte, imagem ou versão MySQL;
   atualizar o manifesto apenas após auditoria. A tag `mysql:8.4` é mutável.
