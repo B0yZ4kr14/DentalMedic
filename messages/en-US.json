@@ -2009,6 +2009,10 @@
         "universal": "Universal (ADA)",
         "palmer": "Palmer (quadrant)"
       },
+      "picker": {
+        "hint": "Select the teeth this treatment applies to. The recorded findings come from the dental chart.",
+        "selected": "{count} teeth selected"
+      },
       "summary": {
         "present": "Present Teeth",
         "caries": "Caries",

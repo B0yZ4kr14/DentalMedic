@@ -44,6 +44,24 @@ export function getProviderName(): ProviderName {
   return p === 'anthropic' || p === 'bedrock' ? p : 'openrouter'
 }
 
+/**
+ * Whether the active provider has credentials configured.
+ *
+ * The AI layer is optional in a self-hosted install, so routes use this to
+ * answer with a clear "not configured" instead of surfacing the provider's
+ * own error text as a server failure.
+ */
+export function isAIConfigured(): boolean {
+  switch (getProviderName()) {
+    case 'anthropic':
+      return !!process.env.ANTHROPIC_API_KEY
+    case 'bedrock':
+      return !!(process.env.AWS_REGION || process.env.BEDROCK_AWS_REGION)
+    default:
+      return !!process.env.OPENROUTER_API_KEY
+  }
+}
+
 let cached: AIProvider | undefined
 let cachedName: ProviderName | undefined
 

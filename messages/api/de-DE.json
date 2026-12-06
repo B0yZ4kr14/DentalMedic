@@ -22,6 +22,8 @@
   "An invite has already been sent to this email": "An diese E-Mail-Adresse wurde bereits eine Einladung gesendet",
   "Analysis error": "Fehler bei der Analyse",
   "Analysis failed": "Analyse fehlgeschlagen",
+  "AI provider is not configured": "KI-Anbieter ist nicht konfiguriert",
+  "AI request failed": "KI-Anfrage fehlgeschlagen",
   "Appointment not found": "Termin nicht gefunden",
   "At least one item is required": "Mindestens eine Position ist erforderlich",
   "Authentication failed": "Authentifizierung fehlgeschlagen",
