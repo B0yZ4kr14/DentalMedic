@@ -24,27 +24,25 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 
 ## Identificação da entrega
 
-| Item                          | Valor                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| Acesso administrativo         | `ssh desktop-inspiron7472`                                                |
-| Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                                          |
-| Aplicativo e versão           | DentalMedic 3.3.1                                                         |
-| Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>                            |
-| Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main`                     |
-| Commit-base da fonte          | `13ce601e3c6d14e631ace323c519c6739c8cfec9`                                |
-| Tag da entrega                | `v3.3.1`                                                                  |
-| Imagem construída             | `dentalmedic-local:source-13ce601e3c6d`                                   |
-| ID local da imagem            | `sha256:5926fcec31191a305b16644237a82b1d1a22be902975754f59cae8deb8e4e49d` |
-| Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`                       |
-| URL no desktop                | <http://localhost:3100>                                                   |
-| Projeto Compose               | `dentalmedic`                                                             |
+| Item                          | Valor                                                 |
+| ----------------------------- | ----------------------------------------------------- |
+| Acesso administrativo         | `ssh desktop-inspiron7472`                            |
+| Usuário e home remotos        | `abilidebob`, `/home/abilidebob`                      |
+| Aplicativo e versão           | DentalMedic 3.4.1                                     |
+| Origem                        | <https://github.com/B0yZ4kr14/DentalMedic.git>        |
+| Fonte local usada             | `/home/b0yz4kr14/Projects/DentalMedic`, branch `main` |
+| Commit-base da fonte          | `88e475a90fca05f0da2f11b4d276e61e55beadbd`            |
+| Tag da entrega                | `v3.4.1`                                              |
+| Imagem construída             | `dentalmedic-local:source-88e475a90fca`               |
+| Runtime medido na implantação | Node `v24.23.0`; MySQL `8.4.13`, imagem `mysql:8.4`   |
+| URL no desktop                | <http://localhost:3100>                               |
+| Projeto Compose               | `dentalmedic`                                         |
 
-O ID acima identifica a imagem local, não uma publicação em registry. A cópia da
-fonte não contém `.git`; o manifesto privado registra o commit-base e os hashes
-SHA-256 de 911 arquivos. Desde o deploy do código renomeado não há acréscimos
-locais: o patch que removeva as credenciais de demonstração da página de login
-passou a fazer parte da árvore versionada, portanto a instalação corresponde
-agora ao commit publicado, sem adições.
+A cópia da fonte não contém `.git`; o manifesto privado registra o commit-base
+e os hashes SHA-256 de 917 arquivos. Desde o deploy do código renomeado não há
+acréscimos locais: o patch que removeva as credenciais de demonstração da
+página de login passou a fazer parte da árvore versionada, portanto a
+instalação corresponde agora ao commit publicado, sem adições.
 
 ## Implantação do código renomeado (2026-12-05)
 
@@ -99,6 +97,56 @@ O banco de produção não tem fichas de paciente, portanto o odontograma não p
 ser exercitado com dados reais no alvo; o desenho foi verificado pelos testes de
 componente (36 casos) e pela conferência do pacote servido, que contém o novo
 seletor de superfícies e o painel DMFT em português, inglês e alemão.
+
+## Odontograma padrão, IA e correio (2026-12-06)
+
+Duas releases implantadas em sequência, sem alteração de esquema e sem
+migração de dados. A evidência está em
+[`evidence/2026-12-06-odontogram-ai-and-mail-validation.json`](evidence/2026-12-06-odontogram-ai-and-mail-validation.json).
+
+| Release | Commit     | Imagem                                  | Manifesto     |
+| ------- | ---------- | --------------------------------------- | ------------- |
+| `3.4.0` | `5c6733f8` | `dentalmedic-local:source-5c6733f82f08` | 916 ficheiros |
+| `3.4.1` | `88e475a9` | `dentalmedic-local:source-88e475a90fca` | 917 ficheiros |
+
+**Odontograma.** Havia dois odontogramas na aplicação. O segundo — uma
+grelha de botões em `components/treatments/` — lia uma forma de dados que a
+API do odontograma nunca devolvia e mostrava `EXTRACTION_NEEDED`, uma
+condição que o enum da base de dados não tem; nunca exibia os achados
+registados. Foi removido: o editor de tratamentos usa agora o odontograma
+padrão (`components/dental-chart/tooth-picker.tsx`), com a mesma anatomia, a
+mesma origem de dados e as mesmas cores de condição.
+
+**Validação do upstream.** O React Advanced Odontogram v2.9.0 foi instalado
+**sem modificar o seu repositório** e a suite dele correu: **2414 testes
+verdes, 2 ignorados, nenhuma falha**. A numeração portada foi comparada com
+a implementação original em **439 casos** (espaço FDI completo, as três
+notações e entradas malformadas): **zero divergências**.
+
+**Exercício com dados reais.** Criou-se um paciente fictício (`PAT202600001`,
+sete achados de odontograma) pela mesma API que a interface usa. Na ficha do
+paciente o odontograma desenhou os 32 dentes com o painel DMFT; no editor de
+tratamentos o picker desenhou os 32 dentes com os achados highlighted. Sem
+erros de consola. O paciente é fictício e apaga-se a partir da ficha.
+
+**IA.** A instalação aponta para o OmniRoute pelo endereço _tailnet-only_
+(`https://<host>.tailbda57.ts.net:8443/v1`), alcançado pelo `tailscale0` do
+host com o certificado do tailnet. O endereço público de Funnel não foi
+usado. `GET /api/ai/key-status` responde
+`{"provider":"openrouter","configured":true}` e o resumo 360° do paciente
+fictício foi gerado pela IA.
+
+**Correio.** Sem servidor SMTP a aplicação registava `Email not
+configured` e nenhum e-mail saía. Instalou-se um relé **Mailpit** na rede da
+própria instalação, com as portas publicadas apenas em `127.0.0.1` (1025
+SMTP, 8025 interface) — nada exposto na LAN. O pedido de recuperação de
+palavra-passe foi disparado, a mensagem capturada, o link conferido contra o
+token na base de dados e ambos os links responderam 200. A mensagem e o
+token foram removidos no fim.
+
+> **Limite conhecido:** o Mailpit **captura** a mensagem, não a entrega a
+> uma caixa real. Para produção são necessárias credenciais SMTP reais e um
+> remetente com domínio próprio.
 
 ## Correcção do ciclo de _onboarding_ (2026-12-06)
 
