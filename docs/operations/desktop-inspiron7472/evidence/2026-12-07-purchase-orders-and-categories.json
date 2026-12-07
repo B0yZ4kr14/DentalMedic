@@ -4,8 +4,8 @@
   "release": {
     "version": "3.7.0",
     "tag": "v3.7.0",
-    "commit": "pending",
-    "image": "dentalmedic-local:source-pending"
+    "commit": "2347a4a1d1647e5e9f53b6d545e5a4d58176029b",
+    "image": "dentalmedic-local:source-2347a4a1d164"
   },
   "schema_change": true,
   "data_migration": false,
@@ -41,6 +41,10 @@
     "format": "pass",
     "tests": "4916 passed, 249 files",
     "build": "pass",
-    "walkthrough": "pending"
+    "host_validate_py": "PASS — source manifest 956 files, permissions, /api/health 200, /api/ready 200, /login 200, /signup 200, containers healthy, loopback binding and database not exposed, version 3.7.0 2347a4a1d1647e5e9f53b6d545e5a4d58176029b",
+    "migration": "applied by the migrate service: the foreign key PurchaseOrderItem_itemId_fkey points at InventoryItem (ON DELETE RESTRICT, ON UPDATE CASCADE), confirmed in information_schema; the table was empty on the host, so nothing had to be rewritten",
+    "walkthrough": "run against 3.7.0 on the host: 204 routes and 118 pages found, 91 of 91 routes that answer a GET answered well, 118 of 118 pages opened without an error, the whole business chain passed, and the throw-away clinic was removed (125 rows in 52 tables) with the counts back exactly to the state before (Hospital 1, User 1, Staff 1, BaAccount 1, BaSession 2, AuditLog 18). One warning, known and configuration: the patient portal cannot send its OTP because no SMS gateway is configured.",
+    "walkthrough_proves_the_orders": "the walkthrough creates the category and the order, submits it, approves it, sends it to the supplier, is refused when it tries to jump back to an earlier state (400), receives the delivery and then reads the stock (65, the expected amount) and the history of the supplier (1 order) to confirm that the delivery entered the stock and that the order is on the record of the supplier",
+    "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261207-093849, SHA256SUMS checked"
   }
 }
