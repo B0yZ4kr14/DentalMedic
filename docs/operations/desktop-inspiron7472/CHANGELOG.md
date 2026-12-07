@@ -2,6 +2,43 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.23.0 — 2026-12-07
+
+A release 3.7.5 — a sanitização da marca e a remoção do código morto — foi
+implantada no host. **Os dados cadastrais e os exemplos fictícios da clínica de
+demonstração ficaram como estavam**, e isso foi medido, não presumido: o banco
+inteiro foi inventariado antes da implantação e outra vez depois, tabela a
+tabela, com a contagem exacta das linhas. Sem alteração de esquema e sem
+migração de dados.
+
+- **A fonte veio da tag, não da HEAD.** O `rsync` de 969 ficheiros foi feito a
+  partir de um _worktree_ verificado na tag `v3.7.5`, para que a árvore
+  implantada seja byte a byte o commit etiquetado. O `rsync` não apaga nada do
+  alvo: o runtime da instalação (`data/`, `browser/`, `backups/`) fica intacto.
+- **Os dois ficheiros que a release apaga foram removidos à mão.** O
+  `Dockerfile` copia o contexto inteiro, portanto um ficheiro esquecido na
+  árvore do alvo entraria na imagem — foi o que o RUNBOOK avisa, e foi feito.
+- **O snapshot primeiro, a implantação depois**, em comandos separados: partilham
+  o `operation.lock` e um bloqueia o outro. O snapshot
+  `snapshot.bak.20261207-135328` verifica nos cinco ficheiros (base de dados,
+  uploads, configuração, fonte e desktop).
+- **O manifesto confirma a origem:** 969 ficheiros em
+  `8249f76c97fd02dfa45e594a4fa3ad83e318dee8`, com a imagem
+  `dentalmedic-local:source-8249f76c97fd`. O provisionador verificou-o e
+  preservou as credenciais. A imagem da release anterior ficou em disco para
+  reversão.
+- **Os dados não se mexeram.** 86 tabelas e **1818 registos** antes, 86
+  tabelas e **1818 registos** depois — a diferença é zero e nenhum registo se
+  perdeu. A clínica de demonstração continua a ser a E. Smith Odontologia, com
+  os 32 pacientes fictícios, os 36 procedimentos de exemplo, as 64 consultas
+  e as 145 entradas de odontograma. As 13 migrações não mudaram.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações
+  (manifesto, permissões, `/api/health`, `/api/ready`, `/login`, `/signup`,
+  contentores, ligação ao _loopback_ e banco sem porta publicada), o
+  `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência saneada:
+  [2026-12-07-release-375-deploy.json](evidence/2026-12-07-release-375-deploy.json).
+
 ## 1.22.0 — 2026-12-07
 
 O repositório inteiro foi percorrido à procura de três coisas: **configurações
