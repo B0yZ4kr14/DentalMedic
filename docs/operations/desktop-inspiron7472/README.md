@@ -26,6 +26,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência do deploy da 3.7.6, com a marca antiga fora da árvore e da imagem](evidence/2026-12-07-release-376-deploy.json).
 - [Evidência do deploy da 3.7.7, medido com os scripts de inventário versionados](evidence/2026-12-07-release-377-deploy.json).
 - [Evidência do deploy da 3.7.8, medido com os identificadores de cada registo](evidence/2026-12-07-release-378-deploy.json).
+- [Evidência do deploy da 3.7.9, medido com o inventário do snapshot](evidence/2026-12-07-release-379-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.

@@ -2,6 +2,39 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.30.0 — 2026-12-07
+
+A release 3.7.9 — a que dá ao snapshot a capacidade de dizer **o que** os
+registos perdidos eram — foi implantada no host, e foi a primeira implantação
+medida com o inventário do snapshot na comparação. Sem alteração de esquema e
+sem migração de dados.
+
+- **O inventário do snapshot foi lido do dump** do `snapshot.bak.20261207-150457`:
+  86 tabelas e 1818 registos lidos do ficheiro, com **nenhuma tabela** a
+  diferir da contagem da base viva, e os identificadores de 85 tabelas. As
+  etiquetas cobriram 41 tabelas e 1181 registos ficaram com nome.
+- **A comparação com o snapshot nomeou os registos perdidos por inteiro** —
+  `cmxbv1xuq000001o3e6u33276 · PAT202600001 · Mariana · Exemplo`, e a fatura
+  `INV-202612-0016`. A perda foi simulada numa cópia do ficheiro, sem tocar
+  na base.
+- **Os dados não se mexeram:** 86 tabelas e 1818 registos antes, 86 tabelas e
+  1818 registos depois, diferença zero, com os 1818 identificadores
+  comparados um a um. A clínica continua a ser a E. Smith Odontologia, com os
+  32 pacientes fictícios, os 36 procedimentos de exemplo, as 64 consultas e as
+  145 entradas de odontograma; as 13 migrações não mudaram.
+- **O snapshot primeiro e a implantação depois**, em comandos separados, com o
+  snapshot verificado nos cinco ficheiros. O manifesto confirma 975 ficheiros
+  em `9a9a1f2ff503`, com a imagem `dentalmedic-local:source-9a9a1f2ff503`;
+  a imagem da 3.7.8 ficou em disco para reversão.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- **Uma etiqueta errada foi encontrada ao exercitar a funcionalidade**: a da
+  entrada de odontograma era o sistema de notação do dente («FDI») e não o
+  dente. Errada é pior que fraca, por isso sai corrigida na 3.7.10, onde a
+  etiqueta é o dente e a condição («16 · CARIES»).
+- Evidência saneada:
+  [2026-12-07-release-379-deploy.json](evidence/2026-12-07-release-379-deploy.json).
+
 ## 1.29.0 — 2026-12-07
 
 O inventário dizia **qual** registo se tinha perdido; agora diz também **o que
