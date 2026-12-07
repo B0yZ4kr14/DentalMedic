@@ -857,7 +857,7 @@ def main():
             },
             "loyalty",
         )
-        post_id(
+        referral_data, _ = post_id(
             "criar indicação",
             "/api/referrals",
             {
@@ -868,6 +868,27 @@ def main():
                 "rewardValue": 100,
             },
             "referral",
+        )
+
+        # The person that was referred arrives with the code of the
+        # indication: the indication is converted and linked to the patient.
+        referral_code = (referral_data or {}).get("referralCode")
+        referred, referred_ok = post(
+            "paciente com o código de indicação",
+            "/api/patients",
+            {
+                "firstName": "Carla",
+                "lastName": "Indicada",
+                "phone": "9100000055",
+                "referralCode": referral_code,
+            },
+        )
+        applied = bool((referred or {}).get("referral"))
+        step(
+            "a indicação fica ligada ao paciente que chegou com o código",
+            referred_ok and applied,
+            "indicação convertida" if applied else "a indicação não foi ligada",
+            kind="functional",
         )
 
         # The consent of the patient

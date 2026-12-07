@@ -151,6 +151,7 @@ export async function POST(request: NextRequest) {
       emergencyContactPhone,
       emergencyContactRelation,
       medicalHistory,
+      referralCode,
     } = body
 
     // Validate required fields
@@ -220,7 +221,34 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    return NextResponse.json(patient, { status: 201 })
+    // The referral code identifies an indication of this clinic. The code is
+    // unique to the whole installation, so the lookup is filtered by the
+    // clinic: a code of another clinic is not this clinic's indication and
+    // must not be consumed here. The indication becomes converted when the
+    // person it referred becomes a patient; the reward stays a staff step.
+    let referral: { id: string; referralCode: string; status: string } | null = null
+    const code = typeof referralCode === 'string' ? referralCode.trim() : ''
+    if (code) {
+      const found = await prisma.referral.findFirst({
+        where: { referralCode: code, hospitalId },
+        select: { id: true, referralCode: true, status: true, referredPatientId: true },
+      })
+
+      if (found && !found.referredPatientId && found.status === 'PENDING') {
+        const converted = await prisma.referral.update({
+          where: { id: found.id },
+          data: {
+            referredPatientId: patient.id,
+            status: 'CONVERTED',
+            convertedAt: new Date(),
+          },
+          select: { id: true, referralCode: true, status: true },
+        })
+        referral = converted
+      }
+    }
+
+    return NextResponse.json({ ...patient, referral }, { status: 201 })
   } catch (error) {
     logger.error({ err: error }, 'Error creating patient:')
     return NextResponse.json(

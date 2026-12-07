@@ -126,6 +126,18 @@ export default function NewPatientPage() {
         description: t('createdDesc', { name: `${form.firstName} ${form.lastName}` }),
       })
 
+      // A referral code that belongs to this clinic converts the indication.
+      // A code that does not belong to it is not this clinic's indication, and
+      // the patient is registered all the same.
+      if (form.referralCode.trim()) {
+        toast({
+          title: patient.referral ? t('referralApplied') : t('referralNotFound'),
+          description: patient.referral
+            ? t('referralAppliedDesc', { code: patient.referral.referralCode })
+            : t('referralNotFoundDesc'),
+        })
+      }
+
       router.push(`/patients/${patient.id}`)
     } catch (error: any) {
       toast({
