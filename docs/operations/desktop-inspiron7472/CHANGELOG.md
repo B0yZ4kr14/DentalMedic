@@ -4,7 +4,7 @@ Este histórico versiona a documentação operacional, não releases do DentalMe
 
 ## 1.11.0 — 2026-12-07
 
-Duas releases: a cobertura funcional do produto, provada com um cadastro
+Três releases: a cobertura funcional do produto, provada com um cadastro
 fictício de ponta a ponta, com as funcionalidades mortas fechadas e com o
 que a própria prova encontrou corrigido logo a seguir. **Sem alteração de
 esquema e sem migração de dados.**
@@ -16,8 +16,10 @@ esquema e sem migração de dados.**
   módulos — e com uma leitura de cada modelo do esquema à procura de quem o
   escreve.
 - **3.6.6 — `c4a5b60d0ec3`** (`dentalmedic-local:source-c4a5b60d0ec3`,
-  manifesto de 938 ficheiros). O que o percurso encontrou no próprio
-  produto, depois de a 3.6.5 estar no ar.
+  manifesto de 938 ficheiros) e **3.6.7 — `affb32a7b726`**
+  (`dentalmedic-local:source-affb32a7b726`, manifesto de 940 ficheiros). O
+  que o percurso encontrou no próprio produto, depois de a 3.6.5 estar no
+  ar.
 - **O histórico médico não tinha por onde entrar.** O registo guarda as
   alergias, as condições e os medicamentos que mudam a forma de tratar um
   paciente; a página do paciente, a da consulta e a da sala de vídeo mostram
@@ -60,11 +62,19 @@ esquema e sem migração de dados.**
   uma linha sem nome nenhum é recusada com 400.
 - **O movimento de stock não dizia que tipos existem.** Um tipo que não é um
   dos conhecidos era respondido como se estivesse em falta.
+- **O resultado da esterilização ia cru para a base de dados.** É uma
+  enumeração, e um resultado que a base de dados não conhece falhava a
+  escrita com um 500 que não dizia nada. Passa a ser recusado com um 400 que
+  nomeia os resultados possíveis.
 - **A remoção das linhas do teste era incompleta.** As linhas de uma clínica
   não chegam todas pela coluna da clínica — o histórico médico de um paciente
   aponta para o paciente e não tem clínica própria —, por isso as sobras
   seguravam a clínica e a eliminação era recusada. A remoção percorre agora as
-  chaves estrangeiras, e o smoke test e o percurso partilham-na.
+  chaves estrangeiras, e o smoke test e o percurso partilham-na. Uma tabela
+  pode ser alcançada pela clínica e pelo utilizador, e as linhas achadas por
+  um caminho substituíam as achadas pelo outro: as três linhas de auditoria
+  sem utilizador ficaram para trás. As linhas são agora acrescentadas ao que
+  já se sabe, e a remoção diz no fim o que sobrou.
 - **O percurso ficou como ferramenta de operação**
   (`functional-walkthrough.py`): descobre as rotas e as páginas na árvore de
   código, por isso uma rota nova fica coberta na próxima vez que corre.
@@ -77,10 +87,21 @@ esquema e sem migração de dados.**
 - O **portal do paciente** continua a precisar de um gateway de SMS para
   autenticar: sem ele, o envio do código responde 502. Não é defeito do
   código, é configuração.
+- **A prova final correu contra a 3.6.7 implantada e passou inteira.** Da
+  árvore de código foram descobertas 200 rotas e 116 páginas: das 90 rotas que
+  respondem a GET, 90 responderam bem e nenhuma falhou, e das 116 páginas,
+  116 abriram sem erro. A cadeia de negócio completa ficou verde, e a clínica
+  fictícia foi removida — 109 linhas em 49 tabelas — com as contagens a
+  voltarem exactamente ao estado anterior (`Hospital 1, User 1, Staff 1,
+BaAccount 1, BaSession 2, AuditLog 18`).
 - Snapshots verificados antes de cada operação
-  (`snapshot.bak.20261207-000817` e `snapshot.bak.20261207-002732`,
-  `SHA256SUMS` OK); reversões das releases em
+  (`snapshot.bak.20261207-000817`, `snapshot.bak.20261207-002732` e
+  `snapshot.bak.20261207-005153`, `SHA256SUMS` OK); reversões das releases em
   `~/.config/dentalmedic/release-backup.bak.<hora>`.
+- A `validate.py` do host passou com a 3.6.7 em execução: manifesto de 940
+  ficheiros, permissões, `/api/health` 200, `/api/ready` 200, `/login` 200,
+  `/signup` 200, contentores saudáveis, ligação em loopback e base de dados
+  não exposta.
 - Evidência saneada da operação:
   [2026-12-07-functional-coverage-deploy.json](evidence/2026-12-07-functional-coverage-deploy.json).
 - As evidências e os históricos das versões anteriores permanecem sem

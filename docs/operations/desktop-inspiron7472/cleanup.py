@@ -170,12 +170,18 @@ def remove_clinic(hospital_id, email=None):
             rows = _run(f"SELECT id FROM `User` WHERE hospitalId = '{hospital_id}';")
         elif table in tenant_tables:
             rows = _run(f"SELECT id FROM `{table}` WHERE hospitalId = '{hospital_id}';")
-        else:
+        elif table in _tables_with("userId"):
             # A table reached by the user: what is left is what belongs to
             # the users of the clinic.
             if not users:
                 continue
             rows = _run(f"SELECT id FROM `{table}` WHERE userId IN {_in_clause(users)};")
+        else:
+            # A table reached through a foreign key: what is left is what is
+            # still there of the rows that were collected.
+            rows = _run(
+                f"SELECT id FROM `{table}` WHERE id IN {_in_clause(ids.get(table) or ['-'])};"
+            )
         if rows:
             leftovers[table] = len(rows)
 
