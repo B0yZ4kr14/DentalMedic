@@ -187,6 +187,12 @@ export function getFacialRegions(fdi: number): SurfaceRegion[] {
   const box = getToothShape(fdi).crownBox
   const stripWidth = box.width * 0.24
   const bandHeight = box.height * 0.26
+  // The two proximal edges are the sides of the crown and the chewing
+  // surface and the buccal face share the middle. The regions are a
+  // partition of the crown: a region that overlaps another one takes the
+  // clicks away from it, and a surface that cannot be clicked cannot be
+  // marked.
+  const column = box.width - stripWidth * 2
 
   return [
     { surface: 'mesial', x: box.x, y: box.y, width: stripWidth, height: box.height },
@@ -199,16 +205,16 @@ export function getFacialRegions(fdi: number): SurfaceRegion[] {
     },
     {
       surface: 'occlusal',
-      x: box.x,
+      x: box.x + stripWidth,
       y: box.y + box.height - bandHeight,
-      width: box.width,
+      width: column,
       height: bandHeight,
     },
     {
       surface: 'buccal',
       x: box.x + stripWidth,
       y: box.y,
-      width: box.width - stripWidth * 2,
+      width: column,
       height: box.height - bandHeight,
     },
   ]
@@ -234,7 +240,8 @@ export function getOcclusalRegions(fdi: number): SurfaceRegion[] {
 
   if (anterior) {
     const strip = box.width * 0.2
-    const half = box.height / 2
+    const column = box.width - strip * 2
+    const edge = box.height * 0.25
     return [
       {
         surface: 'mesial',
@@ -250,26 +257,27 @@ export function getOcclusalRegions(fdi: number): SurfaceRegion[] {
         width: strip,
         height: box.height,
       },
-      { surface: 'buccal', x: box.x, y: box.y, width: box.width, height: half },
-      {
-        surface: 'lingual',
-        x: box.x,
-        y: box.y + half,
-        width: box.width,
-        height: box.height - half,
-      },
+      { surface: 'buccal', x: box.x + strip, y: box.y, width: column, height: edge },
       {
         surface: 'occlusal',
         x: box.x + strip,
-        y: box.y + half * 0.25,
-        width: box.width - strip * 2,
-        height: box.height * 0.5,
+        y: box.y + edge,
+        width: column,
+        height: box.height - edge * 2,
+      },
+      {
+        surface: 'lingual',
+        x: box.x + strip,
+        y: box.y + box.height - edge,
+        width: column,
+        height: edge,
       },
     ]
   }
 
   const band = box.height * 0.24
-  const half = box.width / 2
+  const side = box.width * 0.25
+  const middle = box.height - band * 2
   return [
     { surface: 'mesial', x: box.x, y: box.y, width: box.width, height: band },
     {
@@ -281,24 +289,24 @@ export function getOcclusalRegions(fdi: number): SurfaceRegion[] {
     },
     {
       surface: 'buccal',
-      x: buccalOnRight ? box.x + half : box.x,
-      y: box.y,
-      width: half,
-      height: box.height,
+      x: buccalOnRight ? box.x + box.width - side : box.x,
+      y: box.y + band,
+      width: side,
+      height: middle,
     },
     {
       surface: 'lingual',
-      x: buccalOnRight ? box.x : box.x + half,
-      y: box.y,
-      width: half,
-      height: box.height,
+      x: buccalOnRight ? box.x : box.x + box.width - side,
+      y: box.y + band,
+      width: side,
+      height: middle,
     },
     {
       surface: 'occlusal',
-      x: box.x + half * 0.25,
+      x: box.x + side,
       y: box.y + band,
-      width: box.width * 0.5,
-      height: box.height - band * 2,
+      width: box.width - side * 2,
+      height: middle,
     },
   ]
 }

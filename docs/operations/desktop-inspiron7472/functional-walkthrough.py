@@ -511,6 +511,262 @@ def main():
             "chart",
         )
 
+        # -------------------------------------------------------------------
+        # The patient record with every field of the form, and the dental
+        # chart filled in. This is what a clinic opens first: the ficha do
+        # paciente and the odontograma with the teeth marked on it.
+        # -------------------------------------------------------------------
+        post_id(
+            "cadastro completo do paciente",
+            "/api/patients",
+            {
+                "firstName": "Carla",
+                "lastName": "Ficticia Completa",
+                "dateOfBirth": "1990-04-17",
+                "age": 36,
+                "gender": "FEMALE",
+                "bloodGroup": "O_POSITIVE",
+                "phone": "9100000004",
+                "alternatePhone": "9100000005",
+                "email": "carla.ficticia@example.invalid",
+                "address": "Rua das Flores, 42",
+                "city": "Chennai",
+                "state": "Tamil Nadu",
+                "pincode": "600002",
+                "aadharNumber": "123456789012",
+                "occupation": "Enfermeira",
+                "referredBy": "Dr. Ficticio",
+                "emergencyContactName": "Rui Ficticio",
+                "emergencyContactPhone": "9100000006",
+                "emergencyContactRelation": "Cônjuge",
+                "medicalHistory": {
+                    "hasAllergies": True,
+                    "drugAllergies": "Penicillin",
+                    "foodAllergies": "Nuts",
+                    "hasDiabetes": True,
+                    "diabetesType": "Type 2",
+                    "hasHypertension": True,
+                    "hasHeartDisease": True,
+                    "heartCondition": "Pacemaker",
+                    "hasBleedingDisorder": True,
+                    "hasAsthma": True,
+                    "currentMedications": "Metformin",
+                    "previousDentalWork": "Restauração em 2019",
+                    "dentalAnxietyLevel": 4,
+                    "familyDentalHistory": "Pai com perda dentária",
+                    "smokingStatus": "NEVER",
+                    "alcoholConsumption": "OCCASIONAL",
+                    "tobaccoChewing": False,
+                    "additionalNotes": "Histórico fictício para validação",
+                },
+            },
+            "patient3",
+        )
+
+        expect(
+            "cadastro com telefone repetido é recusado com 409",
+            "POST",
+            "/api/patients",
+            {"firstName": "Outra", "lastName": "Ficticia", "phone": "9100000004"},
+            409,
+        )
+
+        status, body, _ = call("GET", f"/api/patients/{ids.get('patient3')}")
+        full = payload(body).get("patient") or {}
+        expected = {
+            "firstName": "Carla",
+            "lastName": "Ficticia Completa",
+            "gender": "FEMALE",
+            "bloodGroup": "O_POSITIVE",
+            "phone": "9100000004",
+            "alternatePhone": "9100000005",
+            "email": "carla.ficticia@example.invalid",
+            "address": "Rua das Flores, 42",
+            "city": "Chennai",
+            "state": "Tamil Nadu",
+            "pincode": "600002",
+            "aadharNumber": "123456789012",
+            "occupation": "Enfermeira",
+            "referredBy": "Dr. Ficticio",
+            "emergencyContactName": "Rui Ficticio",
+            "emergencyContactPhone": "9100000006",
+            "emergencyContactRelation": "Cônjuge",
+        }
+        missing = [key for key, value in expected.items() if full.get(key) != value]
+        birth = str(full.get("dateOfBirth") or "")
+        step(
+            "cadastro do cliente guardado com todos os campos",
+            status == 200 and not missing and birth.startswith("1990-04-17"),
+            "todos os campos gravados"
+            if not missing and birth.startswith("1990-04-17")
+            else f"em falta ou errados: {', '.join(missing) or 'data de nascimento'}",
+        )
+
+        history_full = full.get("medicalHistory") or {}
+        expected_history = {
+            "hasAllergies": True,
+            "drugAllergies": "Penicillin",
+            "foodAllergies": "Nuts",
+            "hasDiabetes": True,
+            "diabetesType": "Type 2",
+            "hasHypertension": True,
+            "hasHeartDisease": True,
+            "heartCondition": "Pacemaker",
+            "hasBleedingDisorder": True,
+            "hasAsthma": True,
+            "currentMedications": "Metformin",
+            "previousDentalWork": "Restauração em 2019",
+            "dentalAnxietyLevel": 4,
+            "familyDentalHistory": "Pai com perda dentária",
+            "smokingStatus": "NEVER",
+            "alcoholConsumption": "OCCASIONAL",
+            "tobaccoChewing": False,
+        }
+        missing_history = [key for key, value in expected_history.items() if history_full.get(key) != value]
+        step(
+            "histórico médico completo gravado e legível",
+            status == 200 and not missing_history,
+            "todos os campos clínicos gravados"
+            if not missing_history
+            else f"em falta ou errados: {', '.join(missing_history)}",
+        )
+
+        # The odontograma, filled in: several teeth, the five surfaces, the
+        # severities, an incisor (whose chewing surface is the incisal edge
+        # and is stored as occlusal) and a deciduous tooth.
+        chart_entries = [
+            ("16", "CARIES", "MODERATE", {"mesial": True, "occlusal": True}, "Cárie na face oclusal"),
+            ("26", "FILLED", "MILD", {"occlusal": True}, "Restauração antiga"),
+            ("36", "CARIES", "SEVERE", {"distal": True, "buccal": True}, "Cárie profunda"),
+            ("11", "FRACTURED", "MODERATE", {"buccal": True, "lingual": True}, "Fratura do incisivo"),
+            ("51", "ABSCESS", "SEVERE", {"buccal": True}, "Abscesso em dente de leite"),
+        ]
+        chart_ids = []
+        for tooth, condition, severity, surfaces, notes in chart_entries:
+            data, ok = post(
+                f"odontograma: dente {tooth} ({condition})",
+                "/api/dental-chart",
+                {
+                    "patientId": ids.get("patient3"),
+                    "toothNumber": tooth,
+                    "condition": condition,
+                    "severity": severity,
+                    "notes": notes,
+                    **surfaces,
+                },
+            )
+            if ok and data.get("id"):
+                chart_ids.append((tooth, data["id"]))
+
+        # A tooth marked as missing closes what was open on it.
+        post(
+            "odontograma: dente 36 marcado como ausente",
+            "/api/dental-chart",
+            {
+                "patientId": ids.get("patient3"),
+                "toothNumber": "36",
+                "condition": "MISSING",
+                "severity": "MILD",
+                "notes": "Extraído",
+            },
+        )
+
+        status, body, _ = call("GET", f"/api/dental-chart?patientId={ids.get('patient3')}")
+        chart = payload(body)
+        entries = chart.get("entries") or []
+        grouped = chart.get("chartData") or {}
+        step(
+            "odontograma lido com os dentes preenchidos",
+            status == 200 and len(entries) == 6 and len(grouped) == 5,
+            f"{len(entries)} registos em {len(grouped)} dentes",
+        )
+
+        tooth16 = [e for e in entries if e.get("toothNumber") == 16]
+        first16 = tooth16[0] if tooth16 else {}
+        surfaces_ok = (
+            first16.get("mesial") is True
+            and first16.get("occlusal") is True
+            and first16.get("distal") is False
+            and first16.get("buccal") is False
+        )
+        step(
+            "as faces do dente estão gravadas uma a uma",
+            bool(first16) and first16.get("condition") == "CARIES"
+            and first16.get("severity") == "MODERATE" and surfaces_ok,
+            f"dente 16: {first16.get('condition')} {first16.get('severity')}",
+        )
+
+        closed_caries = [
+            e for e in entries if e.get("toothNumber") == 36 and e.get("condition") == "CARIES"
+        ]
+        absent = [e for e in entries if e.get("toothNumber") == 36 and e.get("condition") == "MISSING"]
+        step(
+            "o dente ausente fechou o que estava aberto nele",
+            bool(closed_caries)
+            and bool(absent)
+            and closed_caries[0].get("resolvedDate") is not None
+            and absent[0].get("resolvedDate") is None,
+            "a cárie do 36 ficou resolvida e o 36 ausente continua aberto",
+        )
+
+        status, body, _ = call(
+            "GET", f"/api/dental-chart?patientId={ids.get('patient3')}&isActive=false"
+        )
+        finished = payload(body).get("entries") or []
+        step(
+            "o filtro dos dentes já resolvidos responde",
+            status == 200 and len(finished) == 1,
+            f"{len(finished)} registo(s) fechado(s)",
+        )
+
+        expect(
+            "um número de dente inválido é recusado com 400",
+            "POST",
+            "/api/dental-chart",
+            {
+                "patientId": ids.get("patient3"),
+                "toothNumber": "99",
+                "condition": "CARIES",
+            },
+            400,
+        )
+
+        target = chart_ids[0][1] if chart_ids else None
+        status, body, _ = call(
+            "PUT", f"/api/dental-chart/{target}", {"severity": "SEVERE", "notes": "Reavaliado"}
+        )
+        corrected = payload(body)
+        step(
+            "a entrada do odontograma pode ser corrigida",
+            status == 200 and corrected.get("severity") == "SEVERE",
+            f"severidade agora {corrected.get('severity')}",
+        )
+
+        victim = chart_ids[-1][1] if len(chart_ids) > 1 else None
+        expect(
+            "uma entrada do odontograma pode ser apagada",
+            "DELETE",
+            f"/api/dental-chart/{victim}",
+            None,
+            200,
+        )
+
+        status, body, _ = call("GET", f"/api/dental-chart?patientId={ids.get('patient3')}")
+        left = payload(body).get("entries") or []
+        step(
+            "o odontograma devolve o que ficou depois do apagamento",
+            status == 200 and len(left) == 5,
+            f"{len(left)} registo(s) no odontograma",
+        )
+
+        status, body, _ = call("GET", f"/api/patients/{ids.get('patient3')}")
+        attached = (payload(body).get("patient") or {}).get("dentalChart") or []
+        step(
+            "o odontograma está no caderno do paciente",
+            status == 200 and len(attached) == 5,
+            f"{len(attached)} registo(s) no caderno",
+        )
+
         post_id(
             "criar plano de tratamento",
             "/api/treatment-plans",

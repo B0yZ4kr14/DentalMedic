@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "scope": "The registration of a patient and the dental chart were validated with a fictitious patient, from both ends: against the installation on the host, which drives the API the interface uses, and against the application itself, with a browser. Two defects came out of that validation and are closed here. Sanitised: no secret values, no tokens, no real patient records.",
+  "what_was_validated": {
+    "the_registration": "Every field of the form is written and read back: name, birth date, age, gender, blood group, phone, alternate phone, email, address, city, state, pincode, aadhar number, occupation, who referred, the emergency contact and the clinical record (allergies, diabetes, medication, notes). A registration with a phone number that already exists in the clinic is refused with 409.",
+    "the_dental_chart": "Several teeth are marked with their condition, their severity and their surfaces, a deciduous tooth among them, and a tooth marked as missing closes what was open on it. The closed findings are found by their own filter, an entry is corrected, an entry is removed, a tooth number outside the two dentitions is refused with 400, and the chart is read back from the patient record as well as from the chart itself.",
+    "where": "the walkthrough that runs on the host drives the API of the installed application; a new Playwright spec drives the screen, in a browser, against the same code"
+  },
+  "defects_found_and_closed": {
+    "the_surface_picker": "In the dialog of a tooth, the five regions of the chewing surface overlapped each other: the region of the lingual face covered the mesial and the distal, so neither of the two proximal surfaces could be clicked at all, and the five names were drawn on top of one another, unreadable. The regions are now a partition of the tooth, so every surface has its own area and its own click, and each region shows the initial of the surface, the way a chart is written. The list beside the picker became a control: every surface is a button that marks it or unmarks it, with its state shown.",
+    "the_labels_of_the_selects": "The gender and the blood group of a patient are selects whose label pointed at nothing: the control had no id, so the label was not attached to it and the select had no accessible name at all — a screen reader announced an empty combo box and the label could not be clicked to reach it. The same held for the condition and the severity in the dialog of the tooth. The ids were given and the labels now point at their control; the new spec finds the selects by their accessible name, which only works because of it."
+  },
+  "registered_and_not_closed": {
+    "the_other_selects": "112 of the selects of the application, in 57 files, still have no id, so their label is not attached to them. The two forms of the patient and the dialog of the chart were closed because they are the ones under validation. The rest is left registered rather than done in bulk: a change of that size touches every form of the product, and each id has to be unique and point at the right control, which is a sweep of one screen at a time and deserves its own release. Nothing breaks for a user who sees the screen; what is missing is the name of the control for whoever does not see it."
+  },
+  "regression_guards": [
+    "tests/unit/labelled-form-controls.test.ts",
+    "tests/unit/dental-tooth-shapes.test.ts — the regions of a view never overlap",
+    "tests/e2e/patient-record-and-dental-chart.spec.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "format": "pass",
+    "tests": "pass",
+    "build": "pass",
+    "end_to_end": "the new spec, on chromium, against a disposable MySQL and the production build: the registration with the whole form, the clinical record, the tooth marked and kept, and the finding still there when the page is opened again",
+    "walkthrough": "run against the installation on the host: the whole chain passed, the new steps included, and the throw-away clinic was removed with the database back to the counts it had before"
+  }
+}

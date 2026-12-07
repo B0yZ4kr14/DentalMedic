@@ -142,4 +142,28 @@ describe('surface regions', () => {
       }
     }
   })
+
+  it('never lets two surfaces of the same view overlap', () => {
+    // The regions are painted in order and the clickable ones are painted
+    // last, so a region that overlaps another one takes the clicks away
+    // from it: a surface that cannot be clicked cannot be marked on a
+    // tooth. The regions of a view are a partition of the tooth.
+    for (const tooth of PERMANENT_TEETH) {
+      for (const regions of [getFacialRegions(tooth), getOcclusalRegions(tooth)]) {
+        for (const one of regions) {
+          for (const other of regions) {
+            if (one === other) continue
+            const overlapX =
+              Math.min(one.x + one.width, other.x + other.width) - Math.max(one.x, other.x)
+            const overlapY =
+              Math.min(one.y + one.height, other.y + other.height) - Math.max(one.y, other.y)
+            expect(
+              overlapX > 0.001 && overlapY > 0.001,
+              `the regions of ${one.surface} and ${other.surface} overlap on tooth ${tooth}`
+            ).toBe(false)
+          }
+        }
+      }
+    }
+  })
 })

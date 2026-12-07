@@ -2,6 +2,47 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.17.0 — 2026-12-07
+
+O cadastro do cliente e o odontograma foram validados de ponta a ponta com um
+paciente fictício, pelas duas pontas: contra a instalação no alvo, que
+exercita a API de que a interface se serve, e contra a aplicação em si, num
+browser. **Dois defeitos saíram da validação e estão fechados.** Sem alteração
+de esquema e sem migração de dados.
+
+- **O seletor de faces do dente estava partido.** No diálogo do dente, as
+  cinco regiões da superfície oclusal sobrepunham-se: a região da face
+  lingual tapava a mesial e a distal — **duas das cinco faces não podiam
+  ser clicadas de todo** — e os cinco nomes eram desenhados uns por cima dos
+  outros, ilegíveis. As regiões são agora uma partição do dente: cada face
+  tem a sua área e o seu clique, e cada região mostra a inicial da face, como
+  se escreve um odontograma. A lista ao lado do seletor passou a ser
+  controlo: cada face é um botão que a marca ou a desmarca.
+- **Os rótulos do género e do grupo sanguíneo não apontavam para nada.** São
+  `select` cujo rótulo não tinha `id` no controlo: o rótulo não ficava
+  associado e o `select` ficava **sem nome acessível nenhum** — um leitor de
+  ecrã anunciava uma caixa vazia e o rótulo não se podia clicar para chegar
+  ao campo. O mesmo acontecia com a condição e a gravidade no diálogo do
+  dente. Os `id` foram dados e os rótulos passaram a apontar para o seu
+  controlo; o spec novo encontra-os pelo nome acessível, que só existe
+  por causa disso.
+- **O percurso passa a provar o cadastro e o odontograma:** o cliente é
+  criado com todos os campos do formulário, o histórico clínico é escrito e
+  lido de volta, o odontograma é preenchido em vários dentes (com um dente de
+  leite), um dente ausente fecha o que estava aberto nele, e o gráfico é lido
+  do caderno do paciente.
+- **Um spec novo do Playwright** (`tests/e2e/patient-record-and-dental-chart.spec.ts`)
+  faz o mesmo pela interface, num browser, contra a build de produção.
+- **Registado, não corrigido:** 112 `select` da aplicação (em 57 ficheiros)
+  continuam sem `id`, e o rótulo não fica associado. Os dois formulários do
+  paciente e o diálogo do odontograma foram fechados porque são os que a
+  validação cobre; o resto fica registado em vez de corrigido a granel —
+  uma mudança dessa dimensão toca em todos os formulários do produto e cada
+  `id` tem de ser único e apontar para o controlo certo. **Não quebra para
+  quem vê o ecrã; falta é o nome do controlo para quem não o vê.**
+- Evidência saneada da validação:
+  [2026-12-07-patient-record-and-dental-chart.json](evidence/2026-12-07-patient-record-and-dental-chart.json).
+
 ## 1.16.0 — 2026-12-07
 
 A CI remota não arranca: o GitHub recusa **todos** os jobs da conta antes de

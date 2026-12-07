@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useId, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -156,6 +156,14 @@ export function DentalChart({ patientId }: DentalChartProps) {
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [notation, setNotation] = useState<NumberingSystem>('FDI')
+
+  // The labels of the dialog point at the two selects. Without the ids the
+  // controls have no accessible name: the label is drawn next to them but is
+  // not attached to them.
+  const fieldId = useId()
+  const conditionFieldId = `${fieldId}-condition`
+  const severityFieldId = `${fieldId}-severity`
+  const notesFieldId = `${fieldId}-notes`
 
   // Form state for new entry
   const [formCondition, setFormCondition] = useState('CARIES')
@@ -515,9 +523,9 @@ export function DentalChart({ patientId }: DentalChartProps) {
             <div className="space-y-4 py-4">
               {/* Condition */}
               <div className="space-y-2">
-                <Label>{t('dialog.conditionLabel')}</Label>
+                <Label htmlFor={conditionFieldId}>{t('dialog.conditionLabel')}</Label>
                 <Select value={formCondition} onValueChange={setFormCondition}>
-                  <SelectTrigger>
+                  <SelectTrigger id={conditionFieldId}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -537,9 +545,9 @@ export function DentalChart({ patientId }: DentalChartProps) {
 
               {/* Severity */}
               <div className="space-y-2">
-                <Label>{t('dialog.severityLabel')}</Label>
+                <Label htmlFor={severityFieldId}>{t('dialog.severityLabel')}</Label>
                 <Select value={formSeverity} onValueChange={setFormSeverity}>
-                  <SelectTrigger>
+                  <SelectTrigger id={severityFieldId}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -566,16 +574,28 @@ export function DentalChart({ patientId }: DentalChartProps) {
                     className="h-32 w-32 shrink-0"
                   />
                   <ul className="flex-1 space-y-1 text-sm text-muted-foreground">
-                    {SURFACES.map((surface) => (
-                      <li key={surface} className="flex items-center gap-2">
-                        <span
-                          className={`inline-block h-2.5 w-2.5 rounded-sm ${
-                            formSurfaces[surface] ? 'bg-red-500' : 'bg-muted'
-                          }`}
-                        />
-                        {surfaceLabels[surface]}
-                      </li>
-                    ))}
+                    {SURFACES.map((surface) => {
+                      const flagged = formSurfaces[surface] === true
+                      return (
+                        <li key={surface}>
+                          <button
+                            type="button"
+                            aria-pressed={flagged}
+                            onClick={() =>
+                              setFormSurfaces((prev) => ({ ...prev, [surface]: !flagged }))
+                            }
+                            className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <span
+                              className={`inline-block h-2.5 w-2.5 rounded-sm ${
+                                flagged ? 'bg-red-500' : 'bg-muted'
+                              }`}
+                            />
+                            {surfaceLabels[surface]}
+                          </button>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
                 <p className="text-xs text-muted-foreground">{t('surfacePicker.hint')}</p>
@@ -583,8 +603,9 @@ export function DentalChart({ patientId }: DentalChartProps) {
 
               {/* Notes */}
               <div className="space-y-2">
-                <Label>{t('dialog.notesLabel')}</Label>
+                <Label htmlFor={notesFieldId}>{t('dialog.notesLabel')}</Label>
                 <Textarea
+                  id={notesFieldId}
                   placeholder={t('dialog.notesPlaceholder')}
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
