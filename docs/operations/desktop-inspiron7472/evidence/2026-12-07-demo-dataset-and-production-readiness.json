@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-07",
+  "release": {
+    "version": "3.7.4",
+    "tag": "v3.7.4",
+    "commit": "17f61c46634fa2e32a183fa1d15edae5c4b6df94",
+    "image": "dentalmedic-local:source-17f61c46634f"
+  },
+  "schema_change": false,
+  "data_migration": false,
+  "scope": "The demonstration clinic on the host was filled with example data — every setting that can be set, a catalogue of procedures, the staff, the patients, the appointments, the treatments, the prescriptions, the invoices, the payments, the stock, the laboratory orders and everything else the application has — and a method was written that says whether an installation is really ready for production. The layer of data found one defect in the application, which is closed in 3.7.4. Sanitised: no secret values, no tokens, no real patient records.",
+  "the_demo_dataset": {
+    "script": "docs/operations/desktop-inspiron7472/demo-dataset.py",
+    "created": 1187,
+    "requests": 1216,
+    "refused": 0,
+    "notes": 1,
+    "how": "Everything is created through the public API, so the validation of the API is exercised as well. A payload the API refuses is a defect to fix, not something to work around.",
+    "the_settings": "the profile of the clinic (name, slogan, both phones, e-mail, site, address, registration and tax numbers, bank and UPI), the working hours of the seven days, eight holidays (fixed and repeating), the password policy, the SMS and the review channels, the payment gateway in test mode, 36 procedures in ten categories, 20 medicines and 5 form templates",
+    "the_people": "10 members of the team (5 dentists, 2 at the desk, an accountant, a hygienist and a laboratory technician), 30 patients with their clinical facts, the insurance, the membership and the communication preferences",
+    "the_agenda": "64 appointments — 40 in the history and 24 in the agenda of the next month, 8 confirmed, 8 in the waiting list",
+    "the_clinical": "135 chart entries with 13 conditions, 36 treatments (28 completed, 4 cancelled, 4 still to start), 12 treatment plans with their items, 24 prescriptions with the medicines on them, 10 instruments with 19 sterilisation records, 5 devices",
+    "the_money": "35 invoices with items, discounts and taxes, 32 payments by 7 different means, 19 payment plans, 19 payment links",
+    "the_insurance": "6 insurers, 12 policies, 10 claims walked through every state a claim can be in, 6 pre-authorisations",
+    "the_stock": "10 categories, 38 items of every type, 70 movements, 6 suppliers, 8 purchase orders walked from draft to received",
+    "the_laboratory": "6 suppliers and 14 orders, several of them still active",
+    "the_relationship": "4 membership plans with 10 enrolments, 18 loyalty movements, 8 referrals, 3 surveys, 12 message templates, 4 campaigns and 6 marketing automations",
+    "the_people_of_the_clinic": "159 attendance records, the shifts of the week and 10 leaves",
+    "the_forms": "5 form templates with 15 submissions and 6 video consultations",
+    "it_never_creates_the_same_thing_twice": "It looks for its own mark (a procedure with the code DEMO-CATALOG-0001) and refuses to run twice without --force. --clean removes what a previous run created — and nothing else: the rows are collected by the mark they carry and the foreign keys are walked from them.",
+    "the_rules_of_the_api_were_respected": "An appointment cannot be created in the past, so the ones of the history are created for today and then moved. A record is born in its initial state and moves forward by the route that owns the transition. The dentist who signs a prescription has to be a dentist — and the password the clinic gave him has to be changed at his first sign-in, as any person's is."
+  },
+  "the_production_readiness": {
+    "script": "docs/operations/desktop-inspiron7472/production-readiness.py",
+    "result": "55 PASS · 7 WARN · 0 FAIL · 4 INFO — ready for production",
+    "the_installation": "the containers healthy, /health, /ready, /login and /signup answering 200, the database ready, the application tied to the loopback and the database with no published port",
+    "the_secrets": "the session secret, the encryption key and the secret of the scheduled tasks are all defined and strong",
+    "the_clinic": "the profile is complete, the language is pt-BR, the country BR, the currency BRL, the time zone America/Sao_Paulo, the seven days of working hours, eight holidays, 36 procedures, the patient portal on",
+    "the_data": "no orphans (appointments without a patient, payments without an invoice, chart entries without a patient…), no impossible amounts (invoices at zero, negative balances, negative stock), no duplicate patients, no laboratory order delivered without history, no accepted treatment plan without items",
+    "the_flows": "the day of a real patient end to end — patient, appointment, treatment, invoice and payment — then everything it created was removed; the patient portal opens; the scheduled tasks answer with the secret; the backup of the day exists and its manifest verifies",
+    "the_warnings": [
+      "the address of the application is http://localhost:3100 — without TLS; use https if the clinic reaches it over the network",
+      "the e-mail notifications are off (EMAIL_ENABLED=false) — the notices by e-mail do not go out",
+      "the password policy asks for ten characters — twelve would be better",
+      "the payment gateway is in test mode — it does not charge anybody for real",
+      "there is no SMS gateway — the reminders by SMS do not go out",
+      "there is no SMTP — the e-mails do not go out",
+      "there is no external storage — the documents stay on the disk of the application"
+    ],
+    "the_inventory": "765 records in 32 tables, and the report says how many there are in each one"
+  },
+  "the_defect_found": {
+    "the_reception_of_a_purchase_order": "The reception trimmed the whole body instead of the note, and the body is an object: any reception that carried a note answered 500 with \"s.trim is not a function\". The note is what gets trimmed now, and the test that goes with it was checked red before the fix and green after it.",
+    "the_release": "3.7.4, deployed on the host with the proven procedure (snapshot, rsync without deletion, build, manifest, provisioning, stack up, readiness) and validated by the validation script of the target: 969 files in the manifest, health/ready/login/signup at 200, healthy containers, tied to the loopback, database not exposed"
+  },
+  "the_state_of_the_host_afterwards": {
+    "the_demo_clinic": "1 clinic, 11 users (the administrator of the clinic and the 10 members of the demo team), 11 staff, 32 patients, 64 appointments, 36 treatments, 24 prescriptions, 35 invoices, 32 payments, 38 stock items, 14 laboratory orders and 145 chart entries — the two patients and the ten chart entries the clinic already had are still there",
+    "the_demo_passwords": "the clinic sets Demo@2026a and the person changes it at their first sign-in; the dentist who wrote the prescriptions already did it, so his password is Demo@2026b",
+    "what_was_removed": "the temporary administrator the scripts created, with its sessions and its audit trail; the credential file with its password and hash, on the host and on the workstation; the copies of the scripts in the temporary directory of the host"
+  },
+  "verifications": {
+    "unit_and_integration": "4938 tests in 251 files, all passing",
+    "type_check": "clean",
+    "lint": "0 errors, 211 warnings (the same as before)",
+    "format": "clean",
+    "production_build": "clean",
+    "end_to_end": "477 passed, 3 skipped, 0 failed (chromium)",
+    "the_installation_of_the_host": "the validation script of the target passes: 969 files in the manifest, health/ready/login/signup at 200, healthy containers, tied to the loopback, database not exposed"
+  }
+}

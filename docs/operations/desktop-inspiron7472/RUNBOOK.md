@@ -324,6 +324,100 @@ O que cada um faz, e o que esperar:
 Os três scripts **alteram a base** (criam registos) e as configurações; por
 isso só correm contra uma base descartável.
 
+## Alimentar a clínica com dados de exemplo
+
+A semente que vem com a aplicação cria uma fatia fina: uma clínica, um
+paciente, dois procedimentos. O script `demo-dataset.py` preenche o resto
+para que os ecrãs tenham conteúdo real por trás — e para que uma demonstração
+possa ser dada sem escrever à mão.
+
+O que ele cria, tudo pela API pública (logo, a validação da API também é
+exercitada):
+
+| Módulo                   | O que fica                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Configurações da clínica | perfil completo, horário, feriados, política de palavras-passe, canais de comunicação, gateway de pagamento em modo de teste, catálogo de procedimentos, modelos de formulário |
+| Equipa                   | 10 membros com os papéis que o sistema conhece (médicos, recepção, contabilidade, laboratório)                                                                                 |
+| Pacientes                | 30 pacientes com ficha clínica, seguro, plano de membro e preferências de comunicação                                                                                          |
+| Consultas                | 40 no histórico (criadas para hoje e movidas para trás, porque a API recusa uma consulta criada no passado) e 24 na agenda, com confirmações                                   |
+| Clínico                  | odontograma com 13 condições, tratamentos iniciados e concluídos, planos de tratamento, prescrições escritas por um médico                                                     |
+| Financeiro               | 35 faturas com itens, descontos e impostos, pagamentos por 7 meios, planos de pagamento e links de pagamento                                                                   |
+| Seguros                  | 6 seguradoras, 12 apólices, sinistros com todos os estados possíveis e 6 pré-autorizações                                                                                      |
+| Estoque                  | 10 categorias, 40 artigos de todos os tipos, movimentos, 6 fornecedores, 8 encomendas de compra em todos os estados                                                            |
+| Laboratório              | 6 fornecedores e 14 encomendas, várias ainda activas                                                                                                                           |
+| Relação com o paciente   | planos de membro, inscrições, pontos de fidelidade, indicações                                                                                                                 |
+| Comunicação              | 12 modelos de mensagem, 3 inquéritos, campanhas em massa, automações de marketing                                                                                              |
+| Pessoas da clínica       | assiduidade de 20 dias, turnos da semana, licenças                                                                                                                             |
+| Equipamento              | 10 instrumentos com os seus registos de esterilização, 5 dispositivos                                                                                                          |
+| Formulários e vídeo      | 5 modelos de formulário com submissões, 6 teleconsultas                                                                                                                        |
+
+No alvo, com o serviço a correr:
+
+```sh
+python3 "$HOME/.config/dentalmedic/demo-dataset.py" \
+  --base http://localhost:3100 \
+  --hospital <hospitalId> \
+  --report /tmp/demo-dataset.json
+```
+
+Para usar as credenciais de um administrador em vez de um administrador
+temporário, acrescente `--email` e `--password`.
+
+Pontos a respeitar:
+
+- O script **não cria o mesmo registo duas vezes**: procura a sua marca (um
+  procedimento com o código `DEMO-CATALOG-0001`) e recusa-se a correr sem
+  `--force`.
+- `--clean` remove tudo o que uma corrida anterior criou, e nada mais: as
+  linhas são recolhidas pela marca que têm e as chaves estrangeiras são
+  percorridas a partir delas.
+- Se correr com `--credential`, o administrador temporário que o script cria é
+  removido no fim, com as suas sessões e o seu registo de auditoria.
+- O relatório diz quantos registos foram criados por módulo e o que a API
+  recusou. Sai com código de erro 1 se alguma coisa foi recusada.
+
+## Validar a prontidão para produção
+
+Dizer que um sistema está pronto para produção não é uma opinião: é um
+conjunto de verificações, cada uma com o que olhou, o que encontrou e se isso
+é suficiente para servir pacientes a sério. O script
+`production-readiness.py` faz essas verificações em seis grupos:
+
+1. **A instalação** — contentores saudáveis, `health`/`ready`/`login`/`signup`,
+   aplicação presa ao loopback, base de dados não exposta.
+2. **Os segredos** — `NEXTAUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`,
+   endereço da aplicação, e-mail ligado ou desligado.
+3. **As configurações da clínica** — perfil completo, idioma, país, moeda,
+   fuso horário, horário de funcionamento, feriados, política de
+   palavras-passe, catálogo de procedimentos, portal do paciente, gateway de
+   pagamento.
+4. **As integrações** — IA, SMS, e-mail, armazenamento, gateway de pagamento:
+   o que está configurado e o que deixa de funcionar por não estar.
+5. **A integridade dos dados** — órfãos (consultas sem paciente, pagamentos
+   sem fatura, odontograma sem paciente…), valores impossíveis (faturas a
+   zero, saldo negativo, stock negativo), duplicados (telefone, e-mail) e
+   estados terminais sem histórico.
+6. **Os fluxos e as cópias** — o dia de um paciente a sério (criar paciente,
+   consulta, tratamento, fatura e pagamento, e remover o que criou), o portal
+   do paciente, as tarefas agendadas e a última cópia de segurança.
+
+Cada verificação é **PASS**, **WARN** (funciona, mas alguém tem de decidir
+alguma coisa), **FAIL** (não está pronto) ou **INFO** (o facto, sem juízo). O
+script sai com código 1 se houver um FAIL, para poder ser um passo de um
+pipeline.
+
+No alvo, com o serviço a correr:
+
+```sh
+python3 "$HOME/.config/dentalmedic/production-readiness.py" \
+  --base http://localhost:3100 \
+  --hospital <hospitalId> \
+  --report /tmp/production-readiness.json
+```
+
+O relatório também traz o inventário: quantos registos há em cada tabela do
+sistema, que é a resposta curta a "quanto é que esta clínica tem?".
+
 ## Smoke test de acesso
 
 Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e

@@ -2,6 +2,53 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.21.0 — 2026-12-07
+
+A clínica de demonstração do host foi **alimentada com o máximo de dados de
+exemplo** — todas as configurações, um catálogo de procedimentos, equipa,
+pacientes, consultas, tratamentos, prescrições, faturas, cobranças, estoque,
+encomendas de laboratório activas, e mais — e foi criado o **método que diz
+se um sistema está mesmo apto para produção**. A camada de dados encontrou
+**um defeito na aplicação**, que está fechado na release 3.7.4. Sem alteração
+de esquema e sem migração de dados.
+
+- **O conjunto de dados de exemplo** (`demo-dataset.py`) cria tudo o que a
+  semente não cria, pela API pública: as configurações da clínica (perfil,
+  horário, feriados, política de palavras-passe, canais, gateway de pagamento
+  em modo de teste, catálogo de procedimentos, modelos de formulário), 10
+  membros da equipa, 30 pacientes com ficha clínica, 64 consultas (40 no
+  histórico e 24 na agenda), o odontograma com 13 condições, tratamentos
+  iniciados e concluídos, planos de tratamento, prescrições escritas por um
+  médico, 35 faturas com pagamentos por 7 meios, planos de pagamento, links de
+  pagamento, 6 seguradoras com apólices, sinistros e pré-autorizações, 40
+  artigos de estoque com os seus movimentos e 8 encomendas de compra, 6
+  fornecedores de laboratório com 14 encomendas (várias activas), planos de
+  membro, fidelidade, indicações, modelos de mensagem, inquéritos, automações
+  de marketing, assiduidade, turnos, licenças, instrumentos com registos de
+  esterilização, dispositivos, formulários com submissões e teleconsultas.
+- **O script sabe limpar-se**: `--clean` remove o que uma corrida criou (pela
+  marca que cada registo tem e pelas chaves estrangeiras a partir delas) e
+  `--force` permite reaplicar. Não cria o mesmo registo duas vezes.
+- **As regras da API foram respeitadas, não contornadas**: a consulta não
+  pode ser criada no passado (é criada e depois movida), o registo nasce no
+  estado inicial e avança pela rota que manda nessa transição, o physician
+  que assina uma prescrição tem de ser um médico — e a palavra-passe que a
+  clínica lhe pôs tem de ser trocada no primeiro acesso, como qualquer pessoa
+  faria.
+- **O método de prontidão para produção** (`production-readiness.py`) verifica
+  seis grupos — a instalação, os segredos, as configurações da clínica, as
+  integrações, a integridade dos dados (órfãos, valores impossíveis,
+  duplicados, estados terminais sem histórico) e os fluxos (o dia de um
+  paciente a sério, o portal, as tarefas agendadas, a cópia de segurança) —
+  e dá a cada verificação um PASS, WARN ou FAIL, com um inventário do que há
+  em cada tabela e um código de saída que pode parar um pipeline.
+- **Um defeito encontrado pela camada de dados**: a recepção de uma encomenda
+  de compra com nota rebentava com 500 ("s.trim is not a function") — o
+  corpo era aparado em vez da nota. Corrigido na 3.7.4, com teste de
+  regressão (vermelho-verde verificado).
+- Evidência saneada:
+  [2026-12-07-demo-dataset-and-production-readiness.json](evidence/2026-12-07-demo-dataset-and-production-readiness.json).
+
 ## 1.20.0 — 2026-12-07
 
 A validação foi levada até ao fim: a instalação no host foi percorrida com um
