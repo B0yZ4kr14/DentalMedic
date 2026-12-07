@@ -2,6 +2,31 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.29.0 — 2026-12-07
+
+O inventário dizia **qual** registo se tinha perdido; agora diz também **o que
+ele era**. Sem alteração de esquema e sem migração de dados.
+
+- **`db-inventory.py` aceita `--snapshot`** e lê o `database.sql` do dump em
+  vez da base viva. O inventário do snapshot tem a mesma forma do de sempre —
+  a contagem de cada tabela e o identificador de cada registo — e, por cima,
+  uma **etiqueta** que uma pessoa reconhece: o número da factura, o nome do
+  paciente, o código do artigo. Ler o dump não toca em nada e é mais rápido
+  do que contar a base viva, porque não há uma consulta por tabela.
+- **`db-inventory-compare.py` aceita `--snapshot-inventory`**, e o registo
+  perdido passa a ser nomeado por inteiro:
+  `cmxbv1xuq000001o3e6u33276 · PAT202600001 · Mariana · Exemplo`.
+- **As etiquetas vêm de uma lista curada** das colunas que carregam a chave de
+  negócio de cada tabela. As tabelas sem chave natural ficam com o
+  identificador só, em vez de uma coluna escolhida ao acaso.
+- **Uma coluna com ar de segredo nunca é etiqueta**, independentemente do que
+  a lista diga: `password`, `token`, `secret`, `hash`, `otp` e afins ficam de
+  fora. Verificado contra o dump real do host: 178 valores sensíveis no dump,
+  **zero** no inventário, e a tabela cuja única chave é um token não aparece.
+- **O RUNBOOK documenta o caminho**, com o que ele custa (o ficheiro leva
+  nomes de pacientes e de colaboradores) e o que ele não faz (não despeja
+  segredos).
+
 ## 1.28.0 — 2026-12-07
 
 A release 3.7.8 — a que dá ao inventário a capacidade de **nomear** os

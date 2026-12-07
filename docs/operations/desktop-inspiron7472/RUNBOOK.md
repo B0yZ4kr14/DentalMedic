@@ -247,6 +247,54 @@ No esquema actual todas as chaves primárias são o `cuid()` do registo; o
 `token` do link de pagamento, por exemplo, é uma coluna à parte e nunca entra
 no inventário.
 
+### Dizer o que os registos perdidos eram
+
+O identificador diz **qual** o registo que se perdeu, mas não diz o que ele
+era. O snapshot diz: guarda a base de dados como estava antes da implantação,
+e por isso sabe o que era cada registo.
+
+O inventário do snapshot lê-se do `database.sql` do dump, sem tocar na base:
+
+```sh
+python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
+    --snapshot ~/.local/share/dentalmedic/backups/snapshot.bak.<hora> \
+    --output /tmp/snapshot.json --label snapshot-<versão>
+```
+
+E a comparação aponta-se a esse inventário:
+
+```sh
+python3 docs/operations/desktop-inspiron7472/db-inventory-compare.py \
+    --before /tmp/db-inventory-before.json --after /tmp/db-inventory-after.json \
+    --snapshot-inventory /tmp/snapshot.json
+```
+
+O que muda no relatório:
+
+```
+LOST — this is a loss of data:
+  Patient                            32 -> 31
+      the record that is gone:
+      cmxbv1xuq000001o3e6u33276  ·  PAT202600001 · Mariana · Exemplo
+```
+
+As etiquetas vêm de uma lista curada das colunas que carregam a chave de
+negócio de cada tabela (o número da factura, o nome do paciente, o código do
+artigo). As tabelas que não têm chave natural ficam com o identificador
+sozinho.
+
+Três coisas a saber:
+
+- **O ficheiro leva nomes de pacientes e de colaboradores.** É o que faz a
+  etiqueta valer a pena — mas o ficheiro merece o mesmo cuidado que a base
+  de onde saiu.
+- **Uma coluna com ar de segredo nunca é etiqueta**, mesmo que a lista a
+  mencione: `password`, `token`, `secret`, `hash`, `otp` e afins estão de
+  fora. Verificado contra o dump real: 178 valores sensíveis no dump, **zero**
+  no inventário, e a tabela `VerificationToken` não aparece.
+- **A leitura do dump não toca na base.** Só lê o ficheiro — e é mais rápida
+  do que contar a base viva, porque não há uma consulta por tabela.
+
 Cuidados que já custaram tempo:
 
 - **O snapshot é um comando à parte.** Snapshot e implantação partilham o

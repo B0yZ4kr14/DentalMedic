@@ -39,16 +39,127 @@ Two things to know about it:
 
 The identifiers are read with `JSON_ARRAYAGG`, so a value that carries a
 quote or a newline comes out properly escaped.
+
+--snapshot — what the lost records were
+--------------------------------------
+The identifier says *which* record is gone; it does not say what it was.
+The snapshot does: it holds the database as it was before the deployment, so
+it can say "the record that is gone was the patient Mariana Exemplo, the
+invoice INV-202612-0016".
+
+    python3 db-inventory.py --snapshot ~/.local/share/dentalmedic/backups/snapshot.bak.20261207-145415 \
+                            --output /tmp/snapshot.json --label snapshot-3.7.8
+
+The script reads `database.sql` of the snapshot — the dump of `mysqldump` —
+and builds the same inventory out of it: the count of every table, the
+identifier of every record and, on top of that, a **label** that a person can
+recognise. The labels come from a curated list of the columns that carry the
+business key of each table (the number of the invoice, the name of the
+patient, the code of the article); the tables that have no such column are
+left with the identifier alone.
+
+The labels carry the names of the patients and of the staff. The file they go
+to deserves the same care as the database it came from.
+
+A column whose name smells of a secret — password, token, secret, hash, otp
+— is never used as a label, whatever the list says.
 """
 
 import argparse
+import gzip
 import json
 import os
+import re
 import subprocess
 import sys
 
 ENV_FILE = os.path.expanduser("~/.config/dentalmedic/db.env")
 CONTAINER = "dentalmedic-mysql-1"
+
+# The columns that carry the business key of a table — the ones a person would
+# recognise. A table that is not here has no natural name, and is left with
+# the identifier alone.
+LABEL_COLUMNS = {
+    "Hospital": ("name",),
+    "User": ("name", "email"),
+    "Staff": ("employeeId", "firstName", "lastName"),
+    "Patient": ("patientId", "firstName", "lastName"),
+    "Invoice": ("invoiceNo",),
+    "InvoiceItem": ("description",),
+    "Appointment": ("appointmentNo",),
+    "Treatment": ("treatmentNo",),
+    "TreatmentPlan": ("planNumber", "title"),
+    "TreatmentPlanItem": ("toothNumbers",),
+    "Prescription": ("prescriptionNo",),
+    "PrescriptionMedication": ("medicationName", "dosage"),
+    "DentalChartEntry": ("toothNotation",),
+    "LabOrder": ("orderNumber",),
+    "LabOrderDocument": ("fileName", "documentType"),
+    "PurchaseOrder": ("orderNumber",),
+    "Payment": ("paymentNo",),
+    "MembershipPlan": ("name",),
+    "Device": ("name",),
+    "InventoryItem": ("sku", "name"),
+    "InventoryCategory": ("name",),
+    "InventoryBatch": ("batchNumber",),
+    "StockTransaction": ("batchNumber", "referenceType"),
+    "Supplier": ("code", "name"),
+    "SupplierItem": ("supplierSku",),
+    "LabVendor": ("code", "name"),
+    "Medication": ("name",),
+    "Holiday": ("name",),
+    "CommunicationTemplate": ("name",),
+    "BulkCommunication": ("name",),
+    "MarketingAutomation": ("name",),
+    "InsuranceClaim": ("claimNumber",),
+    "InsuranceProviderMaster": ("name", "code"),
+    "PreAuthorization": ("authNumber",),
+    "PatientInsurance": ("policyNumber",),
+    "Referral": ("referralCode", "referredName"),
+    "LoyaltyTransaction": ("type",),
+    "Instrument": ("name", "serialNumber"),
+    "SterilizationLog": ("method",),
+    "FormTemplate": ("name",),
+    "Survey": ("title",),
+    "Document": ("fileName", "description"),
+    "StaffDocument": ("fileName", "documentType"),
+    "Notification": ("title",),
+    "AIInsight": ("title",),
+    "AISkillExecution": ("skill",),
+    "AuditLog": ("action", "entityType"),
+    "Setting": ("key",),
+    "StaffInvite": ("name", "email"),
+    "DataImportJob": ("fileName", "entityType"),
+    "VideoConsultation": ("roomName",),
+    "CalendarIntegration": ("provider",),
+    "PushDevice": ("deviceName",),
+    "PatientCommunicationPreference": ("preferredLanguage",),
+    "Subscription": ("paymentProvider",),
+    "SubscriptionPayment": ("paymentMethod",),
+    "EmailLog": ("subject",),
+}
+
+# A column whose name smells of a secret is never used as a label.
+SENSITIVE = (
+    "password",
+    "token",
+    "secret",
+    "hash",
+    "salt",
+    "otp",
+    "apikey",
+    "accesskey",
+    "privatekey",
+    "credential",
+)
+
+
+def is_sensitive(column):
+    name = column.lower()
+    return any(word in name for word in SENSITIVE)
+
+
+# --- the live database ------------------------------------------------------
 
 
 def read_env(path):
@@ -132,6 +243,268 @@ def read_identifiers(env, table, columns):
         raise SystemExit("cannot read the identifiers of %s" % table)
 
 
+# --- the dump of a snapshot -------------------------------------------------
+
+ESCAPES = {
+    "0": "\0",
+    "'": "'",
+    '"': '"',
+    "b": "\b",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "Z": "\x1a",
+    "\\": "\\",
+}
+
+
+def field_value(chars, quoted):
+    """The value of a field: None for an unquoted NULL, the text otherwise."""
+    if not quoted:
+        text = "".join(chars)
+        return None if text.upper() == "NULL" else text
+    return "".join(chars)
+
+
+def parse_tuples(text, start):
+    """Reads the tuples of an INSERT statement. Returns the rows and where it ended."""
+    rows = []
+    row = []
+    chars = []
+    quoted = False
+    in_string = False
+    escaped = False
+    depth = 0
+    index = start
+    size = len(text)
+
+    while index < size:
+        char = text[index]
+
+        if in_string:
+            if escaped:
+                chars.append(ESCAPES.get(char, char))
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == "'":
+                in_string = False
+            else:
+                chars.append(char)
+            index += 1
+            continue
+
+        if char == "'":
+            in_string = True
+            quoted = True
+            index += 1
+            continue
+
+        if char == "(":
+            depth += 1
+            if depth == 1:
+                chars = []
+                quoted = False
+            else:
+                chars.append(char)
+            index += 1
+            continue
+
+        if char == ")":
+            depth -= 1
+            if depth == 0:
+                row.append(field_value(chars, quoted))
+                rows.append(row)
+                row = []
+                chars = []
+                quoted = False
+            else:
+                chars.append(char)
+            index += 1
+            continue
+
+        if char == "," and depth == 1:
+            row.append(field_value(chars, quoted))
+            chars = []
+            quoted = False
+            index += 1
+            continue
+
+        if char == ";" and depth == 0:
+            break
+
+        if depth > 0 and not quoted:
+            chars.append(char)
+        index += 1
+
+    return rows, index
+
+
+def find_closing_paren(text, start):
+    """The index of the parenthesis that closes the one at `start`, quotes and all."""
+    index = start
+    size = len(text)
+    depth = 0
+    in_string = False
+    escaped = False
+    while index < size:
+        char = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == "'":
+                in_string = False
+        elif char == "'":
+            in_string = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+        index += 1
+    return -1
+
+
+def parse_dump(text):
+    """The tables of a mysqldump: their columns, their primary key and their rows."""
+    tables = {}
+
+    index = 0
+    while True:
+        found = text.find("CREATE TABLE `", index)
+        if found < 0:
+            break
+        name_end = text.find("`", found + len("CREATE TABLE `"))
+        name = text[found + len("CREATE TABLE `") : name_end]
+        body_start = text.find("(", name_end)
+        body_end = find_closing_paren(text, body_start)
+        if body_start < 0 or body_end < 0:
+            break
+
+        columns = []
+        primary_key = []
+        for line in text[body_start + 1 : body_end].split("\n"):
+            line = line.strip()
+            column = re.match(r"^`([^`]+)`\s+[A-Za-z]", line)
+            if column:
+                columns.append(column.group(1))
+                continue
+            key = re.match(r"^PRIMARY KEY\s*\((.+)\)", line, re.IGNORECASE)
+            if key:
+                primary_key = [part.strip().strip("`") for part in key.group(1).split(",")]
+
+        tables[name] = {"columns": columns, "primary_key": primary_key, "rows": []}
+        index = body_end
+
+    index = 0
+    while True:
+        found = text.find("INSERT INTO `", index)
+        if found < 0:
+            break
+        name_end = text.find("`", found + len("INSERT INTO `"))
+        name = text[found + len("INSERT INTO `") : name_end]
+        values = text.find("VALUES", name_end)
+        if values < 0:
+            break
+        rows, index = parse_tuples(text, values + len("VALUES"))
+        if name in tables:
+            tables[name]["rows"].extend(rows)
+
+    return tables
+
+
+def label_of(row, columns, label_columns):
+    """The label of a row: the business key, joined, or None when there is none."""
+    if not label_columns:
+        return None
+    parts = []
+    for column in label_columns:
+        if column not in columns:
+            continue
+        value = row[columns.index(column)]
+        if value is None:
+            continue
+        value = str(value).strip()
+        if value:
+            parts.append(value)
+    return " · ".join(parts) if parts else None
+
+
+def inventory_of_snapshot(directory):
+    """The inventory of the database a snapshot holds."""
+    dump_path = os.path.join(directory, "database.sql")
+    if not os.path.exists(dump_path):
+        raise SystemExit("the snapshot has no database.sql: %s" % directory)
+
+    opener = gzip.open if dump_path.endswith(".gz") else open
+    with opener(dump_path, "rt", encoding="utf-8", errors="replace") as handle:
+        text = handle.read()
+
+    tables = parse_dump(text)
+
+    counts = {}
+    identifiers = {}
+    labels = {}
+    without_key = []
+
+    for name, table in tables.items():
+        rows = table["rows"]
+        counts[name] = len(rows)
+        columns = table["columns"]
+        primary_key = table["primary_key"]
+
+        if not primary_key:
+            without_key.append(name)
+            continue
+
+        wanted = [column for column in primary_key if column in columns]
+        if not wanted:
+            without_key.append(name)
+            continue
+
+        keys = []
+        table_labels = {}
+        label_columns = [
+            column
+            for column in LABEL_COLUMNS.get(name, ())
+            if column in columns and not is_sensitive(column)
+        ]
+        for row in rows:
+            values = [row[columns.index(column)] for column in wanted]
+            keys.append(values[0] if len(values) == 1 else values)
+            label = label_of(row, columns, label_columns)
+            if label:
+                table_labels[key_of(values)] = label
+        identifiers[name] = keys
+        if table_labels:
+            labels[name] = table_labels
+
+    database = ""
+    match = re.search(r"-- Database:\s*(\S+)", text)
+    if match:
+        database = match.group(1)
+
+    return {
+        "database": database,
+        "tables": len(counts),
+        "rows_total": sum(counts.values()),
+        "counts": dict(sorted(counts.items())),
+        "identifiers": {table: identifiers[table] for table in sorted(identifiers)},
+        "labels": {table: labels[table] for table in sorted(labels)},
+        "tables_without_primary_key": sorted(without_key),
+    }
+
+
+def key_of(value):
+    """The key of a row identity: the value itself, or the parts joined."""
+    if isinstance(value, (list, tuple)):
+        return "|".join(str(part) for part in value)
+    return str(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Inventory of the database of the host.")
     parser.add_argument("--output", required=True, help="where the JSON is written")
@@ -141,58 +514,75 @@ def main():
         action="store_true",
         help="also record the primary key of every row, so that a lost record can be named",
     )
+    parser.add_argument(
+        "--snapshot",
+        metavar="DIRECTORY",
+        help="read the database.sql of a snapshot instead of the live database",
+    )
     parser.add_argument("--env-file", default=ENV_FILE, help="where the credentials are")
     args = parser.parse_args()
 
-    env = read_env(args.env_file)
-    for key in ("MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE"):
-        if key not in env:
-            raise SystemExit("%s is missing in %s" % (key, args.env_file))
+    if args.snapshot:
+        inventory = inventory_of_snapshot(args.snapshot)
+        inventory["source"] = "snapshot"
+        inventory["snapshot_path"] = os.path.abspath(args.snapshot)
+    else:
+        env = read_env(args.env_file)
+        for key in ("MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE"):
+            if key not in env:
+                raise SystemExit("%s is missing in %s" % (key, args.env_file))
 
-    tables = [line.strip() for line in mysql(env, "SHOW TABLES").splitlines() if line.strip()]
-    if not tables:
-        raise SystemExit("the database has no tables")
+        tables = [line.strip() for line in mysql(env, "SHOW TABLES").splitlines() if line.strip()]
+        if not tables:
+            raise SystemExit("the database has no tables")
 
-    keys = primary_keys(env) if args.ids else {}
-    without_key = sorted(table for table in tables if table not in keys)
+        keys = primary_keys(env) if args.ids else {}
+        without_key = sorted(table for table in tables if table not in keys)
 
-    counts = {}
-    identifiers = {}
-    for table in tables:
-        columns = keys.get(table)
-        if columns:
-            rows = read_identifiers(env, table, columns)
-            identifiers[table] = rows
-            # The primary key cannot be NULL, so the array holds every row.
-            counts[table] = len(rows)
-        else:
-            counts[table] = count_rows(env, table)
+        counts = {}
+        identifiers = {}
+        for table in tables:
+            columns = keys.get(table)
+            if columns:
+                rows = read_identifiers(env, table, columns)
+                identifiers[table] = rows
+                # The primary key cannot be NULL, so the array holds every row.
+                counts[table] = len(rows)
+            else:
+                counts[table] = count_rows(env, table)
 
-    inventory = {
-        "label": args.label,
-        "database": env["MYSQL_DATABASE"],
-        "tables": len(counts),
-        "rows_total": sum(counts.values()),
-        "counts": dict(sorted(counts.items())),
-    }
-
-    if args.ids:
-        inventory["identifiers_recorded"] = True
-        inventory["primary_keys"] = {table: keys[table] for table in sorted(keys)}
-        inventory["tables_without_primary_key"] = without_key
-        inventory["identifiers"] = {
-            table: identifiers[table] for table in sorted(identifiers)
+        inventory = {
+            "source": "live",
+            "database": env["MYSQL_DATABASE"],
+            "tables": len(counts),
+            "rows_total": sum(counts.values()),
+            "counts": dict(sorted(counts.items())),
         }
+        if args.ids:
+            inventory["identifiers_recorded"] = True
+            inventory["primary_keys"] = {table: keys[table] for table in sorted(keys)}
+            inventory["tables_without_primary_key"] = without_key
+            inventory["identifiers"] = {table: identifiers[table] for table in sorted(identifiers)}
+
+    inventory["label"] = args.label
 
     with open(args.output, "w", encoding="utf-8") as handle:
         json.dump(inventory, handle, ensure_ascii=False, indent=2, sort_keys=True)
         handle.write("\n")
 
-    print("%d tables, %d records -> %s" % (inventory["tables"], inventory["rows_total"], args.output))
-    if args.ids:
+    print(
+        "%d tables, %d records -> %s"
+        % (inventory["tables"], inventory["rows_total"], args.output)
+    )
+    if args.snapshot:
+        print(
+            "labels of %d tables; %d table(s) without a primary key were not dumped"
+            % (len(inventory["labels"]), len(inventory["tables_without_primary_key"]))
+        )
+    elif args.ids:
         print(
             "identifiers of %d tables recorded; %d table(s) without a primary key were not dumped"
-            % (len(identifiers), len(without_key))
+            % (len(inventory["identifiers"]), len(inventory["tables_without_primary_key"]))
         )
     return 0
 
