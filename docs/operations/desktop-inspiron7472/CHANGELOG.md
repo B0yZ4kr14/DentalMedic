@@ -2,6 +2,39 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.28.0 — 2026-12-07
+
+A release 3.7.8 — a que dá ao inventário a capacidade de **nomear** os
+registos perdidos — foi implantada no host, e foi a primeira implantação
+medida com os identificadores de cada registo. Sem alteração de esquema e sem
+migração de dados.
+
+- **O inventário antes e depois saiu com `--ids`**, do alvo, pelo caminho do
+  RUNBOOK: 86 tabelas, 1818 registos, os identificadores de 85 tabelas — 72 KB
+  de ficheiro. A tabela sem chave primária (`VerificationToken`) não foi
+  despejada: a contagem foi tirada e o nome ficou em
+  `tables_without_primary_key`.
+- **Os dados não se mexeram:** 86 tabelas e 1818 registos antes, 86 tabelas e
+  1818 registos depois, diferença zero, com os **1818 identificadores**
+  comparados um a um. A clínica continua a ser a E. Smith Odontologia, com os
+  32 pacientes fictícios, os 36 procedimentos de exemplo, as 64 consultas e as
+  145 entradas de odontograma; as 13 migrações não mudaram.
+- **A nomeação foi exercitada sobre os identificadores reais, sem mexer na
+  base:** alterou-se uma cópia do inventário na estação de suporte para
+  retirar um paciente, uma fatura e uma entrada de odontograma, e a
+  comparação nomeou os três registos e saiu com código 1. Os dois primeiros
+  identificadores foram depois procurados na base, onde resolvem para
+  exactamente esses registos — «Mariana Exemplo» e a fatura `INV-202612-0016`.
+- **O snapshot primeiro e a implantação depois**, em comandos separados:
+  `snapshot.bak.20261207-145415`, verificado nos cinco ficheiros. O manifesto
+  confirma 974 ficheiros em `b4b03eba1c6b`, com a imagem
+  `dentalmedic-local:source-b4b03eba1c6b`; a imagem da 3.7.7 ficou em disco
+  para reversão.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência saneada:
+  [2026-12-07-release-378-deploy.json](evidence/2026-12-07-release-378-deploy.json).
+
 ## 1.27.0 — 2026-12-07
 
 O inventário sabia dizer **quantos** registos uma tabela tinha perdido, mas não
