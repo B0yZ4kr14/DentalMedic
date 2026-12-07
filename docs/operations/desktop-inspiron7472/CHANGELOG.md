@@ -2,6 +2,86 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.18.0 — 2026-12-07
+
+A interface inteira foi percorrida, página a página, num browser contra a build
+de produção: cada página foi aberta e ficou registado o que foi escrito na
+consola e na rede. Depois, cada configuração da clínica foi alterada como um
+administrador a altera, e a interface foi olhada outra vez para se ver se a
+alteração aparecia. O odontograma e o cadastro do paciente foram levados
+pelo ecrã, do formulário ao registo e de volta. **Cinco defeitos saíram
+desse trabalho e estão fechados.** Sem alteração de esquema e sem migração de
+dados.
+
+- **A varredura das 118 páginas:** as rotas são lidas do directório `app/`, de
+  modo que o percurso segue o código e não uma lista mantida à mão, e os
+  segmentos dinâmicos são preenchidos com identificadores reais tirados da
+  API. Os registos que a semente não cria — um tratamento, um plano, uma
+  prescrição, uma participação de seguro, um plano de pagamento, uma
+  teleconsulta, um modelo de formulário — são criados pela API pública
+  primeiro, para que nenhuma página de detalhe seja vista apenas vazia. O
+  portal do paciente é alcançado com um token de sessão assinado com o
+  segredo do servidor, o mesmo que o código por SMS produziria, porque uma
+  build de produção não devolve o código. **118 de 118 páginas, zero páginas
+  saltadas, zero erros de consola, zero excepções, zero pedidos falhados,
+  zero respostas 400 ou piores.** A primeira varredura encontrou cinco páginas
+  com algo na consola; depois de fechados os defeitos, a mesma varredura não
+  encontrou nada.
+- **As 13 configurações da clínica, uma por uma:** idioma (a interface fica
+  na língua e o atributo `lang` acompanha), moeda (€, R$, ₹ nos valores do
+  painel), país (a lista de regiões segue o país da clínica), fuso horário (a
+  mesma entrada de auditoria lê 07:50 em Kolkata e 11:20 em São Paulo),
+  horário de funcionamento (com a clínica aberta das 10:00 às 12:00, os
+  lugares de uma segunda caem nessa janela e o domingo não tem nenhum),
+  feriados (o feriado aparece em Configurações → Consultas e o dia não tem
+  lugares), catálogo de procedimentos (o procedimento criado aparece na
+  lista e no formulário de um novo tratamento), interruptor do portal do
+  paciente (desligado responde 403, ligado responde) e tema (o escuro é
+  aplicado e sobrevive a um recarregamento).
+- **O odontograma e o cadastro, 13 verificações:** o separador abre, 32 dentes
+  permanentes são desenhados, a legenda traz as 14 condições, o resumo e o
+  índice DMFT estão lá, o selector de notação renumera (16 em FDI, 3 em
+  Universal, UR-6 em Palmer), o diálogo oferece as cinco faces, e um dente
+  marcado como cárie é pintado, contado no DMFT e continua lá depois de um
+  recarregamento. O formulário do cadastro tem todos os campos e os dois
+  `select` encontram-se pelo nome acessível, o registo é criado com o que
+  lhe foi dado, a lista e a sua pesquisa encontram-no, o caderno tem os seus
+  seis separadores e o formulário de edição carrega o registo e guarda a
+  alteração. **Consola limpa durante tudo.**
+- **O filtro de datas dos pagamentos:** os dois campos de data começavam no
+  valor `all`, que não é uma data. O browser rejeitava o valor e escrevia na
+  consola que não conforme o formato exigido, e o filtro mandava `all` para
+  a API como se fosse uma data. Passam a começar vazios, que quer dizer sem
+  filtro, e levam o nome do campo para quem não o vê.
+- **Duas strings em falta:** a ligação de volta ao inventário das categorias
+  e das encomendas pedia uma string que não estava em nenhum dos quatro
+  catálogos, e a consola carregava um MISSING_MESSAGE nas duas páginas. A
+  string foi acrescentada aos quatro catálogos, sem reordenar uma única chave.
+- **O caderno do paciente e a página de segurança:** sem um provedor de IA — o
+  padrão de uma instalação auto-hospedada — o painel do resumo do paciente e
+  o da análise de auditoria chamavam um endpoint que só pode responder 503, e
+  o browser escrevia a falha na consola em cada visita. Os painéis perguntam
+  primeiro se há provedor configurado, e não estão lá quando não há. A
+  detecção de pacientes duplicados, que consulta a base de dados antes de
+  perguntar ao modelo, passa a pontuar os candidatos sozinho sem provedor, de
+  modo que a funcionalidade continua a funcionar numa instalação de origem.
+- **O fuso horário da clínica:** era guardado e usado para o calendário, mas a
+  interface formatava as horas com a zona regional da língua — uma clínica em
+  São Paulo com a interface em inglês via as consultas na zona da Índia. O
+  fuso da clínica viaja agora com a língua em cada pedido e chega a todos os
+  formatadores.
+- **O país da clínica:** era guardado, mas os formulários do paciente, do
+  funcionário e do fornecedor de laboratório tiravam o país da língua, e a
+  lista de regiões não acompanhava a clínica. O país da clínica chega agora
+  a esses formulários.
+- **Três scripts ficam na árvore**, junto do runbook: a varredura das
+  páginas, os cenários das configurações e a verificação do odontograma e do
+  cadastro. Leem as rotas do código, criam o que a semente não cria e repõem
+  as configurações no fim; servem para correr outra vez depois de uma
+  mudança que toque na interface.
+- Evidência saneada:
+  [2026-12-07-frontend-walk-settings-chart-and-registration.json](evidence/2026-12-07-frontend-walk-settings-chart-and-registration.json).
+
 ## 1.17.0 — 2026-12-07
 
 O cadastro do cliente e o odontograma foram validados de ponta a ponta com um
