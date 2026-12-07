@@ -58,6 +58,17 @@ const mockPrismaClient = {
     count: vi.fn(),
   },
 
+  // MedicalHistory (the clinical record of a patient)
+  medicalHistory: {
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    upsert: vi.fn(),
+    delete: vi.fn(),
+  },
+
   // Appointment
   appointment: {
     findUnique: vi.fn(),
@@ -687,8 +698,10 @@ const mockPrismaClient = {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
     findMany: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
+    // The bulk message route records the campaign and closes it afterwards,
+    // so the row it gets back has to carry an id.
+    create: vi.fn(async () => ({ id: 'bc1' })),
+    update: vi.fn(async () => ({})),
     delete: vi.fn(),
     count: vi.fn(),
   },

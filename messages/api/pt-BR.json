@@ -582,5 +582,9 @@
   "templateId is required": "O campo templateId é obrigatório.",
   "token, orderId, paymentId are required": "Os campos token, orderId e paymentId são obrigatórios.",
   "The clinic is closed on this day": "A clínica está fechada nessa data.",
-  "Email is disabled on this installation": "O e-mail está desativado nesta instalação"
+  "Email is disabled on this installation": "O e-mail está desativado nesta instalação",
+  "The medical history is not valid": "O histórico médico não é válido",
+  "The clock times must be a date and a time": "As horas de entrada e de saída têm de ser uma data com hora",
+  "Failed to get the communication preferences": "Falha ao obter as preferências de comunicação",
+  "Failed to save the communication preferences": "Falha ao guardar as preferências de comunicação"
 }

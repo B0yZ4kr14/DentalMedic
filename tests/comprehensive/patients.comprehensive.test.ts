@@ -357,8 +357,9 @@ describe('Patients API - Comprehensive Tests', () => {
         id: '1',
         patientId: 'PAT202500001',
         medicalHistory: {
-          allergies: 'Penicillin',
-          conditions: 'Diabetes',
+          hasAllergies: true,
+          drugAllergies: 'Penicillin',
+          hasDiabetes: true,
         },
       })
 
@@ -369,22 +370,26 @@ describe('Patients API - Comprehensive Tests', () => {
           lastName: 'Doe',
           phone: '9876543210',
           medicalHistory: {
-            allergies: 'Penicillin',
-            conditions: 'Diabetes',
+            hasAllergies: true,
+            drugAllergies: 'Penicillin',
+            hasDiabetes: true,
           },
         }),
       })
       const response = await POST(request)
 
       expect(response.status).toBe(201)
+      // The record is written with the fields the model has: the values used
+      // to be handed over as they came, which failed the whole creation.
       expect(mockPrisma.patient.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             medicalHistory: {
-              create: {
-                allergies: 'Penicillin',
-                conditions: 'Diabetes',
-              },
+              create: expect.objectContaining({
+                hasAllergies: true,
+                drugAllergies: 'Penicillin',
+                hasDiabetes: true,
+              }),
             },
           }),
         })

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole, checkPatientLimit } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { medicalHistoryData, parseMedicalHistory } from '@/lib/medical-history'
 
 // Generate unique patient ID for the hospital
 async function generatePatientId(hospitalId: string): Promise<string> {
@@ -175,6 +176,19 @@ export async function POST(request: NextRequest) {
     // Generate patient ID for this hospital
     const patientId = await generatePatientId(hospitalId)
 
+    // The medical history is optional and comes either as an object with the
+    // clinical fields or as the text of the notes. It is validated here: an
+    // unvalidated value reaches Prisma as-is and fails the whole creation.
+    let history
+    try {
+      history = parseMedicalHistory(medicalHistory)
+    } catch (error) {
+      return NextResponse.json(
+        { error: await translateError('The medical history is not valid'), details: `${error}` },
+        { status: 400 }
+      )
+    }
+
     // Create patient with medical history
     const patient = await prisma.patient.create({
       data: {
@@ -199,11 +213,7 @@ export async function POST(request: NextRequest) {
         emergencyContactPhone,
         emergencyContactRelation,
         hospitalId,
-        medicalHistory: medicalHistory
-          ? {
-              create: medicalHistory,
-            }
-          : undefined,
+        medicalHistory: history ? { create: medicalHistoryData(history) } : undefined,
       },
       include: {
         medicalHistory: true,

@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { medicalHistoryData, parseMedicalHistory } from '@/lib/medical-history'
 
 // GET /api/patients/[id] - Get a specific patient with all details
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -139,7 +140,24 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       emergencyContactName,
       emergencyContactPhone,
       emergencyContactRelation,
+      medicalHistory,
     } = body
+
+    // The medical history is a record of its own: it is written here so a
+    // patient's clinical facts can be corrected at any time. Without this the
+    // facts the appointment page and the risk analysis read could never be
+    // recorded or changed.
+    let history
+    if (medicalHistory !== undefined) {
+      try {
+        history = parseMedicalHistory(medicalHistory)
+      } catch (error) {
+        return NextResponse.json(
+          { error: await translateError('The medical history is not valid'), details: `${error}` },
+          { status: 400 }
+        )
+      }
+    }
 
     const patient = await prisma.patient.update({
       where: { id },
@@ -166,9 +184,22 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       },
     })
 
+    if (history) {
+      await prisma.medicalHistory.upsert({
+        where: { patientId: id },
+        create: { ...medicalHistoryData(history), patientId: id },
+        update: medicalHistoryData(history),
+      })
+    }
+
+    const updated = await prisma.patient.findUnique({
+      where: { id },
+      include: { medicalHistory: true },
+    })
+
     return NextResponse.json({
       success: true,
-      patient,
+      patient: updated ?? patient,
     })
   } catch (error: any) {
     logger.error({ err: error }, 'Error updating patient:')

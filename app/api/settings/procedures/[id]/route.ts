@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { zodErrorResponse } from '@/lib/api-validation'
 import { requireAuthAndRole } from '@/lib/api-helpers'
+
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
@@ -117,6 +119,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       message: 'Procedure updated successfully',
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Update procedure error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to update procedure') },

@@ -46,6 +46,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useToast } from '@/hooks/use-toast'
+import { CommunicationPreferencesCard } from '@/components/patients/communication-preferences-card'
 import { useConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   ArrowLeft,
@@ -744,6 +745,8 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
                 })()}
               </CardContent>
             </Card>
+
+            <CommunicationPreferencesCard patientId={patient.id} />
           </div>
         </TabsContent>
 

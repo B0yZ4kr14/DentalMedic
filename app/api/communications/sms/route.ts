@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { zodErrorResponse } from '@/lib/api-validation'
 import { requireAuthAndRole } from '@/lib/api-helpers'
+
 import { smsService } from '@/lib/services/sms.service'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
@@ -51,6 +53,9 @@ export async function POST(req: NextRequest) {
       message: data.scheduledFor ? 'SMS scheduled successfully' : 'SMS sent successfully',
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'SMS send error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to send SMS') },
@@ -93,6 +98,9 @@ export async function GET(req: NextRequest) {
       count: history.length,
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Get SMS history error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to get SMS history') },

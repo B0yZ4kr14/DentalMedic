@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { zodErrorResponse } from '@/lib/api-validation'
 import prisma from '@/lib/prisma'
 import { requireAuthAndRole } from '@/lib/api-helpers'
+
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -96,6 +98,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       message: 'Thank you for your feedback!',
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Submit survey response error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to submit response') },
