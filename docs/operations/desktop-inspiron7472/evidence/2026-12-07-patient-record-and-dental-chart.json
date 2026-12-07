@@ -1,5 +1,13 @@
 {
   "date": "2026-12-07",
+  "release": {
+    "version": "3.7.1",
+    "tag": "v3.7.1",
+    "commit": "15f080864654679d752fea366aa9c5c3c8b88cea",
+    "image": "dentalmedic-local:source-15f080864654"
+  },
+  "schema_change": false,
+  "data_migration": false,
   "scope": "The registration of a patient and the dental chart were validated with a fictitious patient, from both ends: against the installation on the host, which drives the API the interface uses, and against the application itself, with a browser. Two defects came out of that validation and are closed here. Sanitised: no secret values, no tokens, no real patient records.",
   "what_was_validated": {
     "the_registration": "Every field of the form is written and read back: name, birth date, age, gender, blood group, phone, alternate phone, email, address, city, state, pincode, aadhar number, occupation, who referred, the emergency contact and the clinical record (allergies, diabetes, medication, notes). A registration with a phone number that already exists in the clinic is refused with 409.",
@@ -16,15 +24,17 @@
   "regression_guards": [
     "tests/unit/labelled-form-controls.test.ts",
     "tests/unit/dental-tooth-shapes.test.ts — the regions of a view never overlap",
-    "tests/e2e/patient-record-and-dental-chart.spec.ts"
+    "tests/e2e/patient-record-and-dental-chart.spec.ts",
+    "tests/e2e/patients-crud.spec.ts — the gender option is chosen by its own name, now that the label reaches the select"
   ],
   "verification": {
     "typecheck": "pass",
-    "lint": "pass",
+    "lint": "0 errors, 211 warnings (the baseline of the project)",
     "format": "pass",
-    "tests": "pass",
-    "build": "pass",
-    "end_to_end": "the new spec, on chromium, against a disposable MySQL and the production build: the registration with the whole form, the clinical record, the tooth marked and kept, and the finding still there when the page is opened again",
-    "walkthrough": "run against the installation on the host: the whole chain passed, the new steps included, and the throw-away clinic was removed with the database back to the counts it had before"
+    "tests": "4922 passed, 250 files",
+    "build": "pass, 323 routes",
+    "end_to_end": "the new spec, on chromium, against a disposable MySQL and the production build: 4 of 4 passed — the registration with the whole form, the clinical record, the tooth marked and kept, and the finding still drawn after the page is opened again. The neighbouring specs (patients, documents, insurance, dental chart, treatments) pass with it.",
+    "walkthrough": "run against 3.7.1 on the host: 204 routes and 118 pages found, 91 of 91 routes that answer a GET answered well, 118 of 118 pages opened without an error, the whole business chain passed — the registration with the whole form, the clinical record, the chart filled in and read back, the tooth marked as missing closing what was open on it — and the throw-away clinic was removed (142 rows in 52 tables) with the counts back exactly to the state before (Hospital 1, User 1, Staff 1, BaAccount 1, BaSession 2, AuditLog 18). One warning, known and configuration: the patient portal cannot send its OTP because no SMS gateway is configured.",
+    "the_demo_clinic_is_untouched": "The clinic of the installation keeps its own two patients and its ten chart entries, dated 2026-12-06: the walkthrough works on a clinic of its own and leaves nothing behind."
   }
 }
