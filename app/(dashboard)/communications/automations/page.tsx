@@ -144,11 +144,11 @@ export default function AutomationsPage() {
     setEditingId(auto.id)
     setFormName(auto.name)
     setFormTriggerType(auto.trigger.type)
-    setFormTriggerDays(String(auto.trigger.params.days || '0'))
+    setFormTriggerDays(String(auto.trigger.params?.days || '0'))
     setFormActionType(auto.action.type)
-    setFormTemplateId(auto.action.params.templateId || '')
-    setFormNotifTitle(auto.action.params.title || '')
-    setFormNotifMessage(auto.action.params.message || '')
+    setFormTemplateId(auto.action.params?.templateId || '')
+    setFormNotifTitle(auto.action.params?.title || '')
+    setFormNotifMessage(auto.action.params?.message || '')
     setShowDialog(true)
   }
 
@@ -261,7 +261,7 @@ export default function AutomationsPage() {
   const getTriggerLabel = (trigger: Automation['trigger']) => {
     const config = TRIGGER_TYPES.find((tt) => tt.value === trigger.type)
     if (!config) return trigger.type
-    return t(`trigger.${trigger.type}`, { days: trigger.params.days ?? 'X' })
+    return t(`trigger.${trigger.type}`, { days: trigger.params?.days ?? 'X' })
   }
 
   const getActionLabel = (action: Automation['action']) => {

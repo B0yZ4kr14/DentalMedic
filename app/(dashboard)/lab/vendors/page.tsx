@@ -77,7 +77,7 @@ interface LabVendor {
   pan: string
   specializations: string
   avgTurnaround: number
-  rating: number
+  rating: number | null
   paymentTerms: string
   creditLimit: number
   status: 'active' | 'inactive' | 'blocked'
@@ -190,7 +190,7 @@ export default function LabVendorsPage() {
         pan: vendor.pan || '',
         specializations: vendor.specializations || '',
         avgTurnaround: vendor.avgTurnaround,
-        rating: vendor.rating,
+        rating: vendor.rating ?? 0,
         paymentTerms: vendor.paymentTerms,
         creditLimit: vendor.creditLimit,
         status: vendor.status,
@@ -376,7 +376,7 @@ export default function LabVendorsPage() {
           <CardContent>
             <div className="text-2xl font-bold">
               {vendors.length > 0
-                ? (vendors.reduce((sum, v) => sum + v.rating, 0) / vendors.length).toFixed(1)
+                ? (vendors.reduce((sum, v) => sum + (v.rating ?? 0), 0) / vendors.length).toFixed(1)
                 : '0.0'}
             </div>
           </CardContent>
@@ -487,7 +487,7 @@ export default function LabVendorsPage() {
                       <TableCell>
                         <div className="flex items-center">
                           <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
-                          {vendor.rating.toFixed(1)}
+                          {(vendor.rating ?? 0).toFixed(1)}
                         </div>
                       </TableCell>
                       <TableCell>{getStatusBadge(vendor.status)}</TableCell>
