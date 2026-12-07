@@ -38,6 +38,10 @@
     "tests": "4874 passed, 245 files",
     "build": "pass",
     "audit_before": "81 reads and 122 writes marked without a clinic filter",
-    "audit_after": "76 reads and 120 writes marked without a clinic filter — the five reads and the two writes that were closed no longer appear"
+    "audit_after": "76 reads and 120 writes marked without a clinic filter — the five reads and the two writes that were closed no longer appear",
+    "host_validate_py": "PASS — source manifest 942 files, permissions, /api/health 200, /api/ready 200, /login 200, /signup 200, containers healthy, loopback binding and database not exposed, version 3.6.8 69c978734325",
+    "migration": "applied by the migrate service: the global unique on the token is gone and the pair (clinic, token) is unique; the migration is recorded as finished",
+    "walkthrough": "run against 3.6.8 on the host: 200 routes and 116 pages found, 90 of 90 routes that answer a GET answered well, 116 of 116 pages opened without an error, the whole business chain passed, and the throw-away clinic was removed (109 rows in 49 tables) with the counts back exactly to the state before (Hospital 1, User 1, Staff 1, BaAccount 1, BaSession 2, AuditLog 18). One warning, known and configuration: the patient portal cannot send its OTP because no SMS gateway is configured.",
+    "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261207-083533, SHA256SUMS checked"
   }
 }
