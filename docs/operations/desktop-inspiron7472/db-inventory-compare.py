@@ -23,6 +23,21 @@ records are gone, not only how many — the identifier of every record that
 was there before and is not there now, and the ones that appeared. Without
 the identifiers the comparison still reports the count and says where the
 identifiers come from.
+
+Saying what they were
+---------------------
+The identifier does not say what the record was. The snapshot does, and the
+inventory of the snapshot — built by `db-inventory.py --snapshot` — carries a
+label for each record (the number of the invoice, the name of the patient).
+Point the comparison at it and the lost records are named in full:
+
+    python3 db-inventory-compare.py --before before.json --after after.json \
+                                    --snapshot-inventory snapshot.json
+
+    LOST — this is a loss of data:
+      Patient                            32 -> 31
+          the record that is gone:
+          cmxbv1xuq000001o3e6u33276  ·  PAT202600001 · Mariana · Exemplo
 """
 
 import argparse
@@ -35,11 +50,11 @@ def load(path):
         return json.load(handle)
 
 
-def as_tuple(value):
-    """A row identity: a string for a single primary key, a tuple for a composite one."""
+def key_of(value):
+    """The key of a row identity: the value itself, or the parts joined."""
     if isinstance(value, (list, tuple)):
-        return tuple(str(part) for part in value)
-    return (str(value),)
+        return "|".join(str(part) for part in value)
+    return str(value)
 
 
 def identities(inventory, table):
@@ -47,22 +62,50 @@ def identities(inventory, table):
     recorded = inventory.get("identifiers")
     if not recorded or table not in recorded:
         return None
-    return [as_tuple(value) for value in recorded[table]]
+    return recorded[table]
 
 
-def show(values, limit):
-    """Prints the identifiers, up to a limit, and says how many were left out."""
+def labels_of(inventory):
+    """The labels of the records, by table and by identity."""
+    return inventory.get("labels") or {}
+
+
+def show(values, labels, limit):
+    """Prints the identifiers with their label, up to a limit."""
     shown = values[:limit]
     for value in shown:
-        print("      %s" % (" / ".join(value)))
+        key = key_of(value)
+        label = labels.get(key)
+        print("      %s%s" % (key, "  ·  %s" % label if label else ""))
     if len(values) > limit:
         print("      ... and %d more" % (len(values) - limit))
+
+
+def report(table, old_values, new_values, labels, limit):
+    """The records that are gone from a table, and the ones that appeared."""
+    new_keys = set(key_of(value) for value in new_values)
+    old_keys = set(key_of(value) for value in old_values)
+
+    missing = [value for value in old_values if key_of(value) not in new_keys]
+    if missing:
+        print("      %d record(s) are gone:" % len(missing) if len(missing) > 1 else "      the record that is gone:")
+        show(missing, labels, limit)
+
+    added = [value for value in new_values if key_of(value) not in old_keys]
+    if added:
+        print("      %d record(s) appeared:" % len(added) if len(added) > 1 else "      the record that appeared:")
+        show(added, labels, limit)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Compares two inventories of the database.")
     parser.add_argument("--before", required=True, help="the inventory taken before")
     parser.add_argument("--after", required=True, help="the inventory taken after")
+    parser.add_argument(
+        "--snapshot-inventory",
+        metavar="FILE",
+        help="the inventory of a snapshot, to say what the lost records were",
+    )
     parser.add_argument(
         "--max-ids",
         type=int,
@@ -73,6 +116,8 @@ def main():
 
     before = load(args.before)
     after = load(args.after)
+
+    snapshot = load(args.snapshot_inventory) if args.snapshot_inventory else None
 
     old_counts = before.get("counts", {})
     new_counts = after.get("counts", {})
@@ -109,18 +154,10 @@ def main():
                     "      the identities are unknown: take both inventories with --ids to name them"
                 )
                 continue
-            missing = [value for value in old_ids if value not in set(new_ids)]
-            if missing:
-                print(
-                    "      %d record(s) are gone:" % len(missing)
-                    if len(missing) > 1
-                    else "      the record that is gone:"
-                )
-                show(missing, args.max_ids)
-            added = [value for value in new_ids if value not in set(old_ids)]
-            if added:
-                print("      %d record(s) appeared:" % len(added) if len(added) > 1 else "      the record that appeared:")
-                show(added, args.max_ids)
+            labels = {}
+            if snapshot is not None:
+                labels = labels_of(snapshot).get(table, {})
+            report(table, old_ids, new_ids, labels, args.max_ids)
     else:
         print("no record was lost")
 
@@ -133,14 +170,10 @@ def main():
             new_ids = identities(after, table)
             if old_ids is None or new_ids is None:
                 continue
-            added = [value for value in new_ids if value not in set(old_ids)]
-            if added:
-                print(
-                    "      %d record(s) appeared:" % len(added)
-                    if len(added) > 1
-                    else "      the record that appeared:"
-                )
-                show(added, args.max_ids)
+            labels = {}
+            if snapshot is not None:
+                labels = labels_of(snapshot).get(table, {})
+            report(table, old_ids, new_ids, labels, args.max_ids)
 
     return 1 if lost else 0
 

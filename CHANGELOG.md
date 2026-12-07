@@ -11,6 +11,30 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.9] - 2026-12-07
+
+The identifier said which record was lost; the snapshot now says what it was.
+
+### Changed
+
+- **`db-inventory.py` takes `--snapshot`**, and reads the `database.sql` of a
+  snapshot instead of the live database. The inventory of the snapshot has the
+  same shape as the live one — the count of every table and the identifier of
+  every record — and, on top of that, a **label** a person can recognise: the
+  number of the invoice, the name of the patient, the code of the article.
+  Reading the dump touches nothing and is faster than counting the live
+  database, because there is no query per table.
+- **`db-inventory-compare.py` takes `--snapshot-inventory`**, and then a lost
+  record is named in full: `cmxbv1xuq000001o3e6u33276 · PAT202600001 ·
+Mariana · Exemplo` — instead of a bare identifier.
+- **The labels come from a curated list** of the columns that carry the
+  business key of each table. The tables that have no natural name are left
+  with the identifier alone, rather than with a column picked at random.
+- **A column that smells of a secret is never a label**, whatever the list
+  says — `password`, `token`, `secret`, `hash`, `otp` and the like. Checked
+  against the dump of the host: 178 sensitive values in the dump, **zero** in
+  the inventory, and the table whose only key is a token does not appear.
+
 ## [3.7.8] - 2026-12-07
 
 The inventory knew how many records a table had lost, but not which ones. Now
