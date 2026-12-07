@@ -706,14 +706,16 @@ def main():
         expect("submeter a encomenda", "PUT", order_path, {"status": "SUBMITTED"}, 200)
         expect("aprovar a encomenda", "PUT", order_path, {"status": "APPROVED"}, 200)
         expect("enviar a encomenda ao fornecedor", "PUT", order_path, {"status": "ORDERED"}, 200)
-        expect("encomenda não salta de estado", "PUT", order_path, {"status": "RECEIVED"}, 400)
+        # ORDERED → APPROVED is a step backwards: the order refuses it.
+        expect("encomenda não volta a um estado anterior", "PUT", order_path, {"status": "APPROVED"}, 400)
         expect("receber a encomenda", "POST", f"{order_path}/receive", {}, 200)
 
         stock_after = 0
         status, text, _ = call("GET", f"/api/inventory/items/{ids.get('item')}")
         if status == 200:
             try:
-                stock_after = int(json.loads(text).get("currentStock", 0))
+                # The route answers { success, data: { … } }.
+                stock_after = int(json.loads(text).get("data", {}).get("currentStock", 0))
             except (ValueError, AttributeError):
                 stock_after = 0
         # 50 na criação + 10 do movimento + 5 da entrega.

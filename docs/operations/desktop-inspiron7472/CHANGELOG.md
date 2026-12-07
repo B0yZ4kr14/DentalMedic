@@ -8,7 +8,7 @@ As duas funcionalidades que eram lidas e nunca escritas — as encomendas de
 compra e as categorias de stock — estão implementadas. **Com alteração de
 esquema (uma migração) e sem migração de dados.**
 
-- **3.7.0**. As encomendas de compra (`PurchaseOrder`) passam a ter caminho
+- **3.7.0 — `2347a4a`**. As encomendas de compra (`PurchaseOrder`) passam a ter caminho
   de escrita: a clínica escolhe o fornecedor e os itens, a encomenda passa
   pelos seus estados (rascunho → submetida → aprovada → encomendada → recebida)
   e a entrega entra no stock como movimento de compra. A página do fornecedor,

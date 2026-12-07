@@ -18,6 +18,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência da correcção do ciclo de _onboarding_ (3.3.1)](evidence/2026-12-06-onboarding-fix-deploy.json).
 - [Evidência da cobertura funcional (3.6.5 a 3.6.7)](evidence/2026-12-07-functional-coverage-deploy.json).
 - [Evidência da auditoria de isolamento entre clínicas (3.6.8)](evidence/2026-12-07-tenant-isolation-audit.json).
+- [Evidência das encomendas de compra e das categorias de stock (3.7.0)](evidence/2026-12-07-purchase-orders-and-categories.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
