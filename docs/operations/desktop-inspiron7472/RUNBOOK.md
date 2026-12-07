@@ -295,6 +295,68 @@ Três coisas a saber:
 - **A leitura do dump não toca na base.** Só lê o ficheiro — e é mais rápida
   do que contar a base viva, porque não há uma consulta por tabela.
 
+### Repor os registos por comando
+
+Dizer o que o registo era ainda não o repõe. Para isso o inventário do
+snapshot guarda, de cada registo que a base viva **não** tem, a instrução
+completa que o insere — o texto bruto da linha, tal como o `mysqldump` o
+escreveu, para o registo voltar byte a byte:
+
+```sh
+python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
+    --snapshot ~/.local/share/dentalmedic/backups/snapshot.bak.<hora> \
+    --output /tmp/snapshot.json --missing-from /tmp/db-inventory-after.json
+```
+
+O inventário ganha uma secção `restore`, com a etiqueta e a instrução de cada
+registo perdido:
+
+```json
+"restore": {
+  "Holiday": {
+    "cmxdhav1e04ap01ozfh83bx43": {
+      "label": "Natal",
+      "statement": "INSERT INTO `Holiday` (`id`,`hospitalId`,…) VALUES ('cmx…','hosp…',…);"
+    }
+  }
+}
+```
+
+A reposição é o comando [`db-restore.py`](db-restore.py). Sem `--apply` só
+escreve o ficheiro de SQL, sem tocar na base:
+
+```sh
+python3 docs/operations/desktop-inspiron7472/db-restore.py \
+    --inventory /tmp/snapshot.json --output /tmp/restore.sql
+```
+
+Com `--apply` escreve na base — e antes pergunta um snapshot à instalação:
+
+```sh
+python3 docs/operations/desktop-inspiron7472/db-restore.py \
+    --inventory /tmp/snapshot.json --output /tmp/restore.sql --apply
+```
+
+O que o comando garante:
+
+- **pede um snapshot antes de escrever**, pela instalação;
+- **é idempotente**: um registo que já lá está é dito como «já lá está» e o
+  passo continua — correr duas vezes não faz mal;
+- **diz o que aconteceu a cada registo**, e sai com código 1 se algum falhou;
+- **ordena as tabelas** para que os pais venham antes dos filhos (a clínica
+  antes dos pacientes, o paciente antes das consultas);
+- `--no-foreign-key-checks` desliga a verificação das chaves estrangeiras
+  durante a inserção, para o caso da ordem não chegar.
+
+Duas coisas a saber:
+
+- **O ficheiro com as instruções traz os valores dos registos** — o hash da
+  palavra-passe de uma conta de staff, se for isso que se perdeu. É escrito
+  só para o dono (0600) e não é um ficheiro para mandar por aí.
+- **Uma tabela sem identificadores no inventário da base viva não é
+  comparada**: ela não sabe dizer o que falta, e adivinhar repor registos
+  que já lá estão. Essas tabelas ficam em `tables_not_compared`.
+
 Cuidados que já custaram tempo:
 
 - **O snapshot é um comando à parte.** Snapshot e implantação partilham o

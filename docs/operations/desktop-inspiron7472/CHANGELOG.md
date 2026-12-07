@@ -2,6 +2,33 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.32.0 — 2026-12-07
+
+O snapshot dizia **o que** os registos perdidos eram; agora diz **como se
+repõem**. Sem alteração de esquema e sem migração de dados.
+
+- **`db-inventory.py` aceita `--missing-from`** — o inventário da base viva.
+  Os registos que o snapshot tem e a base viva não tem passam a vir com a
+  **instrução completa que os insere**: o texto bruto da linha, tal como o
+  `mysqldump` o escreveu, para o registo voltar byte a byte. Uma tabela sem
+  identificadores no inventário da base viva **não é comparada** — ela não
+  sabe dizer o que falta, e adivinhar reporia registos que já lá estão.
+- **`db-restore.py` repõe os registos.** Escreve as instruções num ficheiro
+  de SQL e, com `--apply`, escreve na base: pede um snapshot à instalação
+  antes de escrever, é idempotente (um registo que já lá está é dito como
+  «já lá está» e o passo continua), diz o que aconteceu a cada registo e sai
+  com código 1 se algum falhou, e ordena as tabelas para os pais virem antes
+  dos filhos.
+- **A ida e volta foi feita no host:** apagou-se um feriado (8 → 7, 1818 →
+  1817), construiu-se o inventário do snapshot contra a base viva, o registo
+  foi nomeado com a sua instrução, o `db-restore.py --apply` repôs-o e a
+  linha voltou **byte a byte igual** — mesmo id, mesmo nome, mesma data,
+  mesma hora. As contagens fecharam em 8 e 1818. A segunda execução disse
+  «já lá está» e saiu com código 0.
+- **O RUNBOOK documenta o caminho**, com o que o ficheiro custa (traz os
+  valores dos registos, e o hash da palavra-passe se for isso que se perdeu) e
+  o que o comando garante.
+
 ## 1.31.0 — 2026-12-07
 
 A release 3.7.10 — a que corrige a etiqueta da entrada de odontograma — foi

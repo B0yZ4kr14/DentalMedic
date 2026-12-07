@@ -58,11 +58,44 @@ business key of each table (the number of the invoice, the name of the
 patient, the code of the article); the tables that have no such column are
 left with the identifier alone.
 
-The labels carry the names of the patients and of the staff. The file they go
+A labels carry the names of the patients and of the staff. The file they go
 to deserves the same care as the database it came from.
 
 A column whose name smells of a secret — password, token, secret, hash, otp
 — is never used as a label, whatever the list says.
+
+--missing-from — the statement that puts a record back
+------------------------------------------------------
+The label says what the record was; it does not put it back. For that, the
+complete row is needed, and the snapshot has it.
+
+    python3 db-inventory.py --snapshot <snapshot> --output /tmp/snapshot.json \
+        --missing-from /tmp/db-inventory-after.json
+
+The records the snapshot holds and the live database does not are then given,
+each with the **complete statement that inserts it** — the raw text of the
+tuple, exactly as `mysqldump` wrote it, so the record goes back byte for
+byte:
+
+    "restore": {
+      "Patient": {
+        "cmxbv1xuq000001o3e6u33276": {
+          "label": "PAT202600001 · Mariana · Exemplo",
+          "statement": "INSERT INTO `Patient` (`id`,`hospitalId`,…) VALUES ('cmx…','hosp…',…);"
+        }
+      }
+    }
+
+`db-restore.py` turns those statements into a file of SQL, and can apply them.
+
+Two things to know:
+
+  - a file with statements carries the values of the records themselves, a
+    password hash of a staff account if that is what was lost. It is written
+    for the owner alone (0600), and it is not a file to send around;
+  - a table whose live inventory has no identifiers is **not** compared: it
+    cannot say what is missing, and guessing would restore records that are
+    there. Those tables are listed under `tables_not_compared`.
 """
 
 import argparse
@@ -267,7 +300,12 @@ def field_value(chars, quoted):
 
 
 def parse_tuples(text, start):
-    """Reads the tuples of an INSERT statement. Returns the rows and where it ended."""
+    """Reads the tuples of an INSERT statement.
+
+    Returns the rows and where the statement ended. Each row carries the
+    values it was made of and the raw text of the tuple, exactly as the dump
+    wrote it.
+    """
     rows = []
     row = []
     chars = []
@@ -275,6 +313,7 @@ def parse_tuples(text, start):
     in_string = False
     escaped = False
     depth = 0
+    tuple_start = start
     index = start
     size = len(text)
 
@@ -305,6 +344,7 @@ def parse_tuples(text, start):
             if depth == 1:
                 chars = []
                 quoted = False
+                tuple_start = index
             else:
                 chars.append(char)
             index += 1
@@ -314,7 +354,9 @@ def parse_tuples(text, start):
             depth -= 1
             if depth == 0:
                 row.append(field_value(chars, quoted))
-                rows.append(row)
+                # The raw text of the tuple, exactly as the dump wrote it: a
+                # restore that reuses it restores the record byte for byte.
+                rows.append((row, text[tuple_start : index + 1]))
                 row = []
                 chars = []
                 quoted = False
@@ -416,7 +458,7 @@ def parse_dump(text):
     return tables
 
 
-def label_of(row, columns, label_columns):
+def label_of(values, columns, label_columns):
     """The label of a row: the business key, joined, or None when there is none."""
     if not label_columns:
         return None
@@ -424,7 +466,7 @@ def label_of(row, columns, label_columns):
     for column in label_columns:
         if column not in columns:
             continue
-        value = row[columns.index(column)]
+        value = values[columns.index(column)]
         if value is None:
             continue
         value = str(value).strip()
@@ -433,8 +475,19 @@ def label_of(row, columns, label_columns):
     return " · ".join(parts) if parts else None
 
 
-def inventory_of_snapshot(directory):
-    """The inventory of the database a snapshot holds."""
+def insert_statement(table, columns, raw_tuple):
+    """The statement that puts the record back, with the columns named."""
+    names = ", ".join("`%s`" % column for column in columns)
+    return "INSERT INTO `%s` (%s) VALUES %s;" % (table, names, raw_tuple)
+
+
+def inventory_of_snapshot(directory, missing_from=None):
+    """The inventory of the database a snapshot holds.
+
+    With `missing_from` — the inventory of the live database — the records the
+    snapshot holds and the live one does not are given, each with the
+    statement that puts it back.
+    """
     dump_path = os.path.join(directory, "database.sql")
     if not os.path.exists(dump_path):
         raise SystemExit("the snapshot has no database.sql: %s" % directory)
@@ -448,7 +501,9 @@ def inventory_of_snapshot(directory):
     counts = {}
     identifiers = {}
     labels = {}
+    restore = {}
     without_key = []
+    skipped = []
 
     for name, table in tables.items():
         rows = table["rows"]
@@ -467,20 +522,44 @@ def inventory_of_snapshot(directory):
 
         keys = []
         table_labels = {}
+        table_restore = {}
         label_columns = [
             column
             for column in LABEL_COLUMNS.get(name, ())
             if column in columns and not is_sensitive(column)
         ]
-        for row in rows:
-            values = [row[columns.index(column)] for column in wanted]
-            keys.append(values[0] if len(values) == 1 else values)
-            label = label_of(row, columns, label_columns)
+
+        # the records the live database does not have, when the caller says
+        # which inventory is the live one
+        live_keys = None
+        if missing_from is not None:
+            live = missing_from.get("identifiers", {}).get(name)
+            if live is None:
+                # the live inventory has no identifiers for this table: it
+                # cannot say what is missing, and guessing would restore
+                # records that are there
+                skipped.append(name)
+            else:
+                live_keys = set(key_of(value) for value in live)
+
+        for values, raw in rows:
+            key_values = [values[columns.index(column)] for column in wanted]
+            key = key_of(key_values)
+            keys.append(key_values[0] if len(key_values) == 1 else key_values)
+            label = label_of(values, columns, label_columns)
             if label:
-                table_labels[key_of(values)] = label
+                table_labels[key] = label
+            if live_keys is not None and key not in live_keys:
+                table_restore[key] = {
+                    "label": label,
+                    "statement": insert_statement(name, columns, raw),
+                }
+
         identifiers[name] = keys
         if table_labels:
             labels[name] = table_labels
+        if table_restore:
+            restore[name] = table_restore
 
     database = ""
     match = re.search(r"-- Database:\s*(\S+)", text)
@@ -494,7 +573,9 @@ def inventory_of_snapshot(directory):
         "counts": dict(sorted(counts.items())),
         "identifiers": {table: identifiers[table] for table in sorted(identifiers)},
         "labels": {table: labels[table] for table in sorted(labels)},
+        "restore": {table: restore[table] for table in sorted(restore)},
         "tables_without_primary_key": sorted(without_key),
+        "tables_not_compared": sorted(skipped),
     }
 
 
@@ -519,13 +600,27 @@ def main():
         metavar="DIRECTORY",
         help="read the database.sql of a snapshot instead of the live database",
     )
+    parser.add_argument(
+        "--missing-from",
+        metavar="FILE",
+        help="the inventory of the live database: the records the snapshot holds and it does not are given, with the statement that puts them back",
+    )
     parser.add_argument("--env-file", default=ENV_FILE, help="where the credentials are")
     args = parser.parse_args()
 
+    if args.missing_from and not args.snapshot:
+        raise SystemExit("--missing-from only makes sense together with --snapshot")
+
     if args.snapshot:
-        inventory = inventory_of_snapshot(args.snapshot)
+        live = None
+        if args.missing_from:
+            with open(args.missing_from, encoding="utf-8") as handle:
+                live = json.load(handle)
+        inventory = inventory_of_snapshot(args.snapshot, live)
         inventory["source"] = "snapshot"
         inventory["snapshot_path"] = os.path.abspath(args.snapshot)
+        if live is not None:
+            inventory["missing_from"] = os.path.abspath(args.missing_from)
     else:
         env = read_env(args.env_file)
         for key in ("MYSQL_USER", "MYSQL_PASSWORD", "MYSQL_DATABASE"):
@@ -566,9 +661,19 @@ def main():
 
     inventory["label"] = args.label
 
-    with open(args.output, "w", encoding="utf-8") as handle:
-        json.dump(inventory, handle, ensure_ascii=False, indent=2, sort_keys=True)
-        handle.write("\n")
+    # A file with statements to restore carries the values of the records
+    # themselves — a password hash of a staff account, if that is what was
+    # lost. It is written for the owner alone.
+    restore_records = sum(len(entries) for entries in inventory.get("restore", {}).values())
+    if restore_records:
+        descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            json.dump(inventory, handle, ensure_ascii=False, indent=2, sort_keys=True)
+            handle.write("\n")
+    else:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            json.dump(inventory, handle, ensure_ascii=False, indent=2, sort_keys=True)
+            handle.write("\n")
 
     print(
         "%d tables, %d records -> %s"
@@ -579,6 +684,16 @@ def main():
             "labels of %d tables; %d table(s) without a primary key were not dumped"
             % (len(inventory["labels"]), len(inventory["tables_without_primary_key"]))
         )
+        if args.missing_from:
+            print(
+                "%d record(s) to restore, with the statement that puts them back"
+                % restore_records
+            )
+            if inventory.get("tables_not_compared"):
+                print(
+                    "%d table(s) were not compared: the live inventory has no identifiers for them"
+                    % len(inventory["tables_not_compared"])
+                )
     elif args.ids:
         print(
             "identifiers of %d tables recorded; %d table(s) without a primary key were not dumped"

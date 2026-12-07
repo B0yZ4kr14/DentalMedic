@@ -11,6 +11,36 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.11] - 2026-12-07
+
+The snapshot said what the lost records were; it now says how to put them
+back.
+
+### Added
+
+- **`db-inventory.py` takes `--missing-from`**, the inventory of the live
+  database. The records the snapshot holds and the live one does not are
+  then given, each with the **complete statement that inserts it** — the raw
+  text of the tuple, exactly as `mysqldump` wrote it, so the record goes back
+  byte for byte. A table whose live inventory has no identifiers is not
+  compared: it cannot say what is missing, and guessing would restore records
+  that are there.
+- **`db-restore.py` puts the records back.** It writes the statements to a
+  file of SQL, and with `--apply` it writes to the database: it asks the
+  installation for a snapshot first, it is idempotent — a record that is
+  already there is reported and the run goes on — it says what happened to
+  each record and exits 1 if one failed, and it orders the tables so the
+  parents come before the children.
+
+### Verified
+
+- The round trip was made on the host: a holiday was deleted (8 → 7, 1818 →
+  1817 records), the inventory of the snapshot was built against the live
+  one and the record was named with its statement, `db-restore.py --apply`
+  put it back, and the row came back **byte for byte identical** — same id,
+  same name, same date, same timestamp. The counts closed at 8 and 1818.
+- Running the restore a second time says "already there" and exits 0.
+
 ## [3.7.10] - 2026-12-07
 
 The label of a chart entry was the notation of the tooth and not the tooth
