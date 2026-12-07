@@ -271,6 +271,46 @@ Cuidados:
 - O contentor sai quando o teste acaba:
   `podman rm -f dm-e2e-mysql`.
 
+## Percorrer a interface
+
+Três scripts verificam a interface com um browser real, contra a build de
+produção. Correm contra uma base descartável (a do E2E acima) e contra o
+servidor a servir em `http://localhost:3000`:
+
+```sh
+# 1. Todas as páginas: erros de consola, pedidos falhados, respostas 4xx/5xx
+mise exec node@24 -- node docs/operations/desktop-inspiron7472/frontend-sweep.mjs \
+  --out /tmp/frontend-sweep.json
+
+# 2. As configurações da clínica: cada uma mudada, e a interface vista outra vez
+mise exec node@24 -- node docs/operations/desktop-inspiron7472/frontend-settings.mjs \
+  --out /tmp/frontend-settings.json
+
+# 3. O odontograma e o cadastro do paciente, levados pelo ecrã
+mise exec node@24 -- node \
+  docs/operations/desktop-inspiron7472/frontend-dental-and-patients.mjs \
+  --out /tmp/frontend-dental-patients.json
+```
+
+O que cada um faz, e o que esperar:
+
+- **A varredura** lê as rotas do directório `app/`, por isso acompanha o
+  código, e preenche os segmentos dinâmicos com identificadores reais da API.
+  Cria os registos que a semente não cria (tratamento, plano, prescrição,
+  participação de seguro, plano de pagamento, teleconsulta, modelo de
+  formulário), para que nenhuma página de detalhe seja vista vazia, e entra
+  no portal do paciente com um token assinado com o segredo do servidor. O
+  relatório diz quantas páginas foram vistas e quantas deixaram algo na
+  consola.
+- **As configurações** mudam uma configuração de cada vez pela API, carregam
+  a página que a mostra e procuram a consequência no ecrã. No fim repõem as
+  configurações originais. Sai com código de erro 1 se algum cenário falhar.
+- **O odontograma e o cadastro** conduzem o gráfico e o formulário pelo ecrã e
+  verificam o que fica guardado, lido de volta pela API.
+
+Os três scripts **alteram a base** (criam registos) e as configurações; por
+isso só correm contra uma base descartável.
+
 ## Smoke test de acesso
 
 Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e

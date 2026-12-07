@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-07",
+  "release": {
+    "version": "3.7.2",
+    "tag": "v3.7.2",
+    "commit": "PENDING",
+    "image": "dentalmedic-local:source-PENDING"
+  },
+  "schema_change": false,
+  "data_migration": false,
+  "scope": "The whole interface was walked, page by page, in a browser against a production build: every page was opened and what it wrote to the browser console and to the network was recorded. Every setting of the clinic was then changed the way an administrator would change it, and the interface was looked at again to see whether the change showed. The dental chart and the patient registration were driven through the screen, from the form to the record and back. Five defects came out of that work and are closed here. Sanitised: no secret values, no tokens, no real patient records.",
+  "how_it_was_validated": {
+    "the_walk": "A script reads the routes from the app/ directory, so the walk follows the code instead of a list kept by hand, and fills the dynamic segments with real ids taken from the API. The records the seed does not create — a treatment, a treatment plan, a prescription, an insurance claim, a payment plan, a video consultation, a form template — are created through the public API first, so no detail page is only ever seen empty. The patient portal is reached with a session token minted with the server secret, the same one the code by SMS would have produced, because a production build does not hand the code back.",
+    "the_settings": "Thirteen scenarios: each one changes a setting through the settings API, loads the page that shows it, and looks for the consequence in the rendered interface — the language of the interface, the currency of the amounts, the region list of the country, the time zone of the timestamps, the opening hours of the slots, the holiday of the day, the catalogue of procedures, the switch of the patient portal and the theme.",
+    "the_chart_and_the_registration": "Thirteen checks: the dentition drawn, the legend, the summary, the DMFT index, the notation, the five surfaces of a tooth, a tooth marked and painted and counted, and the form of the registration with every field, the record created, the list and its search, the tabs of the record and the edit form.",
+    "where": "against the production build (npm run build; npm run start) on a disposable MySQL, with Chromium; the three scripts are versioned next to the runbook"
+  },
+  "the_walk_of_every_page": {
+    "pages": 118,
+    "skipped": 0,
+    "console_errors": 0,
+    "uncaught_exceptions": 0,
+    "failed_requests": 0,
+    "responses_400_or_worse": 0,
+    "note": "The first walk found five pages with something in the console. After the defects below were closed, the same walk over the same 118 pages found nothing."
+  },
+  "the_settings_of_the_clinic": {
+    "scenarios": 13,
+    "passed": 13,
+    "the_language": "pt-BR, de-DE and en-US each put the interface in that language and the html lang attribute in step with it",
+    "the_currency": "EUR shows €, BRL shows R$ and INR shows ₹ on the revenue of the dashboard",
+    "the_country": "the region field of the address is the list of the regions of the clinic's country, and a free-text field for a country with no list",
+    "the_time_zone": "the same audit entry reads 07:50 in Asia/Kolkata and 11:20 in America/Sao_Paulo",
+    "the_opening_hours": "with the clinic open from 10:00 to 12:00, the slots of a Monday fall inside that window and the Sunday has none",
+    "the_holidays": "the holiday is listed in Settings → Appointments and the day has no slots",
+    "the_catalogue_of_procedures": "the procedure created is listed in Settings → Procedures and offered in the form of a new treatment",
+    "the_patient_portal": "with the portal switched off the answer is 403, with it on the portal answers",
+    "the_theme": "the dark theme is applied and survives a reload"
+  },
+  "the_dental_chart_and_the_registration": {
+    "checks": 13,
+    "passed": 13,
+    "the_chart": "the tab opens, 32 permanent teeth are drawn, the legend carries the 14 conditions, the summary and the DMFT index are there, the notation switch renumbers the teeth (16 in FDI, 3 in Universal, UR-6 in Palmer), the dialog offers the five surfaces, and a tooth marked as caries is painted, counted in the DMFT and still there after a reload",
+    "the_registration": "the form carries every field and the two selects are reachable by their accessible name, the record is created with what the form was given, the list and its search find it, the record has its six tabs and they switch, and the edit form loads the record and keeps the change",
+    "the_console": "clean throughout"
+  },
+  "defects_found_and_closed": {
+    "the_date_filters_of_the_payments": "The two date filters of Payments started on the value 'all', which is not a date. The browser rejected the value of the date fields and wrote in the console that it did not conform to the required format, and the filter sent 'all' to the API as a date. The filters now start empty, which means no filter, and carry the name of the field for whoever cannot see it.",
+    "two_missing_strings": "The link back to the inventory of the categories and of the purchase orders asked for a string that was not in any of the four catalogues, so the browser console carried a MISSING_MESSAGE on both pages. The string was added to the four catalogues, without reordering a single key.",
+    "the_patient_record_and_the_security_page": "Without an AI provider — the default of a self-hosted installation — the panel of the patient summary and the panel of the audit analysis called an endpoint that can only answer 503, and the browser wrote the failure in the console on every visit. The panels now ask first whether a provider is configured, and are not there when there is none. The detection of duplicate patients, which reads the database before it asks the model, now scores the candidates itself when there is no provider, so the feature keeps working in a default installation.",
+    "the_time_zone_of_the_clinic": "The clinic's time zone was stored and used for the calendar, but the interface formatted the times with the regional zone of the language — a clinic in São Paulo with the interface in English saw its appointments in the zone of India. The time zone of the clinic now travels with the language on every request and reaches every formatter.",
+    "the_country_of_the_clinic": "The country of the clinic was stored, but the forms of the patient, of the staff member and of the laboratory supplier took the country from the language, so the list of regions did not follow the clinic. The country of the clinic now reaches those forms."
+  },
+  "the_scripts_left_behind": {
+    "the_walk": "docs/operations/desktop-inspiron7472/frontend-sweep.mjs",
+    "the_settings": "docs/operations/desktop-inspiron7472/frontend-settings.mjs",
+    "the_chart_and_the_registration": "docs/operations/desktop-inspiron7472/frontend-dental-and-patients.mjs",
+    "note": "They read the routes from the code, create what the seed does not create, and put the settings back at the end. They are meant to be run again after a change that touches the interface."
+  },
+  "verifications": {
+    "unit_and_integration": "4927 tests in 250 files, all passing",
+    "type_check": "clean",
+    "lint": "0 errors, 211 warnings (the same as before)",
+    "format": "clean",
+    "production_build": "clean"
+  }
+}
