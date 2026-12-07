@@ -857,7 +857,7 @@ def main():
             },
             "loyalty",
         )
-        referral_data, _ = post_id(
+        referral_data = post_id(
             "criar indicação",
             "/api/referrals",
             {
