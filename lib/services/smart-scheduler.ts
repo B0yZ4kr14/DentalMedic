@@ -169,9 +169,15 @@ export async function handleCancellationWaitlist(slot: CancelledSlot): Promise<{
 /**
  * Book a waitlisted patient into the freed slot
  */
-export async function bookFromWaitlist(waitlistId: string, appointmentId: string): Promise<void> {
+export async function bookFromWaitlist(
+  waitlistId: string,
+  appointmentId: string,
+  hospitalId: string
+): Promise<void> {
+  // The clinic is part of the filter: an entry of the waiting list belongs to
+  // a clinic, and booking it without that filter would touch another one's.
   await prisma.waitlist.update({
-    where: { id: waitlistId },
+    where: { id: waitlistId, hospitalId },
     data: {
       status: 'BOOKED',
       bookedAt: new Date(),

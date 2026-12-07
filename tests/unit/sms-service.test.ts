@@ -23,6 +23,7 @@ vi.mock('@/lib/prisma', () => {
     },
     communicationTemplate: {
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
     },
   }
   // Alias
@@ -297,30 +298,38 @@ describe('SMSService - processTemplate', () => {
   it('replaces variables in template content', async () => {
     const { smsService } = smsServiceModule
 
-    vi.mocked(prisma.communicationTemplate.findUnique).mockResolvedValue({
+    vi.mocked(prisma.communicationTemplate.findFirst).mockResolvedValue({
       id: 'tpl-1',
       content: 'Hello {{patientName}}, your appointment is on {{appointmentDate}}',
       isActive: true,
     } as any)
 
-    const result = await smsService.processTemplate('tpl-1', {
-      patientName: 'Rahul',
-      appointmentDate: '25-Jan-2026',
-    })
+    const result = await smsService.processTemplate(
+      'tpl-1',
+      {
+        patientName: 'Rahul',
+        appointmentDate: '25-Jan-2026',
+      },
+      'hosp-1'
+    )
 
+    // The template is taken from inside the clinic.
+    expect(prisma.communicationTemplate.findFirst).toHaveBeenCalledWith({
+      where: { id: 'tpl-1', hospitalId: 'hosp-1' },
+    })
     expect(result).toBe('Hello Rahul, your appointment is on 25-Jan-2026')
   })
 
   it('throws for inactive template', async () => {
     const { smsService } = smsServiceModule
 
-    vi.mocked(prisma.communicationTemplate.findUnique).mockResolvedValue({
+    vi.mocked(prisma.communicationTemplate.findFirst).mockResolvedValue({
       id: 'tpl-1',
       content: 'Test',
       isActive: false,
     } as any)
 
-    await expect(smsService.processTemplate('tpl-1', {})).rejects.toThrow(
+    await expect(smsService.processTemplate('tpl-1', {}, 'hosp-1')).rejects.toThrow(
       'Template not found or inactive'
     )
   })
@@ -328,9 +337,9 @@ describe('SMSService - processTemplate', () => {
   it('throws for non-existent template', async () => {
     const { smsService } = smsServiceModule
 
-    vi.mocked(prisma.communicationTemplate.findUnique).mockResolvedValue(null)
+    vi.mocked(prisma.communicationTemplate.findFirst).mockResolvedValue(null)
 
-    await expect(smsService.processTemplate('missing', {})).rejects.toThrow(
+    await expect(smsService.processTemplate('missing', {}, 'hosp-1')).rejects.toThrow(
       'Template not found or inactive'
     )
   })

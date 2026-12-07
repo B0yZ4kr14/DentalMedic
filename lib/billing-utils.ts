@@ -399,7 +399,11 @@ export function formatDateTime(date: Date | string | null | undefined, locale?: 
 }
 
 // Generate Invoice Number
-export async function generateInvoiceNo(prisma: any, prefix: string = 'INV'): Promise<string> {
+export async function generateInvoiceNo(
+  prisma: any,
+  hospitalId: string,
+  prefix: string = 'INV'
+): Promise<string> {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -407,6 +411,7 @@ export async function generateInvoiceNo(prisma: any, prefix: string = 'INV'): Pr
 
   const lastInvoice = await prisma.invoice.findFirst({
     where: {
+      hospitalId,
       invoiceNo: {
         startsWith: datePrefix,
       },
@@ -428,7 +433,11 @@ export async function generateInvoiceNo(prisma: any, prefix: string = 'INV'): Pr
 }
 
 // Generate Payment Number
-export async function generatePaymentNo(prisma: any, prefix: string = 'PAY'): Promise<string> {
+export async function generatePaymentNo(
+  prisma: any,
+  hospitalId: string,
+  prefix: string = 'PAY'
+): Promise<string> {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -436,6 +445,7 @@ export async function generatePaymentNo(prisma: any, prefix: string = 'PAY'): Pr
 
   const lastPayment = await prisma.payment.findFirst({
     where: {
+      hospitalId,
       paymentNo: {
         startsWith: datePrefix,
       },
@@ -457,7 +467,11 @@ export async function generatePaymentNo(prisma: any, prefix: string = 'PAY'): Pr
 }
 
 // Generate Insurance Claim Number
-export async function generateClaimNo(prisma: any, prefix: string = 'CLM'): Promise<string> {
+export async function generateClaimNo(
+  prisma: any,
+  hospitalId: string,
+  prefix: string = 'CLM'
+): Promise<string> {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -465,6 +479,7 @@ export async function generateClaimNo(prisma: any, prefix: string = 'CLM'): Prom
 
   const lastClaim = await prisma.insuranceClaim.findFirst({
     where: {
+      hospitalId,
       claimNumber: {
         startsWith: datePrefix,
       },

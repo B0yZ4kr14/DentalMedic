@@ -352,9 +352,15 @@ class SMSService {
     return phone.replace(/\D/g, '').slice(-10)
   }
 
-  async processTemplate(templateId: string, variables: Record<string, string>): Promise<string> {
-    const template = await prisma.communicationTemplate.findUnique({
-      where: { id: templateId },
+  async processTemplate(
+    templateId: string,
+    variables: Record<string, string>,
+    hospitalId: string
+  ): Promise<string> {
+    // The template belongs to a clinic: a template of another clinic would
+    // put its words in a message this clinic sends.
+    const template = await prisma.communicationTemplate.findFirst({
+      where: { id: templateId, hospitalId },
     })
 
     if (!template || !template.isActive) {

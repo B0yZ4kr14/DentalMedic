@@ -2946,7 +2946,7 @@ enum DeviceStatus {
 
 model PushDevice {
   id         String  @id @default(cuid())
-  token      String  @unique
+  token      String
   platform   String // "ios", "android", "web"
   deviceName String?
   isActive   Boolean @default(true)
@@ -2959,6 +2959,11 @@ model PushDevice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // The same physical device (a shared tablet, a kiosk) can be registered by
+  // the people of two clinics. The token identifies the device, the clinic
+  // identifies the registration: a token unique to the whole installation
+  // would let one clinic take over the registration of another.
+  @@unique([hospitalId, token])
   @@index([userId])
   @@index([hospitalId])
   @@index([isActive])

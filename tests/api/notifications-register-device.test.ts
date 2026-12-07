@@ -45,13 +45,33 @@ describe('Push Device Registration API', () => {
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.success).toBe(true)
+      // The registration is keyed by the pair (clinic, token): the token
+      // identifies the device, the clinic identifies the registration. Keyed
+      // by the token alone, the registration of one clinic was taken over by
+      // whoever registered the same device next.
       expect(prisma.pushDevice.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { token: 'fcm-token-abc123' },
+          where: {
+            hospitalId_token: { hospitalId: 'hospital-1', token: 'fcm-token-abc123' },
+          },
           update: expect.objectContaining({ platform: 'web', isActive: true }),
-          create: expect.objectContaining({ token: 'fcm-token-abc123', platform: 'web' }),
+          create: expect.objectContaining({
+            token: 'fcm-token-abc123',
+            platform: 'web',
+            hospitalId: 'hospital-1',
+          }),
         })
       )
+    })
+
+    it('does not rewrite the clinic of the registration it updates', async () => {
+      ;(prisma.pushDevice.upsert as any).mockResolvedValue({})
+
+      await mod.POST(makePostRequest({ token: 'fcm-token-abc123', platform: 'web' }))
+
+      const call = (prisma.pushDevice.upsert as any).mock.calls[0][0]
+      expect(call.update.hospitalId).toBeUndefined()
+      expect(call.update.userId).toBe('user-1')
     })
 
     it('returns 401 when not authenticated', async () => {
@@ -81,7 +101,11 @@ describe('Push Device Registration API', () => {
       expect(body.success).toBe(true)
       expect(prisma.pushDevice.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { token: 'fcm-token-abc123', userId: 'user-1' },
+          where: {
+            token: 'fcm-token-abc123',
+            userId: 'user-1',
+            hospitalId: 'hospital-1',
+          },
           data: { isActive: false },
         })
       )
