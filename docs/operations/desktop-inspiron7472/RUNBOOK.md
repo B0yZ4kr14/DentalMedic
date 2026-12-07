@@ -228,6 +228,49 @@ gh workflow run ci.yml --repo B0yZ4kr14/DentalMedic --ref main
 Uma correcção de facturação deixa arrancar jobs novos; **não** reinicia os
 que o GitHub recusou, por isso a repetição é explícita.
 
+## Correr o E2E localmente
+
+O workflow de E2E é o outro que o bloqueio de facturação impede de arrancar.
+Corre-se na estação de suporte, contra um MySQL descartável e a build de
+produção — o mesmo que o workflow faz.
+
+O MySQL de teste corre em **podman**, por isso não precisa do utilizador
+`docker` nem de privileges:
+
+```sh
+podman run -d --name dm-e2e-mysql \
+  -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=dental_test \
+  -e MYSQL_USER=test -e MYSQL_PASSWORD=test -p 3306:3306 \
+  docker.io/library/mysql:8.0
+```
+
+Depois, com o Node do workflow (24) e o ambiente que o `ci.yml` define:
+
+```sh
+export DATABASE_URL='mysql://test:test@localhost:3306/dental_test'
+export NEXTAUTH_SECRET='ci-test-secret-at-least-32-chars-long'
+export NEXTAUTH_URL='http://localhost:3000'
+export CRON_SECRET='ci-cron-secret'
+export ENCRYPTION_KEY='0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+
+mise exec node@24 -- npx prisma migrate deploy
+mise exec node@24 -- npx prisma db seed
+mise exec node@24 -- npm run build
+CI=1 mise exec node@24 -- npx playwright test --project=chromium tests/e2e
+```
+
+O `CI=1` faz o `playwright.config.ts` servir a build (`npm run start`) em vez
+do servidor de desenvolvimento, e ficar só no Chromium, como no workflow.
+
+Cuidados:
+
+- **O `seed` é o do `prisma/seed.ts`** e as contas de teste têm de coincidir
+  com as de `tests/e2e/fixtures/auth.ts`. Sem o seed, todos os specs
+  autenticados falham à entrada.
+- **A base é descartável.** O MySQL do contentor não é a base de ninguém.
+- O contentor sai quando o teste acaba:
+  `podman rm -f dm-e2e-mysql`.
+
 ## Smoke test de acesso
 
 Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e
