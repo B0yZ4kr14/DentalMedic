@@ -2,6 +2,46 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.24.0 — 2026-12-07
+
+A release 3.7.6 foi implantada no host e **tirou da instalação as três
+ocorrências que ainda lá estavam da marca antiga**. A 3.7.5 tinha-as: estavam
+no ficheiro de evidência que descreve a própria sanitização — o ficheito que
+diz o que foi substituído e citava a redação antiga para explicar. A aplicação
+estava limpa em tudo o que conta (a keyword de SEO, o esquema, os quatro
+catálogos), mas a documentação viaja dentro da imagem. **Sem alteração de
+esquema e sem migração de dados.**
+
+- **Porque uma release e não um commit.** A instalação corre a tag, não o
+  branch: a árvore implantada da 3.7.5 tinha as três citações dentro de si, e
+  só uma release nova as tirava do host.
+- **As três ocorrências eram em `evidence/2026-12-07-sanitization.json`** — as
+  duas linhas que descreviam a chave `dataImport.formats.<format>.desc` e
+  `dataImport.title.subtitle`, e a linha do português do Brasil. Agora o
+  ficheiro descreve a mudança sem repetir a redação antiga.
+- **A árvore implantada e a imagem em execução estão sem a marca antiga.** A
+  verificação foi feita dentro do contentor, não só na árvore do host. O que
+  fica no alvo são os _snapshots_ antigos em `backups/`, de 5 de dezembro: são
+  dados de runtime, estão fora do build, e são o registo do que a instalação
+  era.
+- **A fonte veio da tag, num _worktree_ verificado em `v3.7.6`**, para que a
+  árvore implantada seja byte a byte o commit etiquetado. Esta release não
+  apaga ficheiro nenhum, por isso não houve nada para remover à mão.
+- **O snapshot primeiro e a implantação depois**, em comandos separados:
+  `snapshot.bak.20261207-140710`, verificado nos cinco ficheiros. O manifesto
+  confirma 970 ficheiros em `3d3d35465ae6`, com a imagem
+  `dentalmedic-local:source-3d3d35465ae6`; a imagem da 3.7.5 ficou em disco
+  para reversão.
+- **Os dados não se mexeram:** 86 tabelas e 1818 registos antes, 86 tabelas e
+  1818 registos depois, diferença zero. A clínica continua a ser a E. Smith
+  Odontologia, com os 32 pacientes fictícios, os 36 procedimentos de exemplo,
+  as 64 consultas e as 145 entradas de odontograma; as 13 migrações não
+  mudaram.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência saneada:
+  [2026-12-07-release-376-deploy.json](evidence/2026-12-07-release-376-deploy.json).
+
 ## 1.23.0 — 2026-12-07
 
 A release 3.7.5 — a sanitização da marca e a remoção do código morto — foi
