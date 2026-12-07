@@ -2,6 +2,29 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.25.0 — 2026-12-07
+
+Os scripts que provam que uma implantação não mexeu nos dados deixaram de ser
+um favor de cada implantação e passaram a fazer parte do versionado e do
+RUNBOOK. Sem alteração de esquema e sem migração de dados.
+
+- **`db-inventory.py`** conta as linhas de cada tabela do banco do alvo, de
+  forma exacta — `COUNT(*)` por tabela, não a estimativa do motor, porque uma
+  aproximação não prova que um registo não se perdeu. As credenciais vêm da
+  configuração da instalação e nunca são impressas: a senha viaja no ambiente
+  do contentor, não numa linha de comando que o `ps` mostraria.
+- **`db-inventory-compare.py`** compara dois inventários e **sai com código 1
+  se algum registo se perder**, para que uma implantação que perde dados possa
+  parar um pipeline. Uma tabela que cresce é reportada mas não falha: a
+  aplicação pode escrever durante a implantação.
+- **O RUNBOOK passa a dizer como provar que os dados não mudaram**, com os
+  comandos nas três-station phases: contar no alvo antes, contar no alvo depois,
+  comparar na estação de suporte. A promessa de que os dados cadastrais e os
+  exemplos fictícios ficam como estavam deixa de ser uma suposição e passa a
+  ser uma medição.
+- **Os scripts vão com a fonte para o alvo** e são versionados, ao contrário
+  dos ad hoc que viveram em `/tmp` nas implantações anteriores.
+
 ## 1.24.0 — 2026-12-07
 
 A release 3.7.6 foi implantada no host e **tirou da instalação as três

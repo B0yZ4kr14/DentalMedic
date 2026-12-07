@@ -177,6 +177,45 @@ anteriores em `~/.config/dentalmedic/release-backup.bak.<hora>`, constrói a
 imagem, escreve o manifesto com o SHA-256 de cada ficheiro da árvore,
 provisiona, sobe a stack e espera pela prontidão.
 
+### Provar que os dados não mudaram
+
+Uma implantação pode correr sem erro e levar os registos consigo. A única
+maneira de provar que não levou é **contar antes e contar depois** e comparar —
+não supor, não confiar no "migrate deploy não tinha nada pendente".
+
+Os dois scripts estão versionados e vão com a fonte para o alvo:
+[`db-inventory.py`](db-inventory.py) e
+[`db-inventory-compare.py`](db-inventory-compare.py).
+
+No **alvo**, antes de mexer em seja o que for:
+
+```sh
+python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
+    --output /tmp/db-inventory-before.json --label before-<versão>
+```
+
+E depois da implantação, com o snapshot verificado:
+
+```sh
+python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
+    --output /tmp/db-inventory-after.json --label after-<versão>
+```
+
+A comparação pode ser feita na **estação de suporte**, longe do alvo:
+
+```sh
+python3 docs/operations/desktop-inspiron7472/db-inventory-compare.py \
+    --before /tmp/db-inventory-before.json --after /tmp/db-inventory-after.json
+```
+
+O `db-inventory-compare.py` **sai com código 1 se algum registo se perder** —
+é esse código que pode parar um pipeline. Uma tabela que cresce é reportada
+mas não falha: a aplicação pode escrever durante a implantação.
+
+A contagem é exacta (`COUNT(*)` em cada tabela), não a estimativa do motor:
+`information_schema` informa `table_rows` como aproximação, e uma aproximação
+não prova que um registo não se perdeu.
+
 Cuidados que já custaram tempo:
 
 - **O snapshot é um comando à parte.** Snapshot e implantação partilham o
@@ -192,6 +231,10 @@ Cuidados que já custaram tempo:
   ```sh
   docker ps --format '{{.Names}} {{.Image}}' | grep dentalmedic-app-1
   ```
+- **Os dados provam-se, não se supõem.** Uma implantação pode correr sem erro
+  e levar registos consigo. O `db-inventory.py` conta as linhas de cada
+  tabela antes e depois, e o `db-inventory-compare.py` diz se alguma se
+  perdeu — com código de saída 1.
 - **O `provision.py` preserva as credenciais** e reescreve a configuração; não o
   execute como diagnóstico de rotina.
 - O `Origin` que o Better Auth aceita é o da instalação (`http://localhost:3100`);

@@ -11,6 +11,32 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.7] - 2026-12-07
+
+The scripts that prove a deployment did not touch the data were ad hoc, in
+`/tmp`, and are now versioned and part of the runbook.
+
+### Added
+
+- **`db-inventory.py`** counts the rows of every table of the host's database,
+  exactly — `COUNT(*)` per table, not the approximation of the engine, because
+  an approximation cannot prove that a record was not lost. The credentials
+  come from the configuration of the installation and are never printed: the
+  password travels in the environment of the container, not on a command line
+  that `ps` would show.
+- **`db-inventory-compare.py`** compares two inventories and exits 1 if any
+  table lost records, so a deployment that drops data can stop a pipeline. A
+  table that grows is reported but does not fail the comparison: the
+  application may legitimately write during the deployment.
+
+### Changed
+
+- **The runbook now says how to prove the data did not change.** Before and
+  after a deployment, the inventory of the database is counted and the two
+  moments are compared. The promise that the registration data and the
+  fictitious examples of the demonstration clinic stay as they were stops
+  being an assumption and becomes a measurement.
+
 ## [3.7.6] - 2026-12-07
 
 The release of the sanitisation that was deployed carried three quotations of
