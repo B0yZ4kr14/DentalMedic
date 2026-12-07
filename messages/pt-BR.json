@@ -5141,6 +5141,7 @@
     "categories": {
       "title": "Categorias de stock",
       "subtitle": "Organize os itens em categorias",
+      "backToInventory": "Voltar ao estoque",
       "newCategory": "Nova categoria",
       "newTitle": "Nova categoria",
       "editTitle": "Editar categoria",
@@ -5166,6 +5167,7 @@
     "purchaseOrders": {
       "title": "Encomendas de compra",
       "subtitle": "Peça aos fornecedores e receba o stock",
+      "backToInventory": "Voltar ao estoque",
       "newOrder": "Nova encomenda",
       "newTitle": "Nova encomenda de compra",
       "newDescription": "Escolha o fornecedor e os itens a encomendar.",
