@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { useAiAvailable } from '@/hooks/use-ai-available'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -36,6 +37,9 @@ export function AuditMonitor() {
   const [analysis, setAnalysis] = useState<AuditAnalysis | null>(null)
   const [loading, setLoading] = useState(true)
   const [daysBack, setDaysBack] = useState(7)
+  // The analysis needs a provider. Without one the panel would sit there with
+  // a refresh button that can only fail, so it is not rendered at all.
+  const aiAvailable = useAiAvailable()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -55,8 +59,15 @@ export function AuditMonitor() {
   }, [daysBack])
 
   useEffect(() => {
+    if (aiAvailable === null) return
+    if (aiAvailable === false) {
+      setLoading(false)
+      return
+    }
     load()
-  }, [load])
+  }, [aiAvailable, load])
+
+  if (aiAvailable === false) return null
 
   return (
     <div className="space-y-3">

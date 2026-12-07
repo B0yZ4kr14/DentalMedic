@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { useAiAvailable } from '@/hooks/use-ai-available'
 
 interface Summary {
   summary: string
@@ -22,6 +23,9 @@ export function Patient360({ patientId }: { patientId: string }) {
   const [cached, setCached] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  // Without a provider the summary can never be generated, so the card is
+  // never asked for one: no call, no failed request in the console.
+  const aiAvailable = useAiAvailable()
 
   const load = useCallback(
     async (refresh = false) => {
@@ -50,8 +54,13 @@ export function Patient360({ patientId }: { patientId: string }) {
   )
 
   useEffect(() => {
+    if (aiAvailable === false) {
+      setLoading(false)
+      return
+    }
+    if (aiAvailable === null) return
     load(false)
-  }, [load])
+  }, [aiAvailable, load])
 
   /* ---- loading skeleton ---- */
   if (loading) {

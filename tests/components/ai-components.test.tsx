@@ -31,6 +31,20 @@ const mockFetchError = () => {
 }
 
 // ---------------------------------------------------------------------------
+// Mock the AI availability
+//
+// The panels ask whether a provider is configured before they ask for
+// anything, so an install without a key never calls an endpoint that cannot
+// answer. The hook is mocked here to keep these tests about the panels
+// themselves.
+// ---------------------------------------------------------------------------
+const aiState = vi.hoisted(() => ({ available: true as boolean | null }))
+
+vi.mock('@/hooks/use-ai-available', () => ({
+  useAiAvailable: () => aiState.available,
+}))
+
+// ---------------------------------------------------------------------------
 // Imports — components under test
 // ---------------------------------------------------------------------------
 import { AIProvider, useAI } from '@/components/ai/ai-provider'
@@ -51,6 +65,7 @@ import { AIUsageStats } from '@/components/ai/ai-usage-stats'
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(global.fetch).mockReset()
+  aiState.available = true
 })
 
 // ===========================================================================
@@ -988,6 +1003,19 @@ describe('Patient360', () => {
     })
   })
 
+  // Without a provider the summary can never be produced, so the card is not
+  // asked for one: no call, and nothing left in the browser console.
+  it('does not call the AI when no provider is configured', async () => {
+    aiState.available = false
+
+    const { container } = render(<Patient360 patientId="patient-1" />)
+
+    await waitFor(() => {
+      expect(container.innerHTML).toBe('')
+    })
+    expect(global.fetch).not.toHaveBeenCalled()
+  })
+
   it('has a Regenerate button after loading', async () => {
     mockFetchResponse({
       success: true,
@@ -1508,6 +1536,19 @@ describe('AuditMonitor', () => {
     expect(screen.getByText('3 days')).toBeInTheDocument()
     expect(screen.getByText('14 days')).toBeInTheDocument()
     expect(screen.getByText('30 days')).toBeInTheDocument()
+  })
+
+  // The analysis needs a provider. Without one the panel is not rendered at
+  // all, so it cannot sit there with a refresh button that only fails.
+  it('renders nothing when no provider is configured', async () => {
+    aiState.available = false
+
+    const { container } = render(<AuditMonitor />)
+
+    await waitFor(() => {
+      expect(container.innerHTML).toBe('')
+    })
+    expect(global.fetch).not.toHaveBeenCalled()
   })
 
   it('shows suspicious pattern cards after successful fetch', async () => {

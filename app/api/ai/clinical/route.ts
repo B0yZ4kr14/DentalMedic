@@ -350,6 +350,83 @@ async function clinicalNotes(_hospitalId: string, body: Record<string, unknown>)
 // ---------------------------------------------------------------------------
 // duplicate_check
 // ---------------------------------------------------------------------------
+/**
+ * Deterministic duplicate scoring, used when no AI provider is configured.
+ *
+ * The candidate lookup is a database query, so duplicate detection still
+ * works in a default self-hosted install; only the scoring loses the model's
+ * judgement. Without this the whole endpoint answered 503 and the browser
+ * logged the failure every time a user typed a name into the patient form.
+ */
+function scoreWithoutAi(
+  candidate: {
+    id: string
+    patientId: string
+    firstName: string
+    lastName: string
+    phone: string | null
+    email: string | null
+    dateOfBirth: Date | null
+  },
+  input: {
+    firstName: string
+    lastName: string
+    phone?: string
+    email?: string
+    dateOfBirth?: string
+  }
+) {
+  const matchFields: string[] = []
+  let confidence = 0
+
+  if (input.phone && candidate.phone && candidate.phone === input.phone) {
+    matchFields.push('phone')
+    confidence = Math.max(confidence, 1)
+  }
+  if (
+    input.email &&
+    candidate.email &&
+    candidate.email.toLowerCase() === input.email.toLowerCase()
+  ) {
+    matchFields.push('email')
+    confidence = Math.max(confidence, 0.95)
+  }
+  if (input.dateOfBirth && candidate.dateOfBirth) {
+    const entered = new Date(input.dateOfBirth)
+    const stored = new Date(candidate.dateOfBirth)
+    if (
+      !Number.isNaN(entered.getTime()) &&
+      !Number.isNaN(stored.getTime()) &&
+      entered.toISOString().slice(0, 10) === stored.toISOString().slice(0, 10)
+    ) {
+      matchFields.push('dateOfBirth')
+      confidence = Math.max(confidence, 0.9)
+    }
+  }
+  if (input.firstName && input.lastName) {
+    const first = candidate.firstName
+      .toLowerCase()
+      .startsWith(input.firstName.slice(0, 3).toLowerCase())
+    const last = candidate.lastName
+      .toLowerCase()
+      .startsWith(input.lastName.slice(0, 3).toLowerCase())
+    if (first && last) {
+      matchFields.push('name')
+      confidence = Math.max(confidence, 0.8)
+    }
+  }
+
+  // The same 0.6 floor the model is asked to apply.
+  if (confidence < 0.6) return null
+  return {
+    id: candidate.id,
+    patientId: candidate.patientId,
+    name: `${candidate.firstName} ${candidate.lastName}`,
+    confidence,
+    matchFields,
+  }
+}
+
 async function duplicateCheck(hospitalId: string, body: Record<string, unknown>) {
   const firstName = (body.firstName as string) || ''
   const lastName = (body.lastName as string) || ''
@@ -383,6 +460,16 @@ async function duplicateCheck(hospitalId: string, body: Record<string, unknown>)
   })
 
   if (candidates.length === 0) return NextResponse.json({ success: true, duplicates: [] })
+
+  if (!isAIConfigured()) {
+    // No provider: score the candidates here instead of failing the request.
+    const duplicates = candidates
+      .map((candidate) =>
+        scoreWithoutAi(candidate, { firstName, lastName, phone, email, dateOfBirth })
+      )
+      .filter((d): d is NonNullable<typeof d> => d !== null)
+    return NextResponse.json({ success: true, data: { duplicates } })
+  }
 
   try {
     const response = await complete(
