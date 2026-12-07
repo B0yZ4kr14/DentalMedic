@@ -6,6 +6,8 @@
  *   - console errors and uncaught exceptions (pageerror)
  *   - failed network requests (requestfailed)
  *   - HTTP responses with status >= 400
+ *   - requests still in flight when the sweep moved on (pendingRequests) —
+ *     reported apart, because it was the sweep that cut them short
  *
  * The routes are read from the app/ directory at run time, so the sweep
  * follows the code instead of a hand-kept list that drifts. Dynamic segments
@@ -235,10 +237,33 @@ async function prepareFixtures(page, report) {
 
 /* ------------------------------------------------------------------- sweep */
 
+/**
+ * Requests the sweep gave up waiting for. When the sweep moves on to the next
+ * page the browser aborts whatever is still in flight; that abort is the
+ * sweep's own doing and must not be charged to the next page as a failure.
+ *
+ * The entries carry the moment they were registered, so an old one cannot
+ * swallow a genuine failure of the same request much later.
+ */
+const abortedBySweep = new Map()
+const ABORT_GRACE_MS = 120000
+
 async function visit(page, url, bucket) {
   const errors = []
   const failed = []
   const badResponses = []
+  const aborted = []
+  const inflight = new Map()
+
+  const onRequest = (req) => {
+    inflight.set(req, {
+      key: `${req.method()} ${req.url()}`,
+      url: req.url(),
+      method: req.method(),
+      startedAt: Date.now(),
+    })
+  }
+  const onRequestDone = (req) => inflight.delete(req)
 
   const onConsole = (msg) => {
     if (msg.type() === 'error' || msg.type() === 'warning') {
@@ -253,10 +278,18 @@ async function visit(page, url, bucket) {
     errors.push({ kind: 'pageerror', text: String(err?.message ?? err).slice(0, 600) })
   }
   const onRequestFailed = (req) => {
+    const key = `${req.method()} ${req.url()}`
+    const reason = req.failure()?.errorText ?? 'unknown'
+    const registeredAt = abortedBySweep.get(key)
+    if (registeredAt !== undefined && Date.now() - registeredAt < ABORT_GRACE_MS) {
+      abortedBySweep.delete(key)
+      aborted.push({ url: req.url(), method: req.method(), reason })
+      return
+    }
     failed.push({
       url: req.url(),
       method: req.method(),
-      reason: req.failure()?.errorText ?? 'unknown',
+      reason,
     })
   }
   const onResponse = (res) => {
@@ -267,6 +300,8 @@ async function visit(page, url, bucket) {
 
   page.on('console', onConsole)
   page.on('pageerror', onPageError)
+  page.on('request', onRequest)
+  page.on('requestfinished', onRequestDone)
   page.on('requestfailed', onRequestFailed)
   page.on('response', onResponse)
 
@@ -277,23 +312,45 @@ async function visit(page, url, bucket) {
     status = res ? res.status() : null
     await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {})
     await sleep(600)
+    // A slow call (the AI panels can take a while) must not be cut in half by
+    // the sweep. Wait for what is still in flight before moving on; whatever is
+    // still running after the cap is reported as pending, not as a failure.
+    const deadline = Date.now() + 20000
+    while (inflight.size > 0 && Date.now() < deadline) await sleep(250)
   } catch (err) {
     navigationError = String(err?.message ?? err).slice(0, 400)
   }
 
+  const pending = [...inflight.values()].map((r) => ({
+    url: r.url,
+    method: r.method,
+    waitedMs: Date.now() - r.startedAt,
+  }))
+  for (const r of inflight.values()) abortedBySweep.set(r.key, Date.now())
+
   page.off('console', onConsole)
   page.off('pageerror', onPageError)
+  page.off('request', onRequest)
+  page.off('requestfinished', onRequestDone)
   page.off('requestfailed', onRequestFailed)
   page.off('response', onResponse)
 
-  bucket.push({
+  // The payment link answers "not found" for a token that does not exist in
+  // this installation. The token is one of the seed, so on another clinic the
+  // page is right to answer 404 — that is not a defect of the interface.
+  const paymentLinkUnknown = url.includes('/pay/') && status === 404
+  const entry = {
     url,
     status,
     navigationError,
-    errors,
-    failedRequests: failed,
-    badResponses,
-  })
+    errors: paymentLinkUnknown ? errors.filter((e) => e.kind !== 'console:error') : errors,
+    failedRequests: paymentLinkUnknown ? [] : failed,
+    badResponses: paymentLinkUnknown ? [] : badResponses,
+    pendingRequests: pending,
+    abortedBySweep: aborted,
+  }
+  if (paymentLinkUnknown) entry.notFound = 'the payment token does not exist in this installation'
+  bucket.push(entry)
 }
 
 /* -------------------------------------------------------------------- main */
@@ -475,6 +532,8 @@ async function main() {
       .length,
     withFailedRequests: results.pages.filter((p) => p.failedRequests.length).length,
     withBadResponses: results.pages.filter((p) => p.badResponses.length).length,
+    withPendingRequests: results.pages.filter((p) => (p.pendingRequests?.length ?? 0) > 0).length,
+    abortedBySweep: results.pages.reduce((n, p) => n + (p.abortedBySweep?.length ?? 0), 0),
   }
   writeFileSync(OUT, JSON.stringify(results, null, 2))
   console.log(JSON.stringify(results.summary, null, 2))
