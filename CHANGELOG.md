@@ -11,6 +11,30 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.6] - 2026-12-07
+
+The release of the sanitisation that was deployed carried three quotations of
+the word it had removed. They were inside the evidence file that describes
+the sweep — the file that says what was replaced, quoting the old wording to
+explain it. The application itself was free of the old brand everywhere it
+matters: the SEO keyword, the schema, the four catalogues. The residue was
+documentation, and documentation travels inside the image.
+
+### Changed
+
+- **The evidence file of the sanitisation no longer quotes the word it
+  removed.** It now describes the change — the words that named the category
+  of the old system were replaced by "your previous system", and the same in
+  Brazilian Portuguese with "o seu sistema anterior" — without repeating the
+  old wording. Nothing else in the repository carried the brand; this was the
+  last of it.
+
+### Notes
+
+- The version moved to 3.7.6 because the tree on the host runs the tag, not
+  the branch: the deployed tree of 3.7.5 had the three quotations in it, and
+  only a new release could take them out of the installation.
+
 ## [3.7.5] - 2026-12-07
 
 The repository was walked end to end for three things: settings that were cut
