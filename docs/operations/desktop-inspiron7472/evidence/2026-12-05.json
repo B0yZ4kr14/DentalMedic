@@ -1,10 +1,15 @@
 {
+  "redaction": {
+    "note": "Occurrences of the previous brand were replaced with markers. The literal original values were not deleted: they remain in the git history of this repository, in the commits before the sanitisation revision of 2026-12-07.",
+    "applied_at": "2026-12-07",
+    "reason": "Removal of the mentions of the previous brand of the product."
+  },
   "observed_at": "2026-12-05T10:05:18.363284-03:00",
   "host": "desktop-inspiron7472",
   "user": "abilidebob",
   "home": "/home/abilidebob",
   "source": {
-    "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
+    "origin": "https://github.com/abinauv/[marca-anterior].git",
     "commit": "b3fb958a277a210af107531fb8b636007c92fd92",
     "version": "3.2.0",
     "manifest_file_count": 887,
@@ -12,12 +17,12 @@
   },
   "containers": [
     {
-      "Name": "dentalmedic-app-1",
+      "Name": "[marca-anterior]-app-1",
       "Service": "app",
       "State": "running",
       "Health": "healthy",
       "ExitCode": 0,
-      "Image": "dentalmedic-local:source-b3fb958a277a",
+      "Image": "[marca-anterior]-local:source-b3fb958a277a",
       "Publishers": [
         {
           "URL": "127.0.0.1",
@@ -28,16 +33,16 @@
       ]
     },
     {
-      "Name": "dentalmedic-migrate-1",
+      "Name": "[marca-anterior]-migrate-1",
       "Service": "migrate",
       "State": "exited",
       "Health": "",
       "ExitCode": 0,
-      "Image": "dentalmedic-local:source-b3fb958a277a",
+      "Image": "[marca-anterior]-local:source-b3fb958a277a",
       "Publishers": []
     },
     {
-      "Name": "dentalmedic-mysql-1",
+      "Name": "[marca-anterior]-mysql-1",
       "Service": "mysql",
       "State": "running",
       "Health": "healthy",
@@ -69,70 +74,70 @@
     }
   },
   "permissions": {
-    ".config/dentalmedic": {
+    ".config/[marca-anterior]": {
       "mode": "0o700",
       "uid": 1000,
       "gid": 1000
     },
-    ".config/DentalMedic/compose.yaml": {
+    ".config/[marca-anterior]/compose.yaml": {
       "mode": "0o600",
       "uid": 1000,
       "gid": 1000
     },
-    ".config/DentalMedic/app.env": {
+    ".config/[marca-anterior]/app.env": {
       "mode": "0o600",
       "uid": 1000,
       "gid": 1000
     },
-    ".config/DentalMedic/db.env": {
+    ".config/[marca-anterior]/db.env": {
       "mode": "0o600",
       "uid": 1000,
       "gid": 1000
     },
-    ".local/bin/dentalmedic": {
+    ".local/bin/[marca-anterior]": {
       "mode": "0o755",
       "uid": 1000,
       "gid": 1000
     },
-    ".local/share/applications/dentalmedic.desktop": {
+    ".local/share/applications/[marca-anterior].desktop": {
       "mode": "0o644",
       "uid": 1000,
       "gid": 1000
     },
-    ".local/share/DentalMedic/data": {
+    ".local/share/[marca-anterior]/data": {
       "mode": "0o700",
       "uid": 1000,
       "gid": 1000
     },
-    ".local/share/DentalMedic/data/uploads": {
+    ".local/share/[marca-anterior]/data/uploads": {
       "mode": "0o2770",
       "uid": 1001,
       "gid": 1000
     },
-    ".local/share/DentalMedic/browser": {
+    ".local/share/[marca-anterior]/browser": {
       "mode": "0o700",
       "uid": 1000,
       "gid": 1000
     },
-    ".local/share/DentalMedic/backups": {
+    ".local/share/[marca-anterior]/backups": {
       "mode": "0o700",
       "uid": 1000,
       "gid": 1000
     }
   },
   "backups": [
-    ".config/DentalMedic/browser-launch.log.bak.20261205-064602",
-    ".config/DentalMedic/build.log.bak.20261205-063450",
-    ".config/DentalMedic/compose.yaml.bak.20261205-063451",
-    ".config/DentalMedic/desktop-setup.py.bak.20261205-063450",
-    ".config/DentalMedic/launch-check.py.bak.20261205-065050",
-    ".config/DentalMedic/provision.py.bak.20261205-063249",
-    ".config/DentalMedic/provision.py.bak.20261205-063450",
-    ".config/DentalMedic/provision.py.bak.20261205-065050",
-    ".config/DentalMedic/restore-check.py.bak.20261205-065050",
-    ".local/bin/dentalmedic.bak.20261205-065050",
-    ".local/share/DentalMedic/backups/snapshot.bak.20261205-064127",
-    ".local/share/DentalMedic/backups/snapshot.bak.20261205-065137"
+    ".config/[marca-anterior]/browser-launch.log.bak.20261205-064602",
+    ".config/[marca-anterior]/build.log.bak.20261205-063450",
+    ".config/[marca-anterior]/compose.yaml.bak.20261205-063451",
+    ".config/[marca-anterior]/desktop-setup.py.bak.20261205-063450",
+    ".config/[marca-anterior]/launch-check.py.bak.20261205-065050",
+    ".config/[marca-anterior]/provision.py.bak.20261205-063249",
+    ".config/[marca-anterior]/provision.py.bak.20261205-063450",
+    ".config/[marca-anterior]/provision.py.bak.20261205-065050",
+    ".config/[marca-anterior]/restore-check.py.bak.20261205-065050",
+    ".local/bin/[marca-anterior].bak.20261205-065050",
+    ".local/share/[marca-anterior]/backups/snapshot.bak.20261205-064127",
+    ".local/share/[marca-anterior]/backups/snapshot.bak.20261205-065137"
   ],
   "app_image_id": "sha256:f4e5528000284065e14f016a8fcf383594efe98120f4baff729abca6801f95b8",
   "initial_deployment_report_sha256": "4cb848b6109a27c583708b807fe33d01494425922a421a5d8ce9b37bd8474c2e",
@@ -145,7 +150,7 @@
     "migrations_exit_code": 0,
     "http_status_200": ["/api/health", "/api/ready", "/login", "/signup"],
     "provisioning_idempotency": "passed; credentials unchanged",
-    "desktop_launch": "passed from stopped stack; managed X11 window localhost/DentalMedic observed",
+    "desktop_launch": "passed from stopped stack; managed X11 window localhost/[MARCA-ANTERIOR] observed",
     "desktop_registration": "GIO should_show=True; KDE cache refreshed; GTK icon resolved",
     "backup_checksums": "five payload files passed",
     "restore_sandbox": "86 tables restored into MySQL tmpfs with network none; sandbox stopped and removed",

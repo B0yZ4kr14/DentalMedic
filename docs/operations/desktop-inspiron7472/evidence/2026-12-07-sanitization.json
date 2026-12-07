@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-07",
+  "release": {
+    "version": "3.7.5",
+    "tag": "v3.7.5",
+    "commit": "pending"
+  },
+  "schema_change": false,
+  "data_migration": false,
+  "scope": "The whole repository was walked for three things: settings that were cut short, code that nothing uses, and every mention of the previous brand. The sanitisation happened in the working tree — the git history was not rewritten, and no historical record was deleted.",
+  "the_brand_sweep": {
+    "patterns": [
+      "the previous brand, hyphenated",
+      "the previous brand, capitalised",
+      "the previous brand, underscored",
+      "the previous brand, spaced",
+      "the bare category word"
+    ],
+    "occurrences_before": 56,
+    "occurrences_after": 0,
+    "by_area_before": {
+      "docs/operations": 45,
+      "messages": 8,
+      "app": 1,
+      "lib": 1,
+      "prisma": 1
+    },
+    "the_code": [
+      "app/layout.tsx — the category keyword became 'dental records management software'",
+      "lib/i18n/config.ts — the comment that says the app started as an Indian dental clinic system",
+      "prisma/schema.prisma — the banner of the section DATA IMPORT / MIGRATION lost the word it carried"
+    ],
+    "the_messages": {
+      "files": 4,
+      "keys": [
+        "dataImport.formats.<format>.desc — 'from your previous ERP' became 'from your previous system'",
+        "dataImport.title.subtitle — 'from your previous ERP system' became 'from your previous system'"
+      ],
+      "pt_br": "'do seu ERP anterior' became 'do seu sistema anterior'",
+      "note": "The screens of the import speak of the previous system of the clinic, whoever wrote it. The word was removed because the product no longer wants to name a category of software it does not belong to. The keys were not moved and no key was added or removed."
+    },
+    "the_documentation": "The README and the operations changelog now say 'the previous brand', 'the product before', 'the previous installation'. The three evidence files of December 5th carried the literal names — the containers, the image tags, the paths on the disk, the name of the old database and the URL of the old repository. Those were redacted to a marker and each file now carries a note saying that the redaction happened, why, and where the literal values still are: the git history, in the commits before this revision.",
+    "the_history": "The commits of December 5th and before still carry the old name. Rewriting the history is a destructive operation that was not asked for; it stays as it is, and the values remain readable there."
+  },
+  "the_truncation_hunt": {
+    "signals": [
+      "a JSON object with the same key twice",
+      "an unbalanced ICU placeholder — a value with { but no }, which is what a cut-off sentence leaves behind",
+      "a replacement character (U+FFFD), a control character or a lone surrogate",
+      "unbalanced quotes or parentheses inside a value",
+      "an empty value where the siblings carry text",
+      "a value that stops on a dangling word while the same key in another locale ends on a complete clause"
+    ],
+    "result": "no truncation found",
+    "json_files_parsed": 31,
+    "duplicate_keys": 0,
+    "unbalanced_placeholders": 0,
+    "corrupted_characters": 0,
+    "empty_values": 0,
+    "missing_keys_between_locales": 0,
+    "the_suspect_that_was_not": "The key devices.payloadExample reads 'Payload example for' in three catalogues and 'Exemplo de dados da requisição para' in pt-BR. It looks cut short, but it is not: the page renders it as a prefix and completes the sentence with the endpoint in a code element — 'Payload example for /api/devices/data:'. A phrase that is composed with the element that follows it cannot be measured by its own length.",
+    "the_remaining_candidates": "25 values were reported as stopping on a dangling word. All 25 are complete sentences in English or German that happen to end on a word which is a preposition in another language — 'Back to sign in', 'Voice responses ON', 'Performed By', 'Bestellt von'. None was cut."
+  },
+  "the_dead_code": {
+    "method": "The exports of every module were listed through the TypeScript compiler itself, and the checker was asked for the real references. The candidates were then confirmed by a second, independent method — a word-boundary search over every text file of the repository — so that nothing was deleted on the strength of a single heuristic.",
+    "why_the_first_pass_was_wrong": "Counting words across the files says a symbol used inside its own file is dead, and says a re-export of a live symbol is dead. Both are false. 5812 candidates became 86, and 86 became 14.",
+    "removed_exports": 14,
+    "removed_files": 2,
+    "the_removed_exports": [
+      "lib/auth.ts — AppSession and getCurrentUser",
+      "lib/billing-utils.ts — paymentMethodIcons",
+      "lib/chart-theme.ts — CHART_SEMANTIC",
+      "lib/dental/dmft.ts — PERMANENT_TOOTH_NUMBERS",
+      "lib/storage/index.ts — resetStorage",
+      "lib/queue/index.ts — closeQueue",
+      "lib/queue/connection.ts — closeRedisConnection",
+      "lib/treatment-utils.ts — toothSurfaceLabels",
+      "components/ui/page-skeleton.tsx — DashboardSkeleton, DetailPageSkeleton and FormPageSkeleton (TablePageSkeleton is used by the audit log page)"
+    ],
+    "the_removed_files": [
+      "components/ui/form-field.tsx — nothing imports it; the pages that look like they use it have their own field markup",
+      "lib/toast-utils.ts — nothing imports it; the application raises the toasts of sonner directly, and this file described a helper for a hook that no longer exists"
+    ],
+    "the_dead_code_that_stayed": "lib/generated/ holds 5724 exports that nothing references by name — it is the client generated by Prisma, written on every build. The barrels of lib/dental, lib/storage, lib/tax, lib/queue, lib/payment-gateways and components/dental-chart re-export live symbols that are imported directly from the module of origin; the re-exports that no one uses were left alone, because the symbols behind them are in use.",
+    "the_verification": "After the removal, the 14 symbols and the 2 files have zero references anywhere in the repository, tests included."
+  },
+  "the_verification": {
+    "typecheck": "clean",
+    "lint": "0 errors, 211 warnings — the same 211 warnings as before the change",
+    "format": "clean",
+    "tests": "4938 tests in 251 files, all green",
+    "build": "pending",
+    "the_references_after": "The 14 removed symbols and the 2 removed files have zero references anywhere in the repository, tests included."
+  }
+}

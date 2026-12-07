@@ -12,7 +12,7 @@ export const locales = ['en-IN', 'en-US', 'de-DE', 'pt-BR'] as const
 
 export type Locale = (typeof locales)[number]
 
-/** India remains the default — this app started as an Indian dental records management software. */
+/** India remains the default — this app started as an Indian dental clinic system. */
 export const defaultLocale: Locale = 'en-IN'
 
 export interface LocaleDefaults {
