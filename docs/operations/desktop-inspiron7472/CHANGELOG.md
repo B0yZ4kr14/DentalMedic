@@ -2,6 +2,47 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.16.0 — 2026-12-07
+
+A CI remota não arranca: o GitHub recusa **todos** os jobs da conta antes de
+atribuir um runner. **Não é alteração de esquema, não é migração de dados e
+não é defeito do código.** É o bloqueio de facturação da conta — o estado em
+que uma conta fica quando um pagamento está em atraso ou uma retenção de
+autorização falhou.
+
+- **A mensagem é exacta e é a mesma em todos os casos:** _"The job was not
+  started because your account is locked due to a billing issue."_ O job
+  começa e acaba em dois segundos, sem runner, sem log (nenhum passo
+  correu) e os restantes ficam de fora.
+- **Não é incidente do GitHub:** o `githubstatus.com` está inteiramente
+  verde. Não é do repositório (é público, a conta está no plano Free, os
+  minutos não são o que está a ser cobrado) nem da configuração (os mesmos
+  workflows passaram a 06/12). É da conta.
+- **Alcance:** o bloqueio apanha todos os gatilhos — `push`, `schedule` e
+  `workflow_dispatch` — e todos os workflows. A repetição do run recusado
+  (tentativa 2) foi recusada do mesmo modo.
+- **O que o levanta é do dono da conta:** _Settings → Billing & Licensing →
+  Payment information_ — actualizar o cartão ou remover o método e cancelar
+  a subscrição que continua a ser cobrada. A conta desbloqueia-se sozinha
+  quando um pagamento passa, o que pode demorar até 24 horas. Se as páginas
+  de facturação não mostrarem nada a resolver, é o **Suporte do GitHub** que
+  tem de limpar a marca — que é o papel do ticket em causa.
+  Depois de desbloquear, os runs recusados têm de ser repetidos à mão: uma
+  correcção deixa arrancar jobs novos, não reinicia os que foram recusados.
+- **Enquanto isso, a CI foi corrida à mão, passo a passo**, com os mesmos
+  comandos e o mesmo ambiente do workflow, sob o Node do CI (24.23.0, a
+  mesma versão do runtime da instalação no host) e com instalação limpa
+  (`npm ci`): instalação, cliente Prisma, verificação de tipos, lint,
+  formatação, testes com cobertura e build de produção. **Todos passaram**
+  — 4916 testes em 249 ficheiros, cobertura de 74,53% (linhas) e 323 rotas
+  no build.
+- **O `ci.yml` passou a aceitar `workflow_dispatch`**, como o E2E e o
+  Release já tinham. Era o único workflow sem ele, e sem ele uma CI recusada
+  só se repetia empurrando um commit novo. Agora repete-se à mão, sobre o
+  commit onde foi recusada, no momento em que a conta for desbloqueada.
+- Evidência saneada do bloqueio e do que foi feito entretanto:
+  [2026-12-07-github-actions-billing-lock.json](evidence/2026-12-07-github-actions-billing-lock.json).
+
 ## 1.15.0 — 2026-12-07
 
 As duas funcionalidades que eram lidas e nunca escritas — as encomendas de
