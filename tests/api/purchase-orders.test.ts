@@ -339,4 +339,24 @@ describe('POST /api/inventory/purchase-orders/[id]/receive', () => {
     expect(res.status).toBe(400)
     expect(prisma.stockTransaction.create).not.toHaveBeenCalled()
   })
+
+  it('receives an order whose reception carries a note', async () => {
+    // The note used to crash the reception: the body was trimmed instead of
+    // the note, and the body is an object.
+    const res = await receivePOST(
+      makeReq('/api/inventory/purchase-orders/po1/receive', 'POST', {
+        notes: 'Receção da tarde, conferida com o fornecedor.',
+      }),
+      params
+    )
+
+    expect(res.status).toBe(200)
+    expect(prisma.stockTransaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          notes: 'Receção da tarde, conferida com o fornecedor.',
+        }),
+      })
+    )
+  })
 })
