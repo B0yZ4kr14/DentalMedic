@@ -5141,6 +5141,7 @@
     "categories": {
       "title": "Lagerkategorien",
       "subtitle": "Ordnen Sie die Lagerartikel in Kategorien",
+      "backToInventory": "Zurück zum Lager",
       "newCategory": "Neue Kategorie",
       "newTitle": "Neue Kategorie",
       "editTitle": "Kategorie bearbeiten",
@@ -5166,6 +5167,7 @@
     "purchaseOrders": {
       "title": "Bestellungen",
       "subtitle": "Bestellen Sie bei Lieferanten und empfangen Sie den Bestand",
+      "backToInventory": "Zurück zum Lager",
       "newOrder": "Neue Bestellung",
       "newTitle": "Neue Bestellung",
       "newDescription": "Wählen Sie den Lieferanten und die zu bestellenden Artikel.",
