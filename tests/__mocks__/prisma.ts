@@ -837,6 +837,19 @@ const mockPrismaClient = {
     aggregate: vi.fn(),
   },
 
+  // PurchaseOrderItem
+  purchaseOrderItem: {
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    createMany: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    deleteMany: vi.fn(),
+    count: vi.fn(),
+  },
+
   // StockAlert
   stockAlert: {
     findUnique: vi.fn(),

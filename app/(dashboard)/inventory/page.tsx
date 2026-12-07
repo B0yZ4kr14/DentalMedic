@@ -47,6 +47,8 @@ import {
   ArrowUp,
   Minus,
   ShoppingCart,
+  ClipboardList,
+  FolderTree,
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -238,6 +240,18 @@ export default function InventoryPage() {
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/inventory/purchase-orders">
+            <Button variant="outline">
+              <ClipboardList className="h-4 w-4 mr-2" />
+              {t('purchaseOrders')}
+            </Button>
+          </Link>
+          <Link href="/inventory/categories">
+            <Button variant="outline">
+              <FolderTree className="h-4 w-4 mr-2" />
+              {t('categories')}
+            </Button>
+          </Link>
           <Link href="/inventory/suppliers">
             <Button variant="outline">
               <Users className="h-4 w-4 mr-2" />

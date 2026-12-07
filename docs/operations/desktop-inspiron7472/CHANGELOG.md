@@ -2,6 +2,34 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.15.0 — 2026-12-07
+
+As duas funcionalidades que eram lidas e nunca escritas — as encomendas de
+compra e as categorias de stock — estão implementadas. **Com alteração de
+esquema (uma migração) e sem migração de dados.**
+
+- **3.7.0**. As encomendas de compra (`PurchaseOrder`) passam a ter caminho
+  de escrita: a clínica escolhe o fornecedor e os itens, a encomenda passa
+  pelos seus estados (rascunho → submetida → aprovada → encomendada → recebida)
+  e a entrega entra no stock como movimento de compra. A página do fornecedor,
+  que mostrava sempre um histórico de compras vazio, passa a mostrar o que a
+  clínica lhe comprou. O número da encomenda é da clínica, como os outros.
+- **As categorias de stock (`InventoryCategory`) passam a ter caminho de
+  escrita:** criar, renomear, mudar de categoria superior e apagar. Uma
+  categoria com artigos ou com subcategorias não é apagada — o que a impede
+  de perder o que lhe pertence.
+- **A linha da encomenda passou a ter relação com o item.** Antes apontava
+  para o item por uma coluna solta, sem relação: nada impedia uma encomenda
+  de nomear um item que não existe. É a migração
+  `20261207153000_purchase_order_item_relation`.
+- **Um item que foi encomendado passa a ser apagado com suavidade**, como
+  já acontecia com um item que tinha movimentos: a encomenda guarda a linha.
+- **O percurso passa a provar a cadeia:** a clínica cria a categoria, a
+  encomenda, submete, aprova, envia, tenta saltar de estado (recusado) e
+  recebe — e o stock e o histórico do fornecedor são lidos para confirmar.
+- Evidência saneada da implementação:
+  [2026-12-07-purchase-orders-and-categories.json](evidence/2026-12-07-purchase-orders-and-categories.json).
+
 ## 1.14.0 — 2026-12-07
 
 A auditoria de isolamento multi-tenant está **fechada sobre toda a

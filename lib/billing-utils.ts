@@ -500,6 +500,42 @@ export async function generateClaimNo(
   return `${datePrefix}0001`
 }
 
+// Generate Purchase Order Number. Like the other numbers, it belongs to the
+// clinic: the next number of one clinic does not depend on the activity of
+// the others.
+export async function generatePurchaseOrderNo(
+  prisma: any,
+  hospitalId: string,
+  prefix: string = 'PO'
+): Promise<string> {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const datePrefix = `${prefix}-${year}${month}-`
+
+  const lastOrder = await prisma.purchaseOrder.findFirst({
+    where: {
+      hospitalId,
+      orderNumber: {
+        startsWith: datePrefix,
+      },
+    },
+    orderBy: {
+      orderNumber: 'desc',
+    },
+    select: {
+      orderNumber: true,
+    },
+  })
+
+  if (lastOrder) {
+    const lastNumber = parseInt(lastOrder.orderNumber.slice(-4))
+    return `${datePrefix}${String(lastNumber + 1).padStart(4, '0')}`
+  }
+
+  return `${datePrefix}0001`
+}
+
 // Get patient display name
 export function getPatientName(
   patient: {
