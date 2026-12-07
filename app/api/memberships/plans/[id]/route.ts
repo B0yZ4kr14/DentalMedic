@@ -65,6 +65,26 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params
     const body = await request.json()
 
+    // The benefits are a list of {description, discountPercent}. A JSON text
+    // instead of a list is refused here rather than stored: the interface maps
+    // over this field, and a string breaks the page of the plans.
+    if (
+      body.benefits !== undefined &&
+      body.benefits !== null &&
+      (!Array.isArray(body.benefits) ||
+        body.benefits.some(
+          (benefit: unknown) =>
+            typeof benefit !== 'object' ||
+            benefit === null ||
+            typeof (benefit as { description?: unknown }).description !== 'string'
+        ))
+    ) {
+      return NextResponse.json(
+        { error: await translateError('Benefits must be a list of {description}') },
+        { status: 400 }
+      )
+    }
+
     const updated = await prisma.membershipPlan.updateMany({
       where: { id, hospitalId },
       data: {

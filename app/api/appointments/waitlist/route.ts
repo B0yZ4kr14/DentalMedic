@@ -123,6 +123,20 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // The preferred days are a list. A JSON text instead of a list is refused
+    // here rather than stored: the interface maps over this field, and a
+    // string breaks the page of the waitlist.
+    if (
+      preferredDays !== undefined &&
+      preferredDays !== null &&
+      (!Array.isArray(preferredDays) || preferredDays.some((day) => typeof day !== 'string'))
+    ) {
+      return NextResponse.json(
+        { error: await translateError('Preferred days must be a list of days') },
+        { status: 400 }
+      )
+    }
+
     // Verify patient exists
     const patient = await prisma.patient.findFirst({
       where: { id: patientId, hospitalId },
