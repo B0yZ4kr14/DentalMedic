@@ -150,7 +150,7 @@ describe('POST /api/communications/templates', () => {
     expect(body.unknownVariables).toContain('badVar')
   })
 
-  it('returns 500 for invalid category enum', async () => {
+  it('returns 400 for invalid category enum', async () => {
     mockAuth()
     const res = await templatesPOST(
       makeReq('/api/communications/templates', 'POST', {
@@ -160,7 +160,7 @@ describe('POST /api/communications/templates', () => {
         content: 'Hi',
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 })
 
@@ -256,7 +256,7 @@ describe('POST /api/communications/sms', () => {
     expect(body.smsLogId).toBe('sms1')
   })
 
-  it('returns 500 for validation error (phone too short)', async () => {
+  it('returns 400 for validation error (phone too short)', async () => {
     mockAuth()
     const res = await smsPOST(
       makeReq('/api/communications/sms', 'POST', {
@@ -264,10 +264,10 @@ describe('POST /api/communications/sms', () => {
         message: 'Hello',
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 
-  it('returns 500 for validation error (message too long)', async () => {
+  it('returns 400 for validation error (message too long)', async () => {
     mockAuth()
     const res = await smsPOST(
       makeReq('/api/communications/sms', 'POST', {
@@ -275,7 +275,7 @@ describe('POST /api/communications/sms', () => {
         message: 'x'.repeat(501),
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 })
 

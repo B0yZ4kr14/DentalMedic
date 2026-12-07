@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { zodErrorResponse } from '@/lib/api-validation'
 import { requireAuthAndRole } from '@/lib/api-helpers'
+
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
@@ -114,6 +116,9 @@ export async function POST(req: NextRequest) {
       message: 'Procedure created successfully',
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Create procedure error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to create procedure') },

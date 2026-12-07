@@ -301,7 +301,8 @@ describe('POST /api/communications/sms/bulk', () => {
         recipients: [], // min 1
       })
     )
-    expect(res.status).toBe(500) // zod parse error caught in try/catch
+    // A body that does not fit the schema is the caller's mistake.
+    expect(res.status).toBe(400)
   })
 })
 

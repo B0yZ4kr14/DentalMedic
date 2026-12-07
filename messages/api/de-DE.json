@@ -582,5 +582,9 @@
   "templateId is required": "templateId ist erforderlich",
   "token, orderId, paymentId are required": "token, orderId und paymentId sind erforderlich",
   "The clinic is closed on this day": "Die Praxis ist an diesem Tag geschlossen",
-  "Email is disabled on this installation": "E-Mail ist auf dieser Installation deaktiviert"
+  "Email is disabled on this installation": "E-Mail ist auf dieser Installation deaktiviert",
+  "The medical history is not valid": "Die Anamnese ist ungültig",
+  "The clock times must be a date and a time": "Die Arbeitszeiten müssen ein Datum mit Uhrzeit sein",
+  "Failed to get the communication preferences": "Die Kommunikationseinstellungen konnten nicht geladen werden",
+  "Failed to save the communication preferences": "Die Kommunikationseinstellungen konnten nicht gespeichert werden"
 }

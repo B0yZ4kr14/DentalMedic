@@ -93,7 +93,8 @@ describe('Settings Security API', () => {
           passwordMinLength: 2, // min is 6
         })
       )
-      expect(res.status).toBe(500) // Zod throws, caught by catch block
+      // A body that does not fit the schema is the caller's mistake.
+      expect(res.status).toBe(400)
     })
 
     it('validates session timeout min 5 minutes', async () => {
@@ -102,7 +103,8 @@ describe('Settings Security API', () => {
           sessionTimeoutMinutes: 1, // min is 5
         })
       )
-      expect(res.status).toBe(500) // Zod throws
+      // A body that does not fit the schema is the caller's mistake.
+      expect(res.status).toBe(400)
     })
   })
 })

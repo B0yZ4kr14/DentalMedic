@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { zodErrorResponse } from '@/lib/api-validation'
 import { requireAuthAndRole } from '@/lib/api-helpers'
+
 import { emailService } from '@/lib/services/email.service'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
@@ -112,6 +114,9 @@ export async function POST(req: NextRequest) {
       })
     }
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Email send error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to send email') },
@@ -154,6 +159,9 @@ export async function GET(req: NextRequest) {
       count: history.length,
     })
   } catch (error: any) {
+    // A body that does not fit the schema is the caller's mistake: 400, not 500.
+    const validationError = zodErrorResponse(error)
+    if (validationError) return validationError
     logger.error({ err: error }, 'Get email history error:')
     return NextResponse.json(
       { error: await translateError(error.message || 'Failed to get email history') },

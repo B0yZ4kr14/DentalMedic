@@ -18,6 +18,13 @@ import {
 } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 import { ArrowLeft, Loader2, Save } from 'lucide-react'
+import {
+  MedicalHistoryForm,
+  emptyMedicalHistory,
+  medicalHistoryFromApi,
+  medicalHistoryToApi,
+  type MedicalHistoryValue,
+} from '@/components/patients/medical-history-form'
 
 const BLOOD_GROUPS = [
   { value: 'A_POSITIVE', label: 'A+' },
@@ -63,6 +70,9 @@ export default function EditPatientPage() {
     emergencyContactPhone: '',
     emergencyContactRelation: '',
   })
+  const [medicalHistory, setMedicalHistory] = useState<MedicalHistoryValue>({
+    ...emptyMedicalHistory,
+  })
 
   useEffect(() => {
     async function loadPatient() {
@@ -93,6 +103,7 @@ export default function EditPatientPage() {
           emergencyContactPhone: p.emergencyContactPhone || '',
           emergencyContactRelation: p.emergencyContactRelation || '',
         })
+        setMedicalHistory(medicalHistoryFromApi(p.medicalHistory))
       } catch {
         toast({
           variant: 'destructive',
@@ -145,6 +156,10 @@ export default function EditPatientPage() {
       if (form.emergencyContactPhone) payload.emergencyContactPhone = form.emergencyContactPhone
       if (form.emergencyContactRelation)
         payload.emergencyContactRelation = form.emergencyContactRelation
+
+      // The clinical facts travel with the rest of the patient: the API
+      // writes them as their own record.
+      payload.medicalHistory = medicalHistoryToApi(medicalHistory)
 
       const response = await fetch(`/api/patients/${patientId}`, {
         method: 'PUT',
@@ -424,6 +439,17 @@ export default function EditPatientPage() {
                 placeholder={t('relationPlaceholder')}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Medical History */}
+        <Card>
+          <CardHeader>
+            <CardTitle>{tEdit('medicalHistory')}</CardTitle>
+            <CardDescription>{tEdit('medicalHistoryDesc')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MedicalHistoryForm value={medicalHistory} onChange={setMedicalHistory} />
           </CardContent>
         </Card>
 

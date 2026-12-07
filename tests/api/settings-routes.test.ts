@@ -167,10 +167,11 @@ describe('POST /api/settings', () => {
     )
   })
 
-  it('returns 500 for invalid schema (missing key)', async () => {
+  it('returns 400 for invalid schema (missing key)', async () => {
     mockAuth()
     const res = await settingsPOST(makeReq('/api/settings', 'POST', { value: 'only-value' }))
-    expect(res.status).toBe(500) // Zod error caught in catch block
+    // A body that does not fit the schema is the caller's mistake.
+    expect(res.status).toBe(400)
   })
 })
 
@@ -356,8 +357,8 @@ describe('POST /api/settings/clinic', () => {
         locale: 'xx-YY',
       })
     )
-    // Zod validation error → catch block → 500
-    expect(res.status).toBe(500)
+    // A body that does not fit the schema is the caller's mistake.
+    expect(res.status).toBe(400)
   })
 
   it('rejects a malformed currency code', async () => {
@@ -373,10 +374,10 @@ describe('POST /api/settings/clinic', () => {
         currency: 'dollars',
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 
-  it('returns 500 for validation error (missing name)', async () => {
+  it('returns 400 for validation error (missing name)', async () => {
     mockAuth()
     const res = await clinicPOST(
       makeReq('/api/settings/clinic', 'POST', {
@@ -387,8 +388,8 @@ describe('POST /api/settings/clinic', () => {
         pincode: '400001',
       })
     )
-    // Zod validation error goes to catch block → 500
-    expect(res.status).toBe(500)
+    // A body that does not fit the schema is the caller's mistake.
+    expect(res.status).toBe(400)
   })
 
   it('converts empty optional strings to undefined', async () => {

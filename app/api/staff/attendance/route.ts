@@ -117,6 +117,21 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // The clock times go into date columns. A value that is not a date ("09:00"
+    // on its own, for instance) becomes an invalid Date and the write fails
+    // deep inside the database layer with a 500 that says nothing useful.
+    const clockInAt = clockIn ? new Date(clockIn) : null
+    const clockOutAt = clockOut ? new Date(clockOut) : null
+    if (
+      (clockIn && Number.isNaN(clockInAt?.getTime())) ||
+      (clockOut && Number.isNaN(clockOutAt?.getTime()))
+    ) {
+      return NextResponse.json(
+        { error: await translateError('The clock times must be a date and a time') },
+        { status: 400 }
+      )
+    }
+
     // Verify staff belongs to the same hospital
     const staffMember = await prisma.staff.findFirst({
       where: { id: staffId, hospitalId },
@@ -144,8 +159,8 @@ export async function POST(request: NextRequest) {
         where: { id: existingAttendance.id },
         data: {
           status,
-          clockIn: clockIn ? new Date(clockIn) : existingAttendance.clockIn,
-          clockOut: clockOut ? new Date(clockOut) : existingAttendance.clockOut,
+          clockIn: clockIn ? clockInAt : existingAttendance.clockIn,
+          clockOut: clockOut ? clockOutAt : existingAttendance.clockOut,
           notes,
         },
         include: {
@@ -168,8 +183,8 @@ export async function POST(request: NextRequest) {
         staffId,
         date: attendanceDate,
         status,
-        clockIn: clockIn ? new Date(clockIn) : null,
-        clockOut: clockOut ? new Date(clockOut) : null,
+        clockIn: clockInAt,
+        clockOut: clockOutAt,
         notes,
       },
       include: {

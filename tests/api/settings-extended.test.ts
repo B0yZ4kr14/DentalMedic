@@ -342,7 +342,7 @@ describe('POST /api/settings/holidays', () => {
     expect(body.data.name).toBe('Republic Day')
   })
 
-  it('returns 500 for invalid data (zod validation)', async () => {
+  it('returns 400 for invalid data (zod validation)', async () => {
     mockAuth()
     const res = await holidaysPOST(
       makeReq('/api/settings/holidays', 'POST', {
@@ -350,7 +350,7 @@ describe('POST /api/settings/holidays', () => {
         date: 'not-a-date',
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 })
 
@@ -474,7 +474,7 @@ describe('POST /api/settings/procedures', () => {
     expect(body.error).toContain('already exists')
   })
 
-  it('returns 500 for invalid category', async () => {
+  it('returns 400 for invalid category', async () => {
     mockAuth()
     const res = await proceduresPOST(
       makeReq('/api/settings/procedures', 'POST', {
@@ -484,7 +484,7 @@ describe('POST /api/settings/procedures', () => {
         basePrice: 500,
       })
     )
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(400)
   })
 })
 
