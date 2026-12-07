@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const requested: Array<{ itemId: string; quantity: number }> = Array.isArray(body.items)
       ? body.items
       : []
-    const notes = typeof body.notes === 'string' && body.trim() ? body.trim() : null
+    const notes = typeof body.notes === 'string' && body.notes.trim() ? body.notes.trim() : null
 
     const order = await prisma.purchaseOrder.findFirst({
       where: { id, hospitalId, deletedAt: null },
