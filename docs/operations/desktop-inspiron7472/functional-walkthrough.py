@@ -52,6 +52,9 @@ import urllib.error
 import urllib.request
 import uuid
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cleanup  # the removal of everything the test creates
+
 BASE = "http://localhost:3100"
 SOURCE = os.path.expanduser("~/.local/share/dentalmedic")
 
@@ -160,22 +163,6 @@ def counts():
     return result
 
 
-def cleanup(hospital_id, user_id):
-    """Removes every row the test created, children before parents."""
-    for column, value in [("hospitalId", hospital_id), ("userId", user_id)]:
-        tables = mysql(
-            "SELECT DISTINCT TABLE_NAME FROM information_schema.COLUMNS "
-            f"WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = '{column}' "
-            "AND TABLE_NAME NOT IN ('Hospital', 'User');"
-        )
-        for table in [t for t in tables.splitlines() if t.strip()]:
-            mysql(f"DELETE FROM `{table}` WHERE `{column}` = '{value}';")
-
-    mysql(f"DELETE FROM `BaVerification` WHERE identifier = '{EMAIL}';")
-    mysql(f"DELETE FROM `Hospital` WHERE id = '{hospital_id}';")
-    mysql(f"DELETE FROM `User` WHERE id = '{user_id}';")
-
-
 # ---------------------------------------------------------------------------
 # Discovery of the routes and pages, from the source tree
 # ---------------------------------------------------------------------------
@@ -250,7 +237,21 @@ def main():
             return None
         if isinstance(data.get("id"), str):
             return data["id"]
-        for key in ("data", "patient", "appointment", "invoice", "treatment", "procedure", "template"):
+        keys = (
+            "data",
+            "patient",
+            "appointment",
+            "invoice",
+            "treatment",
+            "procedure",
+            "template",
+            "instrument",
+            "instrumentation",
+            "device",
+            "survey",
+            "plan",
+        )
+        for key in keys:
             value = data.get(key)
             if isinstance(value, dict) and isinstance(value.get("id"), str):
                 return value["id"]
@@ -361,6 +362,16 @@ def main():
             step(name, ok, detail, kind=kind)
             return data, ok
 
+        def expect(name, method, path, body, status, kind="functional"):
+            """A step whose answer is known: the status it has to have."""
+            code, text, _ = call(method, path, body)
+            ok = code == status
+            detail = f"HTTP {code}"
+            if not ok:
+                detail += " " + redact(text)
+            step(name, ok, detail, kind=kind)
+            return ok
+
         def post_id(name, path, body, want):
             data, ok = post(name, path, body, want)
             if ok and not ids.get(want):
@@ -450,11 +461,12 @@ def main():
 
         tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
 
-        post_id(
+        expect(
             "actualizar o histórico médico",
+            "PUT",
             f"/api/patients/{ids.get('patient')}",
             {"medicalHistory": {"hasBleedingDisorder": True, "additionalNotes": "Revisto"}},
-            "patient",
+            200,
         )
 
         post_id(
@@ -489,6 +501,7 @@ def main():
             "/api/dental-chart",
             {
                 "patientId": ids.get("patient"),
+                # As text, the way a form or a script sends it.
                 "toothNumber": "16",
                 "condition": "CARIES",
                 "severity": "MODERATE",
@@ -657,7 +670,7 @@ def main():
             "movimento de stock",
             "/api/inventory/transactions",
             {
-                "type": "IN",
+                "type": "PURCHASE",
                 "itemId": ids.get("item"),
                 "quantity": 10,
                 "unitPrice": 100,
@@ -716,6 +729,7 @@ def main():
                 "medications": [
                     {
                         "medicationId": ids.get("medication"),
+                        "medicationName": "Paracetamol 500",
                         "dosage": "1 comprimido",
                         "frequency": "8 em 8 horas",
                         "duration": "3 dias",
@@ -776,8 +790,9 @@ def main():
                 "clockOut": f"{datetime.date.today().isoformat()}T17:00:00",
             },
         )
-        post(
+        expect(
             "assiduidade com hora inválida é recusada com 400",
+            "POST",
             "/api/staff/attendance",
             {
                 "staffId": ids.get("staff"),
@@ -785,6 +800,7 @@ def main():
                 "status": "PRESENT",
                 "clockIn": "09:00",
             },
+            400,
         )
         post(
             "pedido de licença",
@@ -842,14 +858,16 @@ def main():
         )
 
         # The consent of the patient
-        post(
+        expect(
             "guardar as preferências de comunicação",
+            "PUT",
             f"/api/patients/{ids.get('patient')}/communication-preferences",
             {
                 "smsEnabled": False,
                 "promotionalMessages": False,
                 "dndRegistered": True,
             },
+            200,
         )
         status, body, _ = call("GET", f"/api/patients/{ids.get('patient')}/communication-preferences")
         preferences = payload(body).get("preferences") or {}
@@ -910,8 +928,8 @@ def main():
             "/api/communications/automations",
             {
                 "name": "Automação de teste",
-                "trigger": "POST_APPOINTMENT",
-                "action": "SEND_SMS",
+                "trigger": {"type": "POST_APPOINTMENT"},
+                "action": {"type": "SEND_SMS"},
                 "isActive": False,
             },
         )
@@ -939,15 +957,12 @@ def main():
                 "isRecurring": False,
             },
         )
-        status, body, _ = call(
+        expect(
+            "feriado inválido é recusado com 400",
             "POST",
             "/api/settings/holidays",
             {"date": tomorrow, "name": "Feriado sem hora"},
-        )
-        step(
-            "feriado inválido é recusado com 400",
-            status == 400,
-            f"HTTP {status}",
+            400,
         )
         post(
             "actualizar definições da clínica",
@@ -1003,6 +1018,12 @@ def main():
                 api_ok += 1
             elif status == 404:
                 # A record that does not exist has to say so, not crash.
+                api_ok += 1
+            elif status in (301, 302, 303, 307, 308):
+                # A redirect is an answer: the route wants something else.
+                api_ok += 1
+            elif status == 400 and "not configured" in body:
+                # An integration the clinic has not set up: not an error.
                 api_ok += 1
             elif status == 403 and "not enabled" in body:
                 # A feature the clinic has not switched on: not an error.
@@ -1102,18 +1123,22 @@ def main():
             f"HTTP {status}" + ("" if status == 200 else " " + redact(body)),
             kind="public",
         )
-        status, body, _ = call("GET", f"/api/public/{slug}/slots?date={tomorrow}")
+        status, body, _ = call(
+            "GET", f"/api/public/{slug}/slots?date={tomorrow}&doctorId={ids.get('doctor')}"
+        )
         step(
             "horários públicos disponíveis",
             status == 200,
             f"HTTP {status}" + ("" if status == 200 else " " + redact(body)),
             kind="public",
         )
+        # The public booking serves the patients of the clinic, so it uses
+        # the phone of the second patient.
         status, body, _ = call(
             "POST",
             f"/api/public/{slug}/book",
             {
-                "phone": "9100000044",
+                "phone": "9100000003",
                 "doctorId": ids.get("doctor"),
                 "date": tomorrow,
                 "time": "11:30",
@@ -1159,9 +1184,12 @@ def main():
             print("clínica mantida (--keep):", hospital_id)
             report["cleanup"] = {"kept": True, "hospitalId": hospital_id}
         else:
-            if hospital_id and user_id:
-                cleanup(hospital_id, user_id)
-                print(f"limpeza: clínica {hospital_id} e utilizador {user_id} removidos")
+            if hospital_id:
+                removed = cleanup.remove_clinic(hospital_id, email=EMAIL)
+                print(
+                    f"limpeza: clínica {hospital_id} removida "
+                    f"({sum(removed.values())} linhas em {len(removed)} tabelas)"
+                )
             after = counts()
             print("contagens depois:", after)
             same = all(before[t] == after[t] for t in before)

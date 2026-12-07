@@ -149,9 +149,14 @@ export async function POST(request: NextRequest) {
     // Validate the tooth number (FDI notation). The permanent dentition and
     // the primary one are both accepted: a child has deciduous teeth, and
     // the numbering module already converts them for every notation.
+    //
+    // The number arrives as text from most clients (a form field, a script,
+    // a query string), so it is converted before the check: "16" is the
+    // same tooth as 16.
     const validToothNumbers = [...PERMANENT_TEETH, ...PRIMARY_TEETH]
+    const tooth = Number(toothNumber)
 
-    if (!validToothNumbers.includes(toothNumber)) {
+    if (!Number.isInteger(tooth) || !validToothNumbers.includes(tooth)) {
       return NextResponse.json(
         {
           error: await translateError(
@@ -179,7 +184,7 @@ export async function POST(request: NextRequest) {
         where: {
           patientId,
           hospitalId,
-          toothNumber,
+          toothNumber: tooth,
           resolvedDate: null,
         },
         data: {
@@ -193,8 +198,8 @@ export async function POST(request: NextRequest) {
       data: {
         hospitalId,
         patientId,
-        toothNumber,
-        toothNotation: toothNotation || String(toothNumber),
+        toothNumber: tooth,
+        toothNotation: toothNotation || String(tooth),
         condition,
         severity: severity || 'MILD',
         mesial: mesial || false,

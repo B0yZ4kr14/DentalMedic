@@ -381,7 +381,6 @@
   "Missing required fields: sku, name, unit, purchasePrice": "Preencha os campos obrigatórios: SKU, nome, unidade e preço de compra",
   "Missing required fields: staffId, date, status": "Preencha os campos obrigatórios: ID do colaborador, data e status",
   "Missing required fields: staffId, leaveType, startDate, endDate": "Preencha os campos obrigatórios: ID do colaborador, tipo de afastamento, data de início e data de término",
-  "Missing required fields: type, itemId, quantity, transactionDate": "Preencha os campos obrigatórios: tipo, ID do item, quantidade e data da transação",
   "Name and category are required": "O nome e a categoria são obrigatórios",
   "Name and type are required": "O nome e o tipo são obrigatórios",
   "Name, category, and base price are required": "O nome, a categoria e o preço base são obrigatórios",
@@ -586,5 +585,7 @@
   "The medical history is not valid": "O histórico médico não é válido",
   "The clock times must be a date and a time": "As horas de entrada e de saída têm de ser uma data com hora",
   "Failed to get the communication preferences": "Falha ao obter as preferências de comunicação",
-  "Failed to save the communication preferences": "Falha ao guardar as preferências de comunicação"
+  "Failed to save the communication preferences": "Falha ao guardar as preferências de comunicação",
+  "The transaction type is required. Valid types: {valid}": "O tipo de movimento é obrigatório. Tipos válidos: {valid}",
+  "Every medication needs a name": "Cada medicamento precisa de um nome"
 }

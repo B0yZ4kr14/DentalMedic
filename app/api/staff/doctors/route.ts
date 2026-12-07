@@ -35,6 +35,28 @@ export async function GET(request: NextRequest) {
       orderBy: { firstName: 'asc' },
     })
 
+    // A clinic that has not added a dentist yet still has to be able to book:
+    // the administrator attends until someone is hired. Without this the
+    // list is empty for a brand-new clinic, and the appointment form, the
+    // queue and the treatment editor have nobody to choose.
+    if (doctors.length === 0) {
+      const staff = await prisma.staff.findMany({
+        where: { hospitalId, isActive: true },
+        select: {
+          id: true,
+          employeeId: true,
+          firstName: true,
+          lastName: true,
+          specialization: true,
+          phone: true,
+          email: true,
+        },
+        orderBy: { firstName: 'asc' },
+      })
+
+      return NextResponse.json({ doctors: staff, fallback: true })
+    }
+
     return NextResponse.json({ doctors })
   } catch (error) {
     logger.error({ err: error }, 'Error fetching doctors:')
