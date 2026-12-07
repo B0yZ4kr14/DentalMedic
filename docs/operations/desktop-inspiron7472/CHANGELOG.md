@@ -2,6 +2,41 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.13.0 — 2026-12-07
+
+A auditoria de isolamento multi-tenant foi concluída: todas as rotas da API e
+todos os serviços foram lidos, e cada chamada Prisma a um modelo que carrega
+a clínica foi confrontada com um filtro de clínica. **Com alteração de
+esquema (uma migração) e sem migração de dados.**
+
+- **3.6.8 — `69c978734325`** (`dentalmedic-local:source-69c978734325`). O
+  registo de um dispositivo de notificação era chaveado pelo _token_ sozinho.
+  O token identifica o aparelho, e o registo pertencia a quem o registou
+  primeiro: a segunda clínica a registar o mesmo aparelho reescrevia a clínica
+  e o utilizador da primeira. A unicidade passa a ser do par (clínica, token)
+  — uma alteração de esquema com a migração
+  `20261207120000_push_device_clinic_scope`.
+- **O número da factura, do pagamento e do sinistro vinha de toda a
+  instalação.** A numeração de uma clínica dependia da actividade das outras
+  e revelava quanto tinham facturado.
+- **O serviço de modelos de comunicação só verificava a clínica quando a
+  recebia**, e o parâmetro era opcional: quem se esquecesse dele escrevia no
+  modelo de outra clínica. A clínica passou a ser obrigatória.
+- **O agendamento a partir da lista de espera e o modelo de uma mensagem**
+  não tinham filtro nenhum.
+- **A auditoria ficou repetível:** o instrumento que lê as rotas e os serviços
+  está em [`tenant-audit.py`](tenant-audit.py). Ele assinala, não decide: o
+  filtro pode estar no código à volta, e por isso cada assinalado foi lido
+  por uma pessoa.
+- **Registado, não corrigido:** o formulário de um novo paciente envia um
+  código de indicação e a API ignora-o — a indicação nunca fica ligada ao
+  paciente que chegou com ela. O código é único em toda a instalação, por isso
+  a implementação tem de filtrar pela clínica: uma leitura sem filtro deixaria
+  uma clínica consumir a indicação de outra. É uma lacuna da funcionalidade, não
+  um risco activo, e fica para uma release própria.
+- Evidência saneada da auditoria:
+  [2026-12-07-tenant-isolation-audit.json](evidence/2026-12-07-tenant-isolation-audit.json).
+
 ## 1.12.0 — 2026-12-07
 
 O procedimento de implantação passa a estar no repositório. **Sem alteração de

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-07",
+  "scope": "Multi-tenant isolation audit of the installation: every API route and every service was read, and every Prisma call to a model that carries the clinic was checked for a clinic filter. The risks that came out of it were closed in the release below. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.6.8",
+    "tag": "v3.6.8",
+    "commit": "69c978734325eb71718825fe845408b4ee8a8f78",
+    "image": "dentalmedic-local:source-69c978734325"
+  },
+  "schema_change": true,
+  "data_migration": false,
+  "how_the_audit_was_done": {
+    "instrument": "docs/operations/desktop-inspiron7472/tenant-audit.py — it reads the schema to know which models carry the clinic, then sweeps app/ and lib/ for Prisma calls to those models and marks the ones whose filter does not carry the clinic (in the call itself or in the filter variable it uses). It marks, it does not decide: the filter may be in the code around the call, which the AGENTS.md allows, so every marked call was read by a person.",
+    "surface": "200 API routes, 64 models that carry the clinic and 21 that do not (the child tables that point at a parent: the medical history points at the patient, the invoice line at the invoice, the schedule at the payment plan).",
+    "writes_by_id": "every write that takes an id from the request was checked for a read of the same record, filtered by the clinic, before it. 39 writes were marked as having no such read; all of them were read: the crons work across the installation on purpose (they are guarded by the cron secret), the deletes by parent belong to a parent already filtered, and the rest are the ones closed below.",
+    "what_is_safe_and_why": "the clinical routes that take an id read the record with the clinic in the filter and answer 404 when it is not theirs; the patient portal authenticates with a token that carries the patient and the clinic; the public routes have their own guard (the rate limiter, the signed state of the OAuth callbacks, the signature of the payment webhook, the token of the payment link)."
+  },
+  "risks_found_and_closed": {
+    "push_device_registration": "The registration of a push device was keyed by the token alone. The token identifies the device, and the registration belonged to whoever registered it first: the second clinic to register the same device rewrote the clinic and the user of the first. The uniqueness now belongs to the pair (clinic, token) — a schema change and a migration — and the registration is written through that pair.",
+    "document_numbering": "The number of an invoice, a payment or a claim was taken from the highest number of the whole installation. The numbering of a clinic depended on the activity of the others, and it disclosed how much they had invoiced. Each generator takes the clinic now and reads only its own documents.",
+    "communication_template_service": "The service verified the clinic only when it was given one, and the parameter was optional: a caller that forgot it wrote on somebody else's template. The clinic is required, and the service reads through the clinic.",
+    "waiting_list_booking": "Booking a patient from the waiting list wrote on the entry without a filter of clinic. It is filtered now.",
+    "message_template": "The template of a message was read by id without a filter of clinic, so a template of another clinic could have put its words in a message this clinic sends. It is read through the clinic now."
+  },
+  "recorded_not_closed": {
+    "referral_code_is_not_used": "The form of a new patient sends a referral code and the API ignores it: the indication is never linked to the patient that arrived with it. The code is unique to the whole installation, so when this is implemented the lookup has to be filtered by the clinic — an unscoped lookup would let one clinic consume the indication of another. It is a gap of the feature, not a risk in place, and it waits for a release of its own."
+  },
+  "regression_guards": [
+    "tests/api/tenant-isolation.test.ts",
+    "tests/api/notifications-register-device.test.ts",
+    "tests/unit/template-service.test.ts",
+    "tests/unit/sms-service.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 209 warnings (baseline)",
+    "format": "pass",
+    "tests": "4874 passed, 245 files",
+    "build": "pass",
+    "audit_before": "81 reads and 122 writes marked without a clinic filter",
+    "audit_after": "76 reads and 120 writes marked without a clinic filter — the five reads and the two writes that were closed no longer appear"
+  }
+}

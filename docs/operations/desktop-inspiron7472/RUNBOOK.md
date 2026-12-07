@@ -98,6 +98,47 @@ Não anexar o snapshot, SQL, arquivos `.env` ou logs clínicos ao Git/chat.
 Backups do mesmo disco não cobrem falha física, roubo ou perda do host. Não há
 agendamento, retenção ou destino off-host configurado nesta entrega.
 
+## Auditoria de isolamento entre clínicas
+
+A instalação serve mais do que uma clínica: cada clínica é um registo
+`Hospital`, e os registos clinical têm a coluna `hospitalId`. Uma rota que
+toca uma tabela com `hospitalId` sem filtro de clínica é uma fuga entre
+clínicas.
+
+O instrumento está versionado em [`tenant-audit.py`](tenant-audit.py):
+
+```sh
+python3 tenant-audit.py /caminho/do/repositório --report auditoria.json
+```
+
+Ele lê o esquema para saber que modelos carregam a clínica e varre `app/` e
+`lib/` à procura de chamadas Prisma a esses modelos, assinalando as que não
+filtram pela clínica — na própria chamada ou na variável de filtro que ela
+usa.
+
+**O instrumento assinala, não decide.** O filtro pode estar no código à volta:
+uma rota pode ler o registo e comparar a clínica em código, que é o que o
+`AGENTS.md` permite. Por isso a saída tem de ser lida por uma pessoa, e o
+que não pode é uma **escrita por `id`** que ninguém chegou a ver. O
+instrumento marca essas com `← sem leitura filtrada antes`.
+
+O que é seguro por desenho, e não precisa de ser corrigido:
+
+- As rotas clínicas que recebem um `id` leem o registo com a clínica no
+  filtro e respondem 404 quando ele não é delas.
+- O portal do paciente autentica com um token que carrega o paciente e a
+  clínica.
+- As rotas públicas têm a guarda delas: o limitador de taxa, o `state`
+  assinado dos callbacks OAuth, a assinatura do webhook de pagamento, o token
+  do link de pagamento.
+- Os _crons_ trabalham para toda a instalação de propósito, e são guardados
+  pelo segredo de cron.
+
+A última auditoria (2026-12-07, release 3.6.8) assinalou 81 leituras e 122
+escritas; depois das correcções, 76 e 120. As que sobram foram lidas uma a
+uma e são as do parágrafo acima. A evidência está em
+[`evidence/2026-12-07-tenant-isolation-audit.json`](evidence/2026-12-07-tenant-isolation-audit.json).
+
 ## Implantar uma release
 
 Uma release é a fonte publicada, a imagem construída a partir dela e o manifesto
