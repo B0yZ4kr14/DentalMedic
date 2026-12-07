@@ -246,7 +246,7 @@ def main():
             "procedure",
             "template",
             "instrument",
-            "instrumentation",
+            "submission",
             "device",
             "survey",
             "plan",
@@ -759,10 +759,22 @@ def main():
                 "temperature": 134,
                 "pressure": 2.1,
                 "duration": 30,
-                "result": "PASSED",
+                "result": "PASS",
                 "startedAt": datetime.datetime.now().isoformat(),
             },
             "sterilizationLog",
+        )
+        expect(
+            "esterilização com resultado inválido é recusada com 400",
+            "POST",
+            "/api/sterilization/logs",
+            {
+                "instrumentId": ids.get("instrument"),
+                "method": "AUTOCLAVE",
+                "startedAt": datetime.datetime.now().isoformat(),
+                "result": "PASSED",
+            },
+            400,
         )
 
         # People
@@ -1185,11 +1197,13 @@ def main():
             report["cleanup"] = {"kept": True, "hospitalId": hospital_id}
         else:
             if hospital_id:
-                removed = cleanup.remove_clinic(hospital_id, email=EMAIL)
+                removed, leftovers = cleanup.remove_clinic(hospital_id, email=EMAIL)
                 print(
                     f"limpeza: clínica {hospital_id} removida "
                     f"({sum(removed.values())} linhas em {len(removed)} tabelas)"
                 )
+                if leftovers:
+                    print(f"ATENÇÃO: sobraram linhas: {leftovers}")
             after = counts()
             print("contagens depois:", after)
             same = all(before[t] == after[t] for t in before)

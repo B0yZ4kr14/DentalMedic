@@ -587,5 +587,6 @@
   "Failed to get the communication preferences": "Die Kommunikationseinstellungen konnten nicht geladen werden",
   "Failed to save the communication preferences": "Die Kommunikationseinstellungen konnten nicht gespeichert werden",
   "The transaction type is required. Valid types: {valid}": "Der Buchungstyp ist erforderlich. Gültige Typen: {valid}",
-  "Every medication needs a name": "Jedes Medikament braucht einen Namen"
+  "Every medication needs a name": "Jedes Medikament braucht einen Namen",
+  "The result must be one of: {valid}": "Das Ergebnis muss eines von diesen sein: {valid}"
 }

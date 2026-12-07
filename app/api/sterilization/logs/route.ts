@@ -83,7 +83,22 @@ export async function POST(req: Request) {
   }
 
   const cycleNumber = instrument.sterilizationCycleCount + 1
-  const logResult = result || 'PASS'
+
+  // The result is an enumeration in the database. A value that is not one of
+  // them used to reach the database as it came and failed the whole write
+  // with a 500 that said nothing about the cause.
+  const results = ['PASS', 'FAIL', 'PENDING'] as const
+  const logResult = (result || 'PASS') as (typeof results)[number]
+  if (!results.includes(logResult)) {
+    return NextResponse.json(
+      {
+        error: await translateError('The result must be one of: {valid}', {
+          valid: results.join(', '),
+        }),
+      },
+      { status: 400 }
+    )
+  }
 
   // Create log + update instrument in a transaction
   const [log] = await prisma.$transaction([

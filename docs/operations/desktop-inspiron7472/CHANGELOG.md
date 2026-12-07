@@ -4,9 +4,10 @@ Este histórico versiona a documentação operacional, não releases do DentalMe
 
 ## 1.11.0 — 2026-12-07
 
-Uma release: a cobertura funcional do produto, provada com um cadastro
-fictício de ponta a ponta, com as funcionalidades mortas fechadas.
-**Sem alteração de esquema e sem migração de dados.**
+Duas releases: a cobertura funcional do produto, provada com um cadastro
+fictício de ponta a ponta, com as funcionalidades mortas fechadas e com o
+que a própria prova encontrou corrigido logo a seguir. **Sem alteração de
+esquema e sem migração de dados.**
 
 - **3.6.5 — `92efbd6b2d11`** (`dentalmedic-local:source-92efbd6b2d11`,
   manifesto de 933 ficheiros). A pergunta era se o sistema cobre todas as
@@ -14,6 +15,9 @@ fictício de ponta a ponta, com as funcionalidades mortas fechadas.
   clínica fictícia, entra, completa o onboarding e percorre todos os
   módulos — e com uma leitura de cada modelo do esquema à procura de quem o
   escreve.
+- **3.6.6 — `c4a5b60d0ec3`** (`dentalmedic-local:source-c4a5b60d0ec3`,
+  manifesto de 938 ficheiros). O que o percurso encontrou no próprio
+  produto, depois de a 3.6.5 estar no ar.
 - **O histórico médico não tinha por onde entrar.** O registo guarda as
   alergias, as condições e os medicamentos que mudam a forma de tratar um
   paciente; a página do paciente, a da consulta e a da sala de vídeo mostram
@@ -38,20 +42,44 @@ fictício de ponta a ponta, com as funcionalidades mortas fechadas.
 - **Uma mensagem para muita gente não deixava rasto.** As campanhas da
   análise de comunicações estavam sempre vazias, porque nada registava que a
   mensagem tinha saído. O envio em massa regista a campanha antes de enviar e
-  fecha-a no fim.
+  fecha-la no fim.
+- **Uma clínica que acabou de registar-se não conseguia marcar.** A lista de
+  médicos só mostrava os colaboradores cujo utilizador tem o papel DOCTOR, e
+  uma clínica nova tem um administrador e mais nada: a lista vinha vazia, e o
+  formulário de marcação, a fila e o editor de tratamento não tinham quem
+  escolher. A lista passa a recorrer ao quadro da clínica: o administrador
+  atende atécontratar alguém.
+- **O odontograma recusava o número do dente quando chegava como texto.** Os
+  dentes são números e a verificação comparava com um número, por isso "16" —
+  o que um campo de formulário, um script ou uma query string enviam — era
+  recusado com uma mensagem que apontava para a notação em vez do tipo. O
+  número é convertido antes da verificação.
+- **Uma linha de prescrição sem nome falhava com 500.** O nome do medicamento
+  é escrito na linha, por isso um cliente que nomeia o medicamento só pelo
+  identificador enviava uma linha sem nome. O nome passa a vir do catálogo, e
+  uma linha sem nome nenhum é recusada com 400.
+- **O movimento de stock não dizia que tipos existem.** Um tipo que não é um
+  dos conhecidos era respondido como se estivesse em falta.
+- **A remoção das linhas do teste era incompleta.** As linhas de uma clínica
+  não chegam todas pela coluna da clínica — o histórico médico de um paciente
+  aponta para o paciente e não tem clínica própria —, por isso as sobras
+  seguravam a clínica e a eliminação era recusada. A remoção percorre agora as
+  chaves estrangeiras, e o smoke test e o percurso partilham-na.
 - **O percurso ficou como ferramenta de operação**
   (`functional-walkthrough.py`): descobre as rotas e as páginas na árvore de
   código, por isso uma rota nova fica coberta na próxima vez que corre.
 - **Registado, não corrigido:** as encomendas de compra (`PurchaseOrder`) e as
   categorias de stock (`InventoryCategory`) são lidas pela aplicação e nunca
   são escritas por nada: a página do fornecedor mostra sempre um histórico
-  de compras vazio e não há forma de gerir categorias. São funcionalidades
-  por fazer, não defeitos, e ficam para uma release própria.
+  de compras vazio e não há forma de gerir categorias. A marcação pública
+  também só serve quem já é paciente da clínica. São funcionalidades por
+  fazer, não defeitos, e ficam para uma release própria.
 - O **portal do paciente** continua a precisar de um gateway de SMS para
   autenticar: sem ele, o envio do código responde 502. Não é defeito do
   código, é configuração.
-- Snapshot verificado antes da operação
-  (`snapshot.bak.20261207-000817`, `SHA256SUMS` OK); reversão da release em
+- Snapshots verificados antes de cada operação
+  (`snapshot.bak.20261207-000817` e `snapshot.bak.20261207-002732`,
+  `SHA256SUMS` OK); reversões das releases em
   `~/.config/dentalmedic/release-backup.bak.<hora>`.
 - Evidência saneada da operação:
   [2026-12-07-functional-coverage-deploy.json](evidence/2026-12-07-functional-coverage-deploy.json).

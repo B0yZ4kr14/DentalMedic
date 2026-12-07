@@ -88,10 +88,23 @@ def remove_clinic(hospital_id, email=None):
 
     # The rows of the clinic, per table.
     ids = {}
+
+    def remember(table, rows):
+        """Adds the rows to what is already known about the table.
+
+        The rows of a table can be reached by the clinic and by the user, and
+        a table can have both columns: the rows are added, never replaced, or
+        the ones that the second way does not find stay behind.
+        """
+        if not rows:
+            return
+        known = ids.setdefault(table, [])
+        for row in rows:
+            if row not in known:
+                known.append(row)
+
     for table in tenant_tables:
-        rows = _run(f"SELECT id FROM `{table}` WHERE hospitalId = '{hospital_id}';")
-        if rows:
-            ids[table] = rows
+        remember(table, _run(f"SELECT id FROM `{table}` WHERE hospitalId = '{hospital_id}';"))
 
     # The users of the clinic (the administrator and the collaborators).
     users = _run(f"SELECT id FROM `User` WHERE hospitalId = '{hospital_id}';")
@@ -101,8 +114,7 @@ def remove_clinic(hospital_id, email=None):
         rows = _run(
             f"SELECT id FROM `{table}` WHERE userId IN {_in_clause(users)};" if users else "SELECT id FROM `x` WHERE 1=0;"
         )
-        if rows:
-            ids[table] = rows
+        remember(table, rows)
 
     # The rows that point at them, at as many levels as needed.
     fk_map = _fk_map()
@@ -113,7 +125,7 @@ def remove_clinic(hospital_id, email=None):
         for child, column in fk_map.get(parent, []):
             if child in ("Hospital", "User") or child not in _tables_with("id"):
                 continue
-            parents = _run(f"SELECT id FROM `{parent}` WHERE hospitalId = '{hospital_id}';")
+            parents = ids.get(parent) or []
             if not parents:
                 continue
             rows = _run(
@@ -149,4 +161,22 @@ def remove_clinic(hospital_id, email=None):
 
     _run_script(statements)
 
-    return removed
+    # What is left of the clinic? Nothing should be.
+    leftovers = {}
+    for table in sorted(set(list(ids.keys()) + ["User", "Hospital"])):
+        if table == "Hospital":
+            rows = _run(f"SELECT id FROM `Hospital` WHERE id = '{hospital_id}';")
+        elif table == "User":
+            rows = _run(f"SELECT id FROM `User` WHERE hospitalId = '{hospital_id}';")
+        elif table in tenant_tables:
+            rows = _run(f"SELECT id FROM `{table}` WHERE hospitalId = '{hospital_id}';")
+        else:
+            # A table reached by the user: what is left is what belongs to
+            # the users of the clinic.
+            if not users:
+                continue
+            rows = _run(f"SELECT id FROM `{table}` WHERE userId IN {_in_clause(users)};")
+        if rows:
+            leftovers[table] = len(rows)
+
+    return removed, leftovers
