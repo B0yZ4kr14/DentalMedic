@@ -250,6 +250,7 @@ def main():
             "device",
             "survey",
             "plan",
+            "log",
         )
         for key in keys:
             value = data.get(key)

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-07",
-  "scope": "Functional coverage of the installation: a throw-away clinic is registered, signs in, completes the onboarding and walks every module, and every API route and page of the source tree is swept. The features that turned out to be dead were closed in the releases below, and what the walkthrough itself found was fixed in 3.6.6. Sanitised: no secret values, no tokens, no clinic records.",
+  "scope": "Functional coverage of the installation: a throw-away clinic is registered, signs in, completes the onboarding and walks every module, and every API route and page of the source tree is swept. The features that turned out to be dead were closed in the releases below, and what the walkthrough itself found was fixed in 3.6.6 and 3.6.7. Sanitised: no secret values, no tokens, no clinic records.",
   "releases": [
     {
       "version": "3.6.5",
@@ -17,6 +17,14 @@
       "image": "dentalmedic-local:source-c4a5b60d0ec3",
       "manifest_files": 938,
       "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261207-002732"
+    },
+    {
+      "version": "3.6.7",
+      "tag": "v3.6.7",
+      "commit": "affb32a7b7263ecc8bf1d4d2e7577fd46cdb5771",
+      "image": "dentalmedic-local:source-affb32a7b726",
+      "manifest_files": 940,
+      "snapshot": "~/.local/share/dentalmedic/backups/snapshot.bak.20261207-005153"
     }
   ],
   "schema_change": false,
@@ -40,25 +48,41 @@
     "a_new_clinic_could_not_book": "The list of doctors only showed the collaborators whose user has the DOCTOR role, and a clinic that registered today has an administrator and nothing else: the list came back empty, and the appointment form, the queue and the treatment editor had nobody to choose. The list falls back to the staff of the clinic.",
     "tooth_number_as_text": "The teeth are numbers and the check compared them with a number, so \"16\" — what a form field, a script or a query string sends — was refused with a message that pointed at the notation instead of the type. The number is converted before the check.",
     "prescription_line_without_a_name": "The name of the medicine is written on the prescription line, so a client that names the medicine by its id alone sent a line with no name and the whole prescription failed with a 500. The name comes from the catalogue now, and a line with no name at all is refused with a 400.",
-    "stock_transaction_type": "A type that is not one of the known ones was answered as if it were missing. The message says which types exist."
+    "stock_transaction_type": "A type that is not one of the known ones was answered as if it were missing. The message says which types exist.",
+    "sterilization_result": "The result of a sterilization cycle is an enumeration in the database and the route handed the value over as it came, so a result the database does not know failed the whole write with a 500 that said nothing about the cause. It is refused with a 400 that names the known results."
   },
-  "the_removal_was_incomplete": "The rows of a clinic are not all reachable through the clinic column: the medical history of a patient points at the patient and carries no clinic of its own. The leftovers held the clinic hostage and the deletion of the clinic was refused, so the first walkthrough left one hospital, one user and one credential behind. They were removed by hand with the same procedure that now walks the foreign keys, and the counts returned to the state before the test. The smoke test and the walkthrough share that procedure now.",
+  "the_removal_was_incomplete": "The rows of a clinic are not all reachable through the clinic column: the medical history of a patient points at the patient and carries no clinic of its own. The leftovers held the clinic hostage and the deletion of the clinic was refused. On top of that, a table can be reached by the clinic and by the user, and the rows found by one way replaced the rows found by the other, so three lines of the audit trail without a user stayed behind. The removal now walks the foreign keys, adds the rows to what it already knows, and says what is left at the end.",
   "known_and_accepted": {
     "patient_portal_needs_an_sms_gateway": "The portal of the patient authenticates with a code sent by SMS. With no gateway configured the send answers 502, and the portal cannot be used. This is configuration, not a defect.",
     "public_booking_is_for_known_patients": "The public booking endpoint looks the patient up by phone and refuses a number it does not know. A clinic that wants new patients to book online needs a different rule.",
     "email_is_disabled": "The installation runs with EMAIL_ENABLED=false, so the settings refuse to store e-mail settings and the sending answers 400."
   },
+  "walkthrough_run_on_the_host": {
+    "when": "2026-12-07T00:52:20",
+    "release": "3.6.7",
+    "result": "every step passed, no failures",
+    "business_chain": "green end to end: sign-up, sign-in, onboarding, procedure, patient, appointment, waitlist, dental chart, treatment plan, treatment, invoice, payment, payment plan, insurance provider, patient policy, pre-authorisation, claim, supplier, stock item, stock movement, lab vendor, lab order, medication, prescription, sterilisation instrument and log, staff, attendance, leave, membership plan and enrolment, loyalty, referral, form template and submission, message template, survey, automation, device, holiday, clinic settings",
+    "api_sweep": "200 routes found in the source tree, 90 swept (the ones that answer a GET), 90 OK, 0 failed, 110 out of the sweep (routes with no GET)",
+    "page_sweep": "116 pages found, 116 swept, 116 OK, 0 failed",
+    "refusals_checked": "a body that does not fit the schema answers 400 and not 500: sterilisation result, attendance clock time, holiday and the Zod routes",
+    "cleanup": "the throw-away clinic was removed: 109 rows in 49 tables, and the counts went back exactly to the state before (Hospital 1, User 1, Staff 1, BaAccount 1, BaSession 2, AuditLog 18)",
+    "warnings": [
+      "the patient portal cannot send its OTP: no SMS gateway is configured, so the send answers 502. Configuration, not a defect."
+    ]
+  },
   "regression_guards": [
     "tests/api/patients-clinical-records.test.ts",
     "tests/api/validation-and-records.test.ts",
     "tests/api/clinic-readiness.test.ts",
-    "tests/unit/medical-history.test.ts"
+    "tests/unit/medical-history.test.ts",
+    "tests/api/sterilization-log-result.test.ts"
   ],
   "verification": {
     "typecheck": "pass",
     "lint": "0 errors, 209 warnings (baseline)",
     "format": "pass",
-    "tests": "4859 passed, 243 files",
-    "build": "pass"
+    "tests": "4863 passed, 244 files",
+    "build": "pass",
+    "host_validate_py": "PASS — source manifest 940 files, permissions, /api/health 200, /api/ready 200, /login 200, /signup 200, containers healthy, loopback binding and database not exposed, version 3.6.7 affb32a7b726"
   }
 }
