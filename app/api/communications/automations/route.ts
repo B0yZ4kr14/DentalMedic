@@ -1,7 +1,25 @@
 import { NextResponse } from 'next/server'
+import { Prisma } from '@/lib/generated/prisma/client'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { translateError } from '@/lib/i18n/api-messages'
+
+/**
+ * A trigger and an action are {type, params}. The params are optional in what
+ * a client sends — a rule with nothing to configure — but they are always
+ * there in what is stored, because the interface reads them.
+ */
+function withParams(part: unknown): Prisma.InputJsonObject {
+  const source = (part ?? {}) as { type?: unknown; params?: unknown }
+  const params =
+    source.params && typeof source.params === 'object' && !Array.isArray(source.params)
+      ? (source.params as Prisma.InputJsonObject)
+      : {}
+  return {
+    type: typeof source.type === 'string' ? source.type : '',
+    params,
+  }
+}
 
 /**
  * GET /api/communications/automations
@@ -74,8 +92,8 @@ export async function POST(req: Request) {
     data: {
       hospitalId: hospitalId!,
       name,
-      trigger,
-      action,
+      trigger: withParams(trigger),
+      action: withParams(action),
       isActive: isActive ?? true,
     },
   })
@@ -114,8 +132,8 @@ export async function PUT(req: Request) {
 
   const updateData: Record<string, unknown> = {}
   if (name !== undefined) updateData.name = name
-  if (trigger !== undefined) updateData.trigger = trigger
-  if (action !== undefined) updateData.action = action
+  if (trigger !== undefined) updateData.trigger = withParams(trigger)
+  if (action !== undefined) updateData.action = withParams(action)
   if (isActive !== undefined) updateData.isActive = isActive
 
   const automation = await prisma.marketingAutomation.update({

@@ -84,6 +84,16 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // The procedures are a list. A JSON text instead of a list is refused here
+    // rather than stored: the interface maps over this field, and a string
+    // breaks the page of the pre-authorisations.
+    if (!Array.isArray(procedures)) {
+      return NextResponse.json(
+        { error: await translateError('Procedures must be a list') },
+        { status: 400 }
+      )
+    }
+
     // Verify policy belongs to patient and hospital
     const policy = await prisma.patientInsurance.findFirst({
       where: { id: insurancePolicyId, patientId, hospitalId, isActive: true },
