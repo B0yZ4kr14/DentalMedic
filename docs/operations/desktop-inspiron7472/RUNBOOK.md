@@ -302,6 +302,19 @@ O que cada um faz, e o que esperar:
   no portal do paciente com um token assinado com o segredo do servidor. O
   relatório diz quantas páginas foram vistas e quantas deixaram algo na
   consola.
+
+  Com `--read-only` não cria registo nem toca em nenhuma configuração — é o
+  modo para uma instalação cujos dados não devem mudar. As páginas de
+  detalhe sem registo por trás ficam de fora, e o portal do paciente só é
+  coberto se o segredo do servidor estiver no ambiente (`NEXTAUTH_SECRET`).
+
+  O que fica a meio de caminho quando a varredura passa à página seguinte é
+  abortado pelo browser, e o relatório separa essas duas coisas:
+  `failedRequests` é o que falhou a sério, `pendingRequests` é o que a
+  varredura deixou em voo porque ainda não tinha resposta. Um link de
+  pagamento cujo token não existe nesta instalação responde 404 e é
+  reportado como tal, não como defeito.
+
 - **As configurações** mudam uma configuração de cada vez pela API, carregam
   a página que a mostra e procuram a consequência no ecrã. No fim repõem as
   configurações originais. Sai com código de erro 1 se algum cenário falhar.
