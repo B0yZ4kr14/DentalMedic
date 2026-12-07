@@ -258,11 +258,11 @@ export function SurfacePicker({
                 dominantBaseline="central"
                 className={
                   checked
-                    ? 'fill-white text-[7px] font-semibold'
-                    : 'fill-slate-500 text-[7px] font-medium dark:fill-slate-300'
+                    ? 'fill-white text-[9px] font-semibold'
+                    : 'fill-slate-500 text-[9px] font-medium dark:fill-slate-300'
                 }
               >
-                {label}
+                {label.charAt(0).toUpperCase()}
               </text>
             </g>
           )

@@ -216,7 +216,7 @@ export default function NewPatientPage() {
             <div className="space-y-2">
               <Label htmlFor="gender">{t('gender')}</Label>
               <Select value={form.gender} onValueChange={(v) => updateField('gender', v)}>
-                <SelectTrigger>
+                <SelectTrigger id="gender">
                   <SelectValue placeholder={t('selectGender')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -229,7 +229,7 @@ export default function NewPatientPage() {
             <div className="space-y-2">
               <Label htmlFor="bloodGroup">{t('bloodGroup')}</Label>
               <Select value={form.bloodGroup} onValueChange={(v) => updateField('bloodGroup', v)}>
-                <SelectTrigger>
+                <SelectTrigger id="bloodGroup">
                   <SelectValue placeholder={t('selectBloodGroup')} />
                 </SelectTrigger>
                 <SelectContent>
