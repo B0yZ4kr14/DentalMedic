@@ -197,6 +197,37 @@ Cuidados que já custaram tempo:
 - O `Origin` que o Better Auth aceita é o da instalação (`http://localhost:3100`);
   `http://127.0.0.1:3100` responde 403.
 
+## Correr a CI localmente
+
+A CI remota é o GitHub Actions. Quando o GitHub recusa os jobs — o caso do
+bloqueio de facturação, em que nenhum job arranca — a mesma CI corre-se na
+estação de suporte, com os mesmos comandos e o mesmo ambiente do workflow.
+O script está versionado em [`ci-local.sh`](ci-local.sh).
+
+```sh
+mise exec node@24 -- bash docs/operations/desktop-inspiron7472/ci-local.sh
+```
+
+Corre, por ordem: instalação limpa (`npm ci`), geração do cliente Prisma,
+verificação de tipos, lint, verificação de formatação, testes com cobertura
+e build de produção. Cada passo imprime o seu código de saída e o script
+termina com `TODOS OS PASSOS PASSARAM` e código 0, ou com a lista dos
+passos que falharam e código 1.
+
+O `mise` entra por uma razão: o workflow corre em Node 24 e a máquina pode
+estar noutro. `mise ls node` mostra o que há instalado; o script avisa se o
+Node em uso não for o 24 e continua na mesma — o aviso fica no log, não
+esconde nada.
+
+Depois do bloqueio lifting, a CI remota repete-se sem empurrar nada:
+
+```sh
+gh workflow run ci.yml --repo B0yZ4kr14/DentalMedic --ref main
+```
+
+Uma correcção de facturação deixa arrancar jobs novos; **não** reinicia os
+que o GitHub recusou, por isso a repetição é explícita.
+
 ## Smoke test de acesso
 
 Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e
