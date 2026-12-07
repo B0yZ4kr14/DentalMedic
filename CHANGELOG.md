@@ -11,6 +11,31 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.8] - 2026-12-07
+
+The inventory knew how many records a table had lost, but not which ones. Now
+it does.
+
+### Changed
+
+- **`db-inventory.py` takes `--ids`**, and records the primary key of every
+  row of every table that has one. It is what turns "a table lost three
+  records" into "these three records are gone". The identifiers are read with
+  `JSON_ARRAYAGG`, so a value carrying a quote or a newline comes out
+  properly escaped, and the count comes from the same query — the inventory
+  with identifiers and the plain one agree on every table.
+- **A table without a primary key is not dumped.** Its count is taken and its
+  name is written under `tables_without_primary_key`, because the only key
+  such a table has is a token (`VerificationToken`), and a token does not
+  belong in a file that travels. In this schema every primary key is the
+  `cuid()` of the record; the token of a payment link is a separate column
+  and never enters the inventory.
+- **`db-inventory-compare.py` names the records.** When both inventories carry
+  identifiers, the comparison says which records are gone and which appeared,
+  instead of only how many. `--max-ids` caps how many identifiers are printed
+  per table (20 by default) and the rest are counted. Without the identifiers
+  the comparison still reports the count and says where they come from.
+
 ## [3.7.7] - 2026-12-07
 
 The scripts that prove a deployment did not touch the data were ad hoc, in

@@ -2,6 +2,31 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.27.0 — 2026-12-07
+
+O inventário sabia dizer **quantos** registos uma tabela tinha perdido, mas não
+**quais**. Agora diz os dois. Sem alteração de esquema e sem migração de dados.
+
+- **`db-inventory.py` aceita `--ids`** e guarda a chave primária de cada
+  registo de cada tabela que a tem. É o que muda «uma tabela perdeu três
+  registos» em «estes três registos desapareceram».
+- **Os identificadores são lidos com `JSON_ARRAYAGG`**, para que um valor com
+  aspas ou mudança de linha saia bem escapado, e a contagem sai da mesma
+  consulta: o inventário com identificadores e o de sempre concordam em todas
+  as tabelas — verificado, 0 divergências em 86 tabelas e 1818 registos.
+- **Uma tabela sem chave primária não é despejada.** A contagem é tirada e o
+  nome fica em `tables_without_primary_key`, porque a única chave dessa tabela
+  é um token (`VerificationToken`), e um token não pertence a um ficheiro que
+  viaja. No esquema actual todas as chaves primárias são o `cuid()` do
+  registo; o `token` do link de pagamento é uma coluna à parte.
+- **`db-inventory-compare.py` nomeia os registos**: quando os dois
+  inventários têm identificadores, a comparação diz quais se perderam e quais
+  apareceram, e não só quantos. `--max-ids` limita quantos identificadores
+  são impressos por tabela (20 por omissão). Sem os identificadores, a
+  comparação continua a dizer a contagem e avisa de onde vêm eles.
+- **O RUNBOOK passou a documentar a opção**, com o que ela custa (o ficheiro
+  cresce) e o que ela não faz (não despeja tokens).
+
 ## 1.26.0 — 2026-12-07
 
 A release 3.7.7 — a que versiona os scripts de inventário — foi implantada no

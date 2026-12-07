@@ -15,6 +15,14 @@ deployment that lost data, and a pipeline can stop on it.
 
 A table that *grows* is reported too, but it does not fail the comparison:
 the application may legitimately write during the deployment.
+
+Naming the records
+------------------
+When both inventories were taken with `--ids`, the comparison says **which**
+records are gone, not only how many — the identifier of every record that
+was there before and is not there now, and the ones that appeared. Without
+the identifiers the comparison still reports the count and says where the
+identifiers come from.
 """
 
 import argparse
@@ -27,10 +35,40 @@ def load(path):
         return json.load(handle)
 
 
+def as_tuple(value):
+    """A row identity: a string for a single primary key, a tuple for a composite one."""
+    if isinstance(value, (list, tuple)):
+        return tuple(str(part) for part in value)
+    return (str(value),)
+
+
+def identities(inventory, table):
+    """The identities of the rows of a table, or None when they were not recorded."""
+    recorded = inventory.get("identifiers")
+    if not recorded or table not in recorded:
+        return None
+    return [as_tuple(value) for value in recorded[table]]
+
+
+def show(values, limit):
+    """Prints the identifiers, up to a limit, and says how many were left out."""
+    shown = values[:limit]
+    for value in shown:
+        print("      %s" % (" / ".join(value)))
+    if len(values) > limit:
+        print("      ... and %d more" % (len(values) - limit))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Compares two inventories of the database.")
     parser.add_argument("--before", required=True, help="the inventory taken before")
     parser.add_argument("--after", required=True, help="the inventory taken after")
+    parser.add_argument(
+        "--max-ids",
+        type=int,
+        default=20,
+        help="how many identifiers to print per table (default 20)",
+    )
     args = parser.parse_args()
 
     before = load(args.before)
@@ -64,6 +102,25 @@ def main():
         print("LOST — this is a loss of data:")
         for table, old, new in lost:
             print("  %-34s %d -> %d" % (table, old, new))
+            old_ids = identities(before, table)
+            new_ids = identities(after, table)
+            if old_ids is None or new_ids is None:
+                print(
+                    "      the identities are unknown: take both inventories with --ids to name them"
+                )
+                continue
+            missing = [value for value in old_ids if value not in set(new_ids)]
+            if missing:
+                print(
+                    "      %d record(s) are gone:" % len(missing)
+                    if len(missing) > 1
+                    else "      the record that is gone:"
+                )
+                show(missing, args.max_ids)
+            added = [value for value in new_ids if value not in set(old_ids)]
+            if added:
+                print("      %d record(s) appeared:" % len(added) if len(added) > 1 else "      the record that appeared:")
+                show(added, args.max_ids)
     else:
         print("no record was lost")
 
@@ -72,6 +129,18 @@ def main():
         print("changed (grew):")
         for table, old, new in grown:
             print("  %-34s %d -> %d" % (table, old, new))
+            old_ids = identities(before, table)
+            new_ids = identities(after, table)
+            if old_ids is None or new_ids is None:
+                continue
+            added = [value for value in new_ids if value not in set(old_ids)]
+            if added:
+                print(
+                    "      %d record(s) appeared:" % len(added)
+                    if len(added) > 1
+                    else "      the record that appeared:"
+                )
+                show(added, args.max_ids)
 
     return 1 if lost else 0
 

@@ -191,14 +191,14 @@ No **alvo**, antes de mexer em seja o que for:
 
 ```sh
 python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
-    --output /tmp/db-inventory-before.json --label before-<versão>
+    --output /tmp/db-inventory-before.json --label before-<versão> --ids
 ```
 
 E depois da implantação, com o snapshot verificado:
 
 ```sh
 python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py \
-    --output /tmp/db-inventory-after.json --label after-<versão>
+    --output /tmp/db-inventory-after.json --label after-<versão> --ids
 ```
 
 A comparação pode ser feita na **estação de suporte**, longe do alvo:
@@ -215,6 +215,37 @@ mas não falha: a aplicação pode escrever durante a implantação.
 A contagem é exacta (`COUNT(*)` em cada tabela), não a estimativa do motor:
 `information_schema` informa `table_rows` como aproximação, e uma aproximação
 não prova que um registo não se perdeu.
+
+### Nomear os registos que se perderam
+
+Com `--ids` o inventário guarda também a chave primária de cada registo. É o
+que muda «uma tabela perdeu três registos» em «estes três registos desapareceram»:
+a comparação passa a dizer o identificador de cada um, e o de cada um que
+apareceu.
+
+```sh
+python3 docs/operations/desktop-inspiron7472/db-inventory-compare.py \
+    --before /tmp/db-inventory-before.json --after /tmp/db-inventory-after.json \
+    --max-ids 20
+```
+
+`--max-ids` limita quantos identificadores são impressos por tabela (20 por
+omissão); o resto é contado. Sem `--ids` nos dois inventários, a comparação
+continua a dizer a contagem e avisa que as identidades são desconhecidas.
+
+Duas coisas a saber antes de usar:
+
+- **O ficheiro cresce.** Passa a ter um identificador por registo: uma clínica
+  com cem mil registos escreve alguns megabytes. Por isso é uma opção e não o
+  comportamento de sempre.
+- **Uma tabela sem chave primária não é despejada.** A contagem é tirada e o
+  nome fica em `tables_without_primary_key`, porque a única chave que essa
+  tabela tem é um token (`VerificationToken`), e um token não pertence a um
+  ficheiro que viaja.
+
+No esquema actual todas as chaves primárias são o `cuid()` do registo; o
+`token` do link de pagamento, por exemplo, é uma coluna à parte e nunca entra
+no inventário.
 
 Cuidados que já custaram tempo:
 
@@ -234,7 +265,8 @@ Cuidados que já custaram tempo:
 - **Os dados provam-se, não se supõem.** Uma implantação pode correr sem erro
   e levar registos consigo. O `db-inventory.py` conta as linhas de cada
   tabela antes e depois, e o `db-inventory-compare.py` diz se alguma se
-  perdeu — com código de saída 1.
+  perdeu — com código de saída 1. Com `--ids` nos dois inventários, a
+  comparação diz **quais** registos se perderam, não só quantos.
 - **O `provision.py` preserva as credenciais** e reescreve a configuração; não o
   execute como diagnóstico de rotina.
 - O `Origin` que o Better Auth aceita é o da instalação (`http://localhost:3100`);
