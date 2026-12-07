@@ -587,5 +587,6 @@
   "Failed to get the communication preferences": "Falha ao obter as preferências de comunicação",
   "Failed to save the communication preferences": "Falha ao guardar as preferências de comunicação",
   "The transaction type is required. Valid types: {valid}": "O tipo de movimento é obrigatório. Tipos válidos: {valid}",
-  "Every medication needs a name": "Cada medicamento precisa de um nome"
+  "Every medication needs a name": "Cada medicamento precisa de um nome",
+  "The result must be one of: {valid}": "O resultado tem de ser um destes: {valid}"
 }

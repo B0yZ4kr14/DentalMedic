@@ -219,11 +219,13 @@ try:
 finally:
     print()
     if hospital_id:
-        removed = cleanup.remove_clinic(hospital_id, email=EMAIL)
+        removed, leftovers = cleanup.remove_clinic(hospital_id, email=EMAIL)
         print(
             f"limpeza: clínica {hospital_id} removida "
             f"({sum(removed.values())} linhas em {len(removed)} tabelas)"
         )
+        if leftovers:
+            print(f"ATENÇÃO: sobraram linhas: {leftovers}")
     after = counts()
     print("contagens depois:", after)
     same = all(before[table] == after[table] for table in before)
