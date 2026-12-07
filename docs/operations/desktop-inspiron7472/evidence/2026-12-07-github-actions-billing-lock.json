@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-07",
+  "scope": "The remote CI of the repository does not start: every job is refused by GitHub before a runner is assigned. The lock is on the account, not on the repository, and it is a billing lock — the state a payment problem leaves on a GitHub account. This records what was measured, what was ruled out, what unblocks it, and what was run in the meantime so the release is not left without a proof. Sanitised: no secret values, no tokens, no invoice values (none could be read).",
+  "symptom": {
+    "message": "The job was not started because your account is locked due to a billing issue.",
+    "signature": "the job starts and ends in about two seconds, no runner is assigned, the log blob does not exist because no step ever ran, and the remaining jobs are skipped",
+    "where_it_was_read": "the annotation of the run itself, on the page of the run and in the page of the job",
+    "affected_runs": [
+      "CI on 2347a4a (the 3.7.0 release commit), created 2026-12-07T12:38:44Z",
+      "CI on 4f6eef4 (the documentation commit), created 2026-12-07T12:49:32Z",
+      "CodeQL on 2347a4a and on 4f6eef4, the same signature",
+      "Release on 2347a4a, the same signature",
+      "E2E Tests scheduled, 2026-12-06T09:45:23Z and 2026-12-07T10:51:42Z",
+      "E2E Tests by hand, 2026-12-07T12:54:24Z"
+    ]
+  },
+  "what_was_tried": [
+    "Re-run the refused CI run from the API: the second attempt was refused with the same message, in the same two seconds",
+    "Trigger a workflow by hand (workflow_dispatch on the E2E workflow): refused in the same way — the lock does not depend on the event that woke the workflow",
+    "Read the billing state through the API: /users/{account}/settings/billing/actions and /users/{account}/settings/billing/usage answer 403 (a fine-grained token cannot read the billing of the account), and /user/payment-methods answers 404",
+    "Look for a Copilot or subscription state through the API: the endpoints answer 404 for a personal account",
+    "Open the billing page in the browser of the session: the profile is not signed in to GitHub, so the page is not reachable from here"
+  ],
+  "what_it_is_not": {
+    "not_a_platform_incident": "githubstatus.com reports All Systems Operational, with Actions normal. The lock is of this account, not of GitHub.",
+    "not_the_code": "the jobs that fail never start: the failure is in the admission of the job, before the checkout. The same commits pass every check when the same commands are run by hand.",
+    "not_the_repository": "the repository is public and the account is on the Free plan, so the minutes are not what is being charged; and the lock reaches every workflow of the account, including the ones that were already scheduled.",
+    "not_the_configuration": "the workflows are the same ones that passed on 2026-12-06 and earlier; nothing in .github/workflows changed with the lock."
+  },
+  "the_diagnosis": "GitHub locks a personal account when a payment is past due or when an authorization hold fails, and that lock blocks GitHub Actions and the free tier alike. The documented ways it happens are a declined or expired card, an authorization hold that failed when signing up for Copilot or raising a budget, and a trial that became a paid plan whose charge did not go through. The account has to be at the origin of this: the payment method, the subscription that keeps being charged, and the ticket are all in the hands of the owner of the account, and none of them is reachable by an API or by a token.",
+  "what_unblocks_it": {
+    "owner_action": "Settings → Billing & Licensing → Payment information: update the card or PayPal, or remove the method and cancel the subscription that keeps being charged. The account unlocks itself once a payment goes through, which can take up to 24 hours. If the billing pages show no active subscription, no balance and nothing to fix, the lock is cleared by GitHub Support — which is what the ticket in question is for.",
+    "then": "a fix lets new jobs start; it does not restart the ones already refused. The refused runs have to be re-run by hand.",
+    "reference": "https://docs.github.com/en/billing/how-tos/troubleshooting/locked-account"
+  },
+  "what_was_done_meanwhile": {
+    "the_same_checks_run_by_hand": "every step of ci.yml was run on the machine, in order, with the same commands and the same environment, under the Node the CI uses (24.23.0, the same version as the runtime of the installation on the host) and a clean install (npm ci): the install, the Prisma client, the type check, the lint, the format check, the tests with coverage and the production build. Every step passed.",
+    "results": {
+      "install": "npm ci, clean, from the lockfile",
+      "prisma_client": "generated",
+      "type_check": "pass",
+      "lint": "0 errors, 211 warnings (the baseline of the project is 209)",
+      "format": "pass",
+      "tests": "4916 passed, 249 files",
+      "coverage": "statements 74.53% (12255/16443), branches 67.52% (8838/13089), functions 71.8% (1793/2497), lines 75.86% (11607/15300)",
+      "build": "pass, compiled successfully, 323 routes in the build"
+    },
+    "the_enabling_change": "ci.yml gained workflow_dispatch, like the E2E and the Release workflows already had. It is the workflow that was missing it, and without it a refused CI could only be repeated by pushing a new commit. With it, the CI is re-run on demand, on the commit it was refused on, the moment the account is unlocked."
+  },
+  "what_was_not_done": [
+    "No payment was attempted and no payment data was handled: the method, the invoice and the subscription belong to the account of the owner and cannot be reached from here.",
+    "The ticket was not answered: support tickets are not readable or writable through the API, and the message has to carry the account data that only the owner can see.",
+    "The two open pull requests (both of Dependabot, from 2026-12-05) were left as they are: their checks are waiting for the same unlock."
+  ]
+}

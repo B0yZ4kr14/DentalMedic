@@ -11,6 +11,11 @@ on:
   # So release.yml can run exactly these checks before publishing an image,
   # rather than keeping a second copy of them that drifts.
   workflow_call:
+  # On demand. A run that was refused — a job that never started because the
+  # account was locked for billing does not restart by itself — is repeated
+  # from here, on the commit it was refused on, without pushing anything new
+  # just to make the workflow fire again.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
