@@ -74,8 +74,3 @@ export function getStorage(): StorageDriver {
   }
   return cached
 }
-
-/** Test seam. Nothing in the application should need this. */
-export function resetStorage(): void {
-  cached = null
-}

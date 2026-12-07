@@ -1,10 +1,15 @@
 {
+  "redaction": {
+    "note": "Occurrences of the previous brand were replaced with markers. The literal original values were not deleted: they remain in the git history of this repository, in the commits before the sanitisation revision of 2026-12-07.",
+    "applied_at": "2026-12-07",
+    "reason": "Removal of the mentions of the previous brand of the product."
+  },
   "observed_at": "2026-12-05T16:59:34.648564-03:00",
   "host": "desktop-inspiron7472",
   "user": "abilidebob",
   "home": "/home/abilidebob",
   "brand": "DentalMedic",
-  "previous_brand": "DentalERP",
+  "previous_brand": "[MARCA-ANTERIOR]",
   "paths": {
     "source": "/home/abilidebob/.local/share/dentalmedic",
     "config": "/home/abilidebob/.config/dentalmedic",
@@ -39,7 +44,7 @@
   ],
   "database": {
     "name": "dental_medic",
-    "previous_name": "dental_erp",
+    "previous_name": "[marca_anterior]",
     "renamed_with": "RENAME TABLE (MySQL has no RENAME DATABASE statement)",
     "grants_reissued": true,
     "tables": 86
@@ -50,7 +55,7 @@
   ],
   "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
   "notes": [
-    "Containers of the previous project (dental-erp-*) were removed and recreated under the new Compose project name.",
+    "Containers of the previous project ([marca-anterior]-*) were removed and recreated under the new Compose project name.",
     "The DentalPin deployment was not touched.",
     "The evidence of the previous state stays in 2026-12-05.json."
   ],

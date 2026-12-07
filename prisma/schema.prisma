@@ -2973,7 +2973,7 @@ model PushDevice {
   @@index([isActive])
 }
 
-// ==================== DATA IMPORT / ERP MIGRATION ====================
+// ==================== DATA IMPORT / MIGRATION ====================
 
 model DataImportJob {
   id         String @id @default(cuid())

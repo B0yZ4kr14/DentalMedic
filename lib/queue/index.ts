@@ -67,11 +67,3 @@ export async function enqueue<K extends JobName>(
   const result = await (handlers[name] as (d: JobPayloads[K]) => Promise<unknown>)(data)
   return { queued: false, result }
 }
-
-/** Close the queue (tests, graceful shutdown). */
-export async function closeQueue(): Promise<void> {
-  if (queue) {
-    await queue.close().catch(() => {})
-    queue = undefined
-  }
-}

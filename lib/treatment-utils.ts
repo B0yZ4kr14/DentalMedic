@@ -234,18 +234,6 @@ export const toothConditionConfig: Record<
   },
 }
 
-// Tooth surface labels (FDI notation)
-export const toothSurfaceLabels: Record<string, string> = {
-  M: 'Mesial',
-  D: 'Distal',
-  O: 'Occlusal',
-  B: 'Buccal',
-  L: 'Lingual',
-  I: 'Incisal',
-  F: 'Facial',
-  P: 'Palatal',
-}
-
 // Tooth numbering (Universal/FDI)
 export const toothNumbers = {
   // Upper Right (Quadrant 1)

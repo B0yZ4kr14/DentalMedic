@@ -217,19 +217,11 @@ export const auth = betterAuth({
   ],
 })
 
-export type AppSession = typeof auth.$Infer.Session
-
 // Read the staff/web session in a Server Component, route handler, or server
 // action. Replaces next-auth's `auth()`; returns { user, session } | null.
 export async function getServerSession() {
   const { headers } = await import('next/headers')
   return auth.api.getSession({ headers: await headers() })
-}
-
-// Helper: current staff user (web session) or null.
-export async function getCurrentUser() {
-  const session = await getServerSession()
-  return session?.user ?? null
 }
 
 // Role helpers (unchanged — imported across the app).

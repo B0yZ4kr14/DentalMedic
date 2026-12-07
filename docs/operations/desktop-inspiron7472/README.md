@@ -65,13 +65,12 @@ local de login. Esta implantação serve o código renomeado, publicado em
 | Containers                 | `dentalmedic-app-1` e `dentalmedic-migrate-1` recriados; `app` saudável                                                      |
 | Readiness                  | `{"status":"ready","checks":{"database":"ok"}}`                                                                              |
 | Reversão                   | Manifesto, `compose.yaml` e provisionador anteriores guardados em `~/.config/dentalmedic/rebrand-deploy.bak.20261205-172818` |
-| Tags de imagem antigas     | `dental-erp-local:*` removidas; imagens idênticas mantidas sob `dentalmedic-local:*`                                         |
+| Tags de imagem antigas     | tags com a marca anterior removidas; imagens idênticas mantidas sob `dentalmedic-local:*`                                    |
 
 O `prisma/` não foi alterado pelo rebrand, portanto o esquema do banco é o
 mesmo; o serviço `migrate` executou e encerrou com código zero sem alterar
-tabelas. A aplicação servida responde com a marca `DentalMedic`; as duas
-ocorrências de "dental ERP" que restam no HTML são a keyword de categoria
-mantida de propósito, não a marca antiga.
+tabelas. A aplicação servida responde com a marca `DentalMedic`, e nenhuma
+menção à marca anterior ficou no HTML servido.
 
 ## Implantação do odontograma (2026-12-06)
 

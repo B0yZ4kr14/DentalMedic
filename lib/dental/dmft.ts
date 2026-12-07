@@ -26,7 +26,7 @@
  * caries experience is concentrated.
  */
 
-import { PERMANENT_TEETH, type ToothQuadrant } from './teeth'
+import { type ToothQuadrant } from './teeth'
 
 /** Component a tooth contributes to the index. */
 export type DmftStatus = 'D' | 'M' | 'F'
@@ -181,6 +181,3 @@ export function computeDmft(teeth: DmftToothState[], options: ComputeDmftOptions
     category: getDmftCategory(dmft),
   }
 }
-
-/** The 32 permanent teeth, for callers that need the full tooth list. */
-export const PERMANENT_TOOTH_NUMBERS = PERMANENT_TEETH

@@ -1,11 +1,16 @@
 {
+  "redaction": {
+    "note": "Occurrences of the previous brand were replaced with markers. The literal original values were not deleted: they remain in the git history of this repository, in the commits before the sanitisation revision of 2026-12-07.",
+    "applied_at": "2026-12-07",
+    "reason": "Removal of the mentions of the previous brand of the product."
+  },
   "observed_at": "2026-12-05T17:35:00-03:00",
   "host": "desktop-inspiron7472",
   "user": "abilidebob",
   "home": "/home/abilidebob",
   "operation": "rebrand-deploy",
   "brand": "DentalMedic",
-  "previous_brand": "DentalERP",
+  "previous_brand": "[MARCA-ANTERIOR]",
   "source_manifest": {
     "origin": "https://github.com/B0yZ4kr14/DentalMedic.git",
     "commit": "1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d",
@@ -65,8 +70,8 @@
     "dentalmedic-local:source-b3fb958a277a"
   ],
   "images_removed": [
-    "dental-erp-local:source-b3fb958a277a-login-ui-7ae5b56259",
-    "dental-erp-local:source-b3fb958a277a"
+    "[marca-anterior]-local:source-b3fb958a277a-login-ui-7ae5b56259",
+    "[marca-anterior]-local:source-b3fb958a277a"
   ],
   "notes": [
     "The deployed tree is the rebranded source: the earlier local login-ui patch is already committed in the tree, so this deployment carries no local patch.",

@@ -601,18 +601,6 @@ export function getDueDays(dueDate: Date | string | null): {
   }
 }
 
-// Payment method icons mapping for Lucide icons
-export const paymentMethodIcons = {
-  CASH: 'Banknote',
-  CARD: 'CreditCard',
-  UPI: 'Smartphone',
-  BANK_TRANSFER: 'Building2',
-  CHEQUE: 'FileText',
-  INSURANCE: 'Shield',
-  WALLET: 'Wallet',
-  ONLINE: 'Globe',
-} as const
-
 // Common payment terms
 export const paymentTermsOptions = [
   { value: 0, label: 'Due on Receipt' },

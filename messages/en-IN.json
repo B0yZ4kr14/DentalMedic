@@ -2679,7 +2679,7 @@
         },
         "import": {
           "title": "Data Import",
-          "desc": "Import data from CSV, Excel, or PDF files from your previous ERP"
+          "desc": "Import data from CSV, Excel, or PDF files from your previous system"
         },
         "profile": {
           "title": "My Profile",
@@ -3098,7 +3098,7 @@
     },
     "import": {
       "title": "Data Import",
-      "subtitle": "Import data from your previous ERP system using CSV, Excel, or PDF files",
+      "subtitle": "Import data from your previous system using CSV, Excel, or PDF files",
       "step": {
         "upload": "Upload File",
         "map": "Map Columns",

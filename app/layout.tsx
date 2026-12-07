@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     'dental software India',
     'dental clinic management software',
     'dental hospital management system',
-    'dental ERP',
+    'dental records management software',
     'dental practice management',
     'open source dental software',
     'free dental software India',

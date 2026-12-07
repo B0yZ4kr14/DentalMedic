@@ -31,11 +31,3 @@ export async function getRedisConnection(): Promise<Redis | null> {
   })
   return connection
 }
-
-/** Close the shared connection (tests, graceful shutdown). */
-export async function closeRedisConnection(): Promise<void> {
-  if (connection) {
-    await connection.quit().catch(() => {})
-  }
-  connection = undefined
-}

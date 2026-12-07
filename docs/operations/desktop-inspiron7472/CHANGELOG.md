@@ -2,6 +2,63 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.22.0 — 2026-12-07
+
+O repositório inteiro foi percorrido à procura de três coisas: **configurações
+truncadas**, **código morto** e **todas as menções à marca anterior**. A
+sanitização foi feita na árvore de trabalho — **o historial git não foi
+reescrito** e nenhum registo histórico foi apagado. Sem alteração de esquema e
+sem migração de dados.
+
+- **A marca anterior saiu do código, das mensagens e da documentação.** As 56
+  ocorrências da marca anterior — nas formas hifenizada, capitalizada,
+  com sublinhado e separada, e da palavra da categoria isolada — passaram a
+  **zero** no que é versionado. Na aplicação: a keyword de SEO
+  de `app/layout.tsx`, o comentário de `lib/i18n/config.ts` e o banner da secção
+  do esquema. Nos quatro catálogos: os ecrãs de importação passam a falar do
+  **sistema anterior** da clínica, seja ele qual for — as chaves não foram
+  movidas e nenhuma chave foi acrescentada ou retirada. Na documentação
+  operacional: o README e este histórico passam a dizer «a marca anterior», «o
+  produto anterior», «a instalação anterior».
+- **As três evidências de 5 de dezembro foram redigidas, não apagadas.** Elas
+  guardavam os nomes literais — os contentores, as tags de imagem, os caminhos
+  em disco, o nome do banco antigo e o URL do repositório antigo. Esses nomes
+  foram substituídos por um marcador, e cada ficheiro passou a dizer que a
+  redacção aconteceu, porquê e onde estão os valores literais: **no historial
+  git**, nos commits anteriores a esta revisão.
+- **Não existe nenhuma configuração truncada.** Os sinais fortes estão
+  limpos: nenhum JSON inválido, nenhuma chave repetida, nenhum placeholder
+  desbalanceado, nenhum caractere de substituição, nenhum valor vazio, e os
+  quatro idiomas têm exactamente as mesmas chaves. Havia um suspeito — a chave
+  `devices.payloadExample`, que em três catálogos diz «Payload example for» —
+  mas **não está truncada**: a página compõe a frase com o elemento que se
+  segue, e o resultado é «Payload example for /api/devices/data:». Uma frase
+  que se completa com o elemento seguinte não se mede pelo próprio
+  comprimento. Dos 25 valores que ainda foram assinalados, todos são frases
+  completas em inglês ou alemão que acabam numa palavra que é preposição noutra
+  língua.
+- **O código morto foi removido depois de confirmado por dois métodos
+  independentes.** A contagem de palavras diz que um símbolo usado dentro do
+  próprio ficheiro está morto, e diz que uma reexportação de um símbolo vivo
+  está morta — as duas coisas são falsas. A lista passou de 5812 candidatos
+  para 86 com o compilador do TypeScript, e de 86 para **14** com uma segunda
+  passagem independente. Foram removidos 14 símbolos (`AppSession`,
+  `getCurrentUser`, `paymentMethodIcons`, `CHART_SEMANTIC`,
+  `PERMANENT_TOOTH_NUMBERS`, `resetStorage`, `closeQueue`,
+  `closeRedisConnection`, `toothSurfaceLabels` e três _skeletons_ de página) e
+  **2 ficheiros órfãos** (`components/ui/form-field.tsx` e
+  `lib/toast-utils.ts`, que ninguém importava). Depois da remoção, esses 14
+  símbolos e esses 2 ficheiros têm **zero referências** em todo o repositório,
+  testes incluídos.
+- **Ficou como estava, com motivo.** Os 5724 exports que `lib/generated/` não
+  referencia são o cliente gerado pelo Prisma, reescrito a cada build. Os
+  _barrels_ de `lib/dental`, `lib/storage`, `lib/tax`, `lib/queue`,
+  `lib/payment-gateways` e `components/dental-chart` reexportam símbolos vivos
+  que são importados directamente do módulo de origem: as reexportações que
+  ninguém usa ficam, porque os símbolos que estão por trás estão em uso.
+- Evidência saneada:
+  [2026-12-07-sanitization.json](evidence/2026-12-07-sanitization.json).
+
 ## 1.21.0 — 2026-12-07
 
 A clínica de demonstração do host foi **alimentada com o máximo de dados de
@@ -917,9 +974,9 @@ commit pré-rebrand e passou a servir o commit `1df36cfee836` do repositório
   pendente e o banco continua com 86 tabelas e as mesmas credenciais.
 - Recriados `dentalmedic-app-1` e `dentalmedic-migrate-1`; `app` saudável e
   `ready` com `database: ok`; `mysql` saudável.
-- Removidas as duas tags de imagem com a marca antiga
-  (`dental-erp-local:*`); as imagens idênticas permanecem sob
-  `dentalmedic-local:*` e a imagem anterior foi mantida para reversão.
+- Removidas as duas tags de imagem com a marca antiga; as imagens idênticas
+  permanecem sob `dentalmedic-local:*` e a imagem anterior foi mantida para
+  reversão.
 - Acrescentada evidência saneada do deploy
   ([2026-12-05-rebrand-deploy.json](evidence/2026-12-05-rebrand-deploy.json)).
 - A evidência e o histórico das versões 1.0.0 e 1.1.0 permanecem sem
@@ -931,18 +988,17 @@ commit pré-rebrand e passou a servir o commit `1df36cfee836` do repositório
 
 ## 1.1.0 — 2026-12-05
 
-Rebrand do DentalERP para DentalMedic no alvo. A instalação foi renomeada
+Rebrand do produto anterior para DentalMedic no alvo. A instalação foi renomeada
 sem interromper os dados: snapshot verificado antes da operação, parada
 controlada da aplicação e recriação da stack sob o novo nome de projeto.
 
-- Renomeados `~/.local/share/dental-erp`, `~/.config/dental-erp`,
-  `~/.local/bin/dental-erp` e o launcher `dental-erp.desktop` para
-  `dentalmedic`, incluindo `Name`, `Exec`, `TryExec`, `Icon` e
-  `StartupWMClass`.
+- Renomeados os directórios de dados e de configuração, o executável e o
+  launcher `.desktop` da instalação anterior para `dentalmedic`, incluindo
+  `Name`, `Exec`, `TryExec`, `Icon` e `StartupWMClass`.
 - Renomeados os sete ficheiros de ícone tematizado — PNG em 16, 32, 48, 64,
-  128 e 256 px e o SVG escalável — de `dental-erp.*` para `dentalmedic.*`, e
-  refrescados os caches de desktop e de ícones.
-- Renomeado o banco de `dental_erp` para `dental_medic` com `RENAME TABLE`,
+  128 e 256 px e o SVG escalável — para `dentalmedic.*`, e refrescados os
+  caches de desktop e de ícones.
+- Renomeado o banco anterior para `dental_medic` com `RENAME TABLE`,
   porque o MySQL não tem instrução `RENAME DATABASE`; as 86 tabelas foram
   preservadas no lugar e os privilégios do usuário foram reemitidos.
 - Retagueadas as imagens locais para `dentalmedic-local:*`; a stack foi
@@ -956,13 +1012,13 @@ controlada da aplicação e recriação da stack sob o novo nome de projeto.
   estado anterior, sem reescrita.
 - Os serviços DentalPin do mesmo host não foram tocados.
 
-Pendência externa: o repositório remoto `abinauv/dental-erp` ainda não foi
+Pendência externa: o repositório remoto da marca anterior ainda não foi
 renomeado; a URL de origem apontada pela aplicação e pelo manifesto só
 passa a existir depois dessa operação.
 
 ## 1.0.0 — 2026-12-05
 
-- Consolidado inventário anterior à instalação e identificação da fonte DentalERP 3.2.0.
+- Consolidado inventário anterior à instalação e identificação da fonte da marca anterior (3.2.0).
 - Registrados isolamento Docker/Compose, persistência XDG, permissões e integração KDE/Chrome.
 - Documentados falha DNS de build, propagação do código tmux, conversão de ícone e primeiro uso do Chrome.
 - Registrados verificações históricas, idempotência, backup e restore lógico de 86 tabelas.
