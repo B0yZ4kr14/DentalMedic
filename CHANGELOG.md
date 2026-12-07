@@ -11,6 +11,20 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.10] - 2026-12-07
+
+The label of a chart entry was the notation of the tooth and not the tooth
+itself.
+
+### Fixed
+
+- **The label of a chart entry is now the tooth and the condition** — "16 ·
+  CARIES" — instead of the notation system, which was "FDI" whatever the
+  tooth was. A label that is wrong is worse than a label that is thin: the
+  operator restoring a lost chart entry was told the notation and not the
+  tooth. Found by exercising the feature on the real identifiers of the host,
+  not by reading the code.
+
 ## [3.7.9] - 2026-12-07
 
 The identifier said which record was lost; the snapshot now says what it was.

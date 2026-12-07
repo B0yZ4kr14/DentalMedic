@@ -92,7 +92,7 @@ LABEL_COLUMNS = {
     "TreatmentPlanItem": ("toothNumbers",),
     "Prescription": ("prescriptionNo",),
     "PrescriptionMedication": ("medicationName", "dosage"),
-    "DentalChartEntry": ("toothNotation",),
+    "DentalChartEntry": ("toothNumber", "condition"),
     "LabOrder": ("orderNumber",),
     "LabOrderDocument": ("fileName", "documentType"),
     "PurchaseOrder": ("orderNumber",),
