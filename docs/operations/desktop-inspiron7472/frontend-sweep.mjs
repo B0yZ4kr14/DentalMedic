@@ -37,6 +37,13 @@ function arg(name, fallback) {
 const BASE = arg('base', process.env.SWEEP_BASE_URL || 'http://localhost:3000')
 const OUT = arg('out', process.env.SWEEP_OUT || '/tmp/frontend-sweep.json')
 const SHOTS = arg('shots', '/tmp/frontend-sweep-shots')
+/**
+ * Read-only mode: nothing is written to the installation. No records are
+ * created and no setting is touched, so the sweep can be run against an
+ * installation whose data must not change — the pages whose records do not
+ * exist are simply left out.
+ */
+const READ_ONLY = process.argv.includes('--read-only')
 const ADMIN = {
   email: process.env.SWEEP_ADMIN_EMAIL || 'admin@demo-dental.com',
   password: process.env.SWEEP_ADMIN_PASSWORD || 'Admin@123',
@@ -296,6 +303,7 @@ async function main() {
   const browser = await chromium.launch()
   const results = {
     base: BASE,
+    readOnly: READ_ONLY,
     startedAt: new Date().toISOString(),
     pages: [],
     skipped: [],
@@ -315,7 +323,7 @@ async function main() {
   // the same way a clinic administrator would, through the settings API.
   const clinicRes = await staffPage.request.get(`${BASE}/api/settings/clinic`)
   const clinicBody = await clinicRes.json().catch(() => null)
-  if (clinicBody?.data) {
+  if (clinicBody?.data && !READ_ONLY) {
     const clinic = clinicBody.data
     const enabled = await staffPage.request.post(`${BASE}/api/settings/clinic`, {
       data: {
@@ -335,7 +343,9 @@ async function main() {
 
   // One record of each kind the seed does not create, so the detail pages are
   // not visited empty.
-  const fixtures = await prepareFixtures(staffPage, results.fixtureFailures)
+  if (!READ_ONLY) {
+    await prepareFixtures(staffPage, results.fixtureFailures)
+  }
 
   const portalRes = await staffPage.request.get(`${BASE}/api/patients`)
   const portalPayload = await portalRes.json().catch(() => null)
