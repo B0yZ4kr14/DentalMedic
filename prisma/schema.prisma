@@ -1461,6 +1461,7 @@ model InventoryItem {
   batches           InventoryBatch[]
   supplierItems     SupplierItem[]
   alerts            StockAlert[]
+  purchaseOrderItems PurchaseOrderItem[]
 
   @@unique([hospitalId, sku])
   @@index([hospitalId])
@@ -1677,6 +1678,9 @@ model PurchaseOrderItem {
   createdAt DateTime @default(now())
 
   purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  // The line names the item that was ordered. The relation is what stops an
+  // order from naming an item that does not exist.
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
 }
 
 enum PurchaseOrderStatus {

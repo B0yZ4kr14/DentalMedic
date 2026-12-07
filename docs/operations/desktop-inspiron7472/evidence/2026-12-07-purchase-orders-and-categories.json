@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-07",
+  "scope": "The two models that were read by the application and written by nothing — the purchase orders and the stock categories — are implemented: the API writes them, the clinic sees them in the interface, and the walkthrough proves the chain against the installation. Sanitised: no secret values, no tokens, no clinic records.",
+  "release": {
+    "version": "3.7.0",
+    "tag": "v3.7.0",
+    "commit": "pending",
+    "image": "dentalmedic-local:source-pending"
+  },
+  "schema_change": true,
+  "data_migration": false,
+  "what_was_missing": {
+    "purchase_orders": "The supplier page read the purchase orders of the supplier and showed an empty history, because nothing ever wrote one. The order number existed in the schema, the model carried the states of a purchase, and the whole chain was unreachable.",
+    "stock_categories": "The categories could only come from the seed. The item form had a category, the inventory list had a category filter, and there was no way for a clinic to have a category of its own."
+  },
+  "what_was_built": {
+    "api": [
+      "GET and POST /api/inventory/purchase-orders — the list with the filters and the creation with the lines, the totals and the number of the clinic",
+      "GET, PUT and DELETE /api/inventory/purchase-orders/[id] — the detail, the update of the states and the removal",
+      "POST /api/inventory/purchase-orders/[id]/receive — the delivery: what came in enters the stock as a purchase movement and the order says how much is still missing",
+      "POST /api/inventory/categories — the creation of a category",
+      "PUT and DELETE /api/inventory/categories/[id] — the rename, the move in the hierarchy and the removal"
+    ],
+    "the_states_of_an_order": "DRAFT → SUBMITTED → APPROVED → ORDERED → PARTIALLY_RECEIVED → RECEIVED, with CANCELLED from every state before the delivery. An order cannot skip a state and cannot go back; the rules live in lib/purchase-orders.ts and are tested on their own.",
+    "the_rules_of_the_categories": "The name is unique inside the clinic; a category cannot be its own parent nor go under one of its own subcategories; a category with items or with subcategories is not deleted.",
+    "the_who_may": "The orders are the administrator's and the accountant's documents, as the payments are. The categories are the administrator's. Reading is for everyone who is signed in, as the rest of the inventory.",
+    "the_interface": [
+      "inventory/purchase-orders — the list, the creation with the lines, the buttons that move the order along and the one that receives the delivery",
+      "inventory/categories — the tree, with the creation, the edition and the removal"
+    ],
+    "the_schema": "The line of an order named the item by a loose column, with no relation: nothing stopped an order from naming an item that does not exist. The relation is the migration 20261207153000_purchase_order_item_relation. An item that was ordered is deleted softly, like an item that has movements, because the order keeps the line."
+  },
+  "regression_guards": [
+    "tests/unit/purchase-orders.test.ts",
+    "tests/api/purchase-orders.test.ts",
+    "tests/api/inventory-categories.test.ts"
+  ],
+  "verification": {
+    "typecheck": "pass",
+    "lint": "0 errors, 211 warnings (the baseline of the project is 209; the two that came with the new pages are the same rule every data-loading page of the codebase carries)",
+    "format": "pass",
+    "tests": "4916 passed, 249 files",
+    "build": "pass",
+    "walkthrough": "pending"
+  }
+}

@@ -247,9 +247,15 @@ export async function DELETE(
       )
     }
 
-    const transactionCount = await prisma.stockTransaction.count({ where: { itemId: id } })
+    const [transactionCount, orderLineCount] = await Promise.all([
+      prisma.stockTransaction.count({ where: { itemId: id } }),
+      // An item that was ordered belongs to the history of a purchase order.
+      // The order keeps the line, so the item goes softly like it goes when
+      // it has movements.
+      prisma.purchaseOrderItem.count({ where: { itemId: id } }),
+    ])
 
-    if (transactionCount > 0) {
+    if (transactionCount > 0 || orderLineCount > 0) {
       await prisma.inventoryItem.update({
         where: { id },
         data: { deletedAt: new Date(), isActive: false },

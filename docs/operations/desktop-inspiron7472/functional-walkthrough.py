@@ -681,6 +681,63 @@ def main():
             "transaction",
         )
 
+        # The category of the stock: the clinic creates its own, and the item
+        # is filed under it.
+        post_id(
+            "criar categoria de stock",
+            "/api/inventory/categories",
+            {"name": "Materiais de teste", "description": "Categoria do percurso"},
+            "category",
+        )
+
+        # The purchase order: the clinic orders from the supplier, the order
+        # goes through its states and the delivery enters the stock.
+        post_id(
+            "criar encomenda de compra",
+            "/api/inventory/purchase-orders",
+            {
+                "supplierId": ids.get("supplier"),
+                "items": [{"itemId": ids.get("item"), "quantity": 5, "unitPrice": 100}],
+                "notes": "Encomenda do percurso",
+            },
+            "purchaseOrder",
+        )
+        order_path = f"/api/inventory/purchase-orders/{ids.get('purchaseOrder')}"
+        expect("submeter a encomenda", "PUT", order_path, {"status": "SUBMITTED"}, 200)
+        expect("aprovar a encomenda", "PUT", order_path, {"status": "APPROVED"}, 200)
+        expect("enviar a encomenda ao fornecedor", "PUT", order_path, {"status": "ORDERED"}, 200)
+        expect("encomenda não salta de estado", "PUT", order_path, {"status": "RECEIVED"}, 400)
+        expect("receber a encomenda", "POST", f"{order_path}/receive", {}, 200)
+
+        stock_after = 0
+        status, text, _ = call("GET", f"/api/inventory/items/{ids.get('item')}")
+        if status == 200:
+            try:
+                stock_after = int(json.loads(text).get("currentStock", 0))
+            except (ValueError, AttributeError):
+                stock_after = 0
+        # 50 na criação + 10 do movimento + 5 da entrega.
+        step(
+            "o stock recebeu a entrega",
+            stock_after == 65,
+            f"stock {stock_after} (esperado 65)",
+            kind="functional",
+        )
+
+        status, text, _ = call("GET", f"/api/inventory/suppliers/{ids.get('supplier')}")
+        history = 0
+        if status == 200:
+            try:
+                history = len(json.loads(text).get("data", {}).get("recentPurchaseOrders", []))
+            except (ValueError, AttributeError):
+                history = 0
+        step(
+            "o fornecedor mostra a encomenda",
+            history >= 1,
+            f"{history} encomenda(s) no histórico",
+            kind="functional",
+        )
+
         # Lab
         post_id(
             "criar fornecedor de laboratório",
