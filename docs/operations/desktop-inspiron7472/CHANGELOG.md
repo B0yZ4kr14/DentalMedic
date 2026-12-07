@@ -2,6 +2,39 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.20.0 — 2026-12-07
+
+A validação foi levada até ao fim: a instalação no host foi percorrida com um
+browser real, a clínica descartável do percurso funcional foi removida, as
+contagens da base foram repostas e o túnel SSH temporário foi fechado. Sem
+alteração de esquema e sem migração de dados.
+
+- **A varredura no host: 116 páginas, nada na consola.** Zero erros de
+  consola, zero excepções, zero pedidos falhados, zero respostas 4xx/5xx. As
+  onze páginas do portal do paciente também foram vistas, desta vez com uma
+  sessão válida. Ficaram de fora só as duas páginas de teleconsulta, que não
+  têm registo por trás no modo `--read-only`.
+- **As quatro páginas que rebentavam no host estão limpas** — lista de
+  espera, automações, planos de membro e fornecedores de laboratório: as
+  quatro respondem 200, sem nada na consola.
+- **O percurso funcional no host**: 118 de 118 páginas e 91 de 91 rotas de
+  API, todos os passos passaram.
+- **A instalação continua válida depois da limpeza**: o script de validação
+  passa (967 ficheiros no manifesto, health/ready/login/signup a 200,
+  contentores saudáveis, aplicação em loopback e base de dados não exposta).
+- **A clínica descartável foi removida**: 154 linhas apagadas em 52 tabelas,
+  sem sobras. A clínica de demonstração do host ficou com as mesmas 38 linhas
+  que tinha — os seus 2 pacientes e as suas 10 entradas de odontograma.
+- **A varredura deixou de acusar o que não é defeito**: o link de pagamento
+  responde 404 quando o token não existe nesta instalação (o token é da
+  semente), e um pedido que a varredura deixou em voo é abortado pelo browser
+  quando ela passa à página seguinte. O relatório passou a separar as duas
+  coisas — `failedRequests` é o que falhou a sério, `pendingRequests` é o que
+  ficou em voo. Numa instalação com provedor de IA configurado, essa chamada
+  era a única "falha" da varredura.
+- Evidência saneada:
+  [2026-12-07-frontend-walk-settings-chart-and-registration.json](evidence/2026-12-07-frontend-walk-settings-chart-and-registration.json).
+
 ## 1.19.0 — 2026-12-07
 
 A varredura das páginas foi corrida também **contra a instalação no host**,

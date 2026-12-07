@@ -8,7 +8,7 @@
   },
   "schema_change": false,
   "data_migration": false,
-  "scope": "The whole interface was walked, page by page, in a browser against a production build: every page was opened and what it wrote to the browser console and to the network was recorded. Every setting of the clinic was then changed the way an administrator would change it, and the interface was looked at again to see whether the change showed. The dental chart and the patient registration were driven through the screen, from the form to the record and back. Five defects came out of that work and are closed here. Sanitised: no secret values, no tokens, no real patient records.",
+  "scope": "The whole interface was walked, page by page, in a browser against a production build: every page was opened and what it wrote to the browser console and to the network was recorded. Every setting of the clinic was then changed the way an administrator would change it, and the interface was looked at again to see whether the change showed. The dental chart and the patient registration were driven through the screen, from the form to the record and back. The work was then repeated against the installation on the host, which is where four more pages broke and are now closed too. Nine defects came out of that work and are closed here. Sanitised: no secret values, no tokens, no real patient records.",
   "how_it_was_validated": {
     "the_walk": "A script reads the routes from the app/ directory, so the walk follows the code instead of a list kept by hand, and fills the dynamic segments with real ids taken from the API. The records the seed does not create — a treatment, a treatment plan, a prescription, an insurance claim, a payment plan, a video consultation, a form template — are created through the public API first, so no detail page is only ever seen empty. The patient portal is reached with a session token minted with the server secret, the same one the code by SMS would have produced, because a production build does not hand the code back.",
     "the_settings": "Thirteen scenarios: each one changes a setting through the settings API, loads the page that shows it, and looks for the consequence in the rendered interface — the language of the interface, the currency of the amounts, the region list of the country, the time zone of the timestamps, the opening hours of the slots, the holiday of the day, the catalogue of procedures, the switch of the patient portal and the theme.",
@@ -44,21 +44,37 @@
     "the_registration": "the form carries every field and the two selects are reachable by their accessible name, the record is created with what the form was given, the list and its search find it, the record has its six tabs and they switch, and the edit form loads the record and keeps the change",
     "the_console": "clean throughout"
   },
+  "the_host_installation": {
+    "release": {
+      "version": "3.7.3",
+      "tag": "v3.7.3",
+      "commit": "b4bd2e1086c20540c9b3dd95deaf9136dbbbecd1",
+      "image": "dentalmedic-local:source-b4bd2e1086c2"
+    },
+    "the_walk": "116 pages, 0 console errors, 0 uncaught exceptions, 0 failed requests, 0 responses of 400 or worse. The eleven pages of the patient portal answered 200 with a real session. Four pages were left out — the video consultation and its portal counterpart, which have no record behind them in read-only mode.",
+    "the_four_pages_that_broke": "the waitlist, the automations, the membership plans and the laboratory vendors broke on the host because the records there had been created through the API in a shape the interface does not expect. They now answer 200 with nothing in the console, and the API refuses the shape in the first place.",
+    "the_functional_walkthrough": "118 of 118 pages and 91 of 91 API routes, every step passed, against the same installation",
+    "the_installation": "the validation script of the target passes: 967 files in the manifest, health, ready, login and signup answer 200, both containers healthy, the application bound to loopback and the database not exposed",
+    "the_cleanup": "the disposable clinic of the walkthrough was removed — 154 rows deleted across 52 tables, nothing left over. The demonstration clinic kept its 38 rows, its two patients and its ten chart entries. The SSH tunnel was closed and the secret used to sign the portal session was never printed.",
+    "note": "The walk against the host ran in read-only mode: no record was created and no setting was touched."
+  },
   "defects_found_and_closed": {
     "the_date_filters_of_the_payments": "The two date filters of Payments started on the value 'all', which is not a date. The browser rejected the value of the date fields and wrote in the console that it did not conform to the required format, and the filter sent 'all' to the API as a date. The filters now start empty, which means no filter, and carry the name of the field for whoever cannot see it.",
     "two_missing_strings": "The link back to the inventory of the categories and of the purchase orders asked for a string that was not in any of the four catalogues, so the browser console carried a MISSING_MESSAGE on both pages. The string was added to the four catalogues, without reordering a single key.",
     "the_patient_record_and_the_security_page": "Without an AI provider — the default of a self-hosted installation — the panel of the patient summary and the panel of the audit analysis called an endpoint that can only answer 503, and the browser wrote the failure in the console on every visit. The panels now ask first whether a provider is configured, and are not there when there is none. The detection of duplicate patients, which reads the database before it asks the model, now scores the candidates itself when there is no provider, so the feature keeps working in a default installation.",
     "the_time_zone_of_the_clinic": "The clinic's time zone was stored and used for the calendar, but the interface formatted the times with the regional zone of the language — a clinic in São Paulo with the interface in English saw its appointments in the zone of India. The time zone of the clinic now travels with the language on every request and reaches every formatter.",
-    "the_country_of_the_clinic": "The country of the clinic was stored, but the forms of the patient, of the staff member and of the laboratory supplier took the country from the language, so the list of regions did not follow the clinic. The country of the clinic now reaches those forms."
+    "the_country_of_the_clinic": "The country of the clinic was stored, but the forms of the patient, of the staff member and of the laboratory supplier took the country from the language, so the list of regions did not follow the clinic. The country of the clinic now reaches those forms.",
+    "the_four_pages_that_broke_on_the_host": "The API kept whatever the client sent and the interface broke on what the API had accepted. The waitlist and the pre-authorisation now refuse a field that is not a list, the membership plans refuse benefits that are not a list of descriptions, and the automations always keep the parameters of the trigger and of the action. The pages also stand on their own with what the database already holds. The records with the wrong shape came from our own verification walkthrough, which was sending JSON text where a list was due — it was corrected, and the application was not bent to accept it.",
+    "the_walk_itself": "Two things the walk reported as if they were defects of the interface were not. The payment link answers 404 for a token that does not exist in that installation — the token belongs to the seed — and a request still in flight when the walk moves on is aborted by the browser. The walk now waits for what is still running, reports what it gave up waiting for as pending, and keeps its own aborts to itself."
   },
   "the_scripts_left_behind": {
     "the_walk": "docs/operations/desktop-inspiron7472/frontend-sweep.mjs",
     "the_settings": "docs/operations/desktop-inspiron7472/frontend-settings.mjs",
     "the_chart_and_the_registration": "docs/operations/desktop-inspiron7472/frontend-dental-and-patients.mjs",
-    "note": "They read the routes from the code, create what the seed does not create, and put the settings back at the end. They are meant to be run again after a change that touches the interface."
+    "note": "They read the routes from the code, create what the seed does not create, and put the settings back at the end. They are meant to be run again after a change that touches the interface. The walk has a read-only mode, for an installation whose data must not change."
   },
   "verifications": {
-    "unit_and_integration": "4927 tests in 250 files, all passing",
+    "unit_and_integration": "4937 tests in 251 files, all passing",
     "type_check": "clean",
     "lint": "0 errors, 211 warnings (the same as before)",
     "format": "clean",
