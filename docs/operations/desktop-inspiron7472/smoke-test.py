@@ -27,10 +27,14 @@ the Origin of the request and rejects a mismatch with 403.
 """
 import http.cookiejar
 import json
+import os
 import subprocess
 import sys
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cleanup  # the removal of everything the test creates
 
 BASE = "http://localhost:3100"
 STAMP = "SMOKE-TEST"
@@ -93,22 +97,6 @@ def counts():
         value = mysql(f"SELECT COUNT(*) FROM {table};")
         result[table] = value.splitlines()[-1].strip() if value else "?"
     return result
-
-
-def cleanup(hospital_id, user_id):
-    """Removes every row the test created, children before parents."""
-    for column, value in [("hospitalId", hospital_id), ("userId", user_id)]:
-        tables = mysql(
-            "SELECT DISTINCT TABLE_NAME FROM information_schema.COLUMNS "
-            f"WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = '{column}' "
-            f"AND TABLE_NAME NOT IN ('Hospital', 'User');"
-        )
-        for table in [t for t in tables.splitlines() if t.strip()]:
-            mysql(f"DELETE FROM `{table}` WHERE `{column}` = '{value}';")
-
-    mysql(f"DELETE FROM `BaVerification` WHERE identifier = '{EMAIL}';")
-    mysql(f"DELETE FROM `Hospital` WHERE id = '{hospital_id}';")
-    mysql(f"DELETE FROM `User` WHERE id = '{user_id}';")
 
 
 results = []
@@ -230,9 +218,12 @@ try:
 
 finally:
     print()
-    if hospital_id and user_id:
-        cleanup(hospital_id, user_id)
-        print(f"limpeza: clínica {hospital_id} e utilizador {user_id} removidos")
+    if hospital_id:
+        removed = cleanup.remove_clinic(hospital_id, email=EMAIL)
+        print(
+            f"limpeza: clínica {hospital_id} removida "
+            f"({sum(removed.values())} linhas em {len(removed)} tabelas)"
+        )
     after = counts()
     print("contagens depois:", after)
     same = all(before[table] == after[table] for table in before)

@@ -133,6 +133,38 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // The name of the medicine is written on the prescription line, so a
+    // client that names the medicine by its id alone is answered with the
+    // name of that medicine. Without this the line reaches the database
+    // without a name and the whole prescription fails with a 500.
+    const medicationIds = medications
+      .map((m: any) => m.medicationId)
+      .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)
+    const catalogue = medicationIds.length
+      ? await prisma.medication.findMany({
+          where: { id: { in: medicationIds }, hospitalId },
+          select: { id: true, name: true, strength: true, form: true },
+        })
+      : []
+    const names = new Map(
+      catalogue.map((medication) => [
+        medication.id,
+        [medication.name, medication.strength, medication.form].filter(Boolean).join(' '),
+      ])
+    )
+
+    // A line without a name cannot be written: the name is what the
+    // patient reads on the prescription.
+    const nameless = medications.find(
+      (m: any) => !m.medicationName && !(m.medicationId && names.get(m.medicationId))
+    )
+    if (nameless) {
+      return NextResponse.json(
+        { error: await translateError('Every medication needs a name') },
+        { status: 400 }
+      )
+    }
+
     const prescription = await prisma.prescription.create({
       data: {
         hospitalId,
@@ -145,7 +177,7 @@ export async function POST(request: NextRequest) {
         medications: {
           create: medications.map((m: any) => ({
             medicationId: m.medicationId || null,
-            medicationName: m.medicationName,
+            medicationName: m.medicationName || (m.medicationId ? names.get(m.medicationId) : null),
             dosage: m.dosage,
             frequency: m.frequency,
             duration: m.duration,

@@ -381,7 +381,6 @@
   "Missing required fields: sku, name, unit, purchasePrice": "Pflichtfelder fehlen: sku, name, unit, purchasePrice",
   "Missing required fields: staffId, date, status": "Pflichtfelder fehlen: staffId, date, status",
   "Missing required fields: staffId, leaveType, startDate, endDate": "Pflichtfelder fehlen: staffId, leaveType, startDate, endDate",
-  "Missing required fields: type, itemId, quantity, transactionDate": "Pflichtfelder fehlen: type, itemId, quantity, transactionDate",
   "Name and category are required": "Name und Kategorie sind erforderlich",
   "Name and type are required": "Name und Typ sind erforderlich",
   "Name, category, and base price are required": "Name, Kategorie und Grundpreis sind erforderlich",
@@ -586,5 +585,7 @@
   "The medical history is not valid": "Die Anamnese ist ungültig",
   "The clock times must be a date and a time": "Die Arbeitszeiten müssen ein Datum mit Uhrzeit sein",
   "Failed to get the communication preferences": "Die Kommunikationseinstellungen konnten nicht geladen werden",
-  "Failed to save the communication preferences": "Die Kommunikationseinstellungen konnten nicht gespeichert werden"
+  "Failed to save the communication preferences": "Die Kommunikationseinstellungen konnten nicht gespeichert werden",
+  "The transaction type is required. Valid types: {valid}": "Der Buchungstyp ist erforderlich. Gültige Typen: {valid}",
+  "Every medication needs a name": "Jedes Medikament braucht einen Namen"
 }

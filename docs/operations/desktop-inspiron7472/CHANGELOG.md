@@ -2,6 +2,62 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.11.0 — 2026-12-07
+
+Uma release: a cobertura funcional do produto, provada com um cadastro
+fictício de ponta a ponta, com as funcionalidades mortas fechadas.
+**Sem alteração de esquema e sem migração de dados.**
+
+- **3.6.5 — `92efbd6b2d11`** (`dentalmedic-local:source-92efbd6b2d11`,
+  manifesto de 933 ficheiros). A pergunta era se o sistema cobre todas as
+  funcionalidades. A resposta foi registada com um percurso que regista uma
+  clínica fictícia, entra, completa o onboarding e percorre todos os
+  módulos — e com uma leitura de cada modelo do esquema à procura de quem o
+  escreve.
+- **O histórico médico não tinha por onde entrar.** O registo guarda as
+  alergias, as condições e os medicamentos que mudam a forma de tratar um
+  paciente; a página do paciente, a da consulta e a da sala de vídeo mostram
+  -no, e a análise de risco recusa-se a trabalhar sem ele. A única rota que o
+  escrevia passava o valor ao banco de dados tal como vinha, por isso um
+  formulário com uma caixa de texto falhava a criação do paciente com um
+  **500**, e depois de criado não havia forma de corrigir os factos. Passou
+  a ser validado e escrito como registo próprio, na criação e em cada
+  actualização, e a página do paciente ganhou o formulário.
+- **O consentimento do paciente não podia ser registado.** Cinco serviços
+  leem as preferências de comunicação antes de enviar seja o que for (quem
+  está no registo DND não é messagedo, quem desligou um canal não é
+  messagedo nesse canal), e nada as escrevia: a clínica não tinha como
+  registar uma autorização nem uma recusa. Passaram a ter endpoint e painel.
+- **Um corpo que não cabe no esquema respondia 500.** Catorze rotas
+  respondiam _server error_ a um erro de validação, o que esconde a causa e
+  convida a repetir um pedido que nunca pode ser bem-sucedido. Respondem
+  **400**, com o detalhe do que está errado.
+- **As horas da assiduidade não eram verificadas.** "09:00" sozinho não é uma
+  data, e a escrita falhava no fundo da camada do banco de dados com um 500
+  que não dizia nada. Agora é recusada com 400.
+- **Uma mensagem para muita gente não deixava rasto.** As campanhas da
+  análise de comunicações estavam sempre vazias, porque nada registava que a
+  mensagem tinha saído. O envio em massa regista a campanha antes de enviar e
+  fecha-a no fim.
+- **O percurso ficou como ferramenta de operação**
+  (`functional-walkthrough.py`): descobre as rotas e as páginas na árvore de
+  código, por isso uma rota nova fica coberta na próxima vez que corre.
+- **Registado, não corrigido:** as encomendas de compra (`PurchaseOrder`) e as
+  categorias de stock (`InventoryCategory`) são lidas pela aplicação e nunca
+  são escritas por nada: a página do fornecedor mostra sempre um histórico
+  de compras vazio e não há forma de gerir categorias. São funcionalidades
+  por fazer, não defeitos, e ficam para uma release própria.
+- O **portal do paciente** continua a precisar de um gateway de SMS para
+  autenticar: sem ele, o envio do código responde 502. Não é defeito do
+  código, é configuração.
+- Snapshot verificado antes da operação
+  (`snapshot.bak.20261207-000817`, `SHA256SUMS` OK); reversão da release em
+  `~/.config/dentalmedic/release-backup.bak.<hora>`.
+- Evidência saneada da operação:
+  [2026-12-07-functional-coverage-deploy.json](evidence/2026-12-07-functional-coverage-deploy.json).
+- As evidências e os históricos das versões anteriores permanecem sem
+  alterações.
+
 ## 1.10.0 — 2026-12-06
 
 Duas releases: todas as rotas API auditadas por autenticação e isolamento

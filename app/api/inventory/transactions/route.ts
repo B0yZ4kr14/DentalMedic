@@ -146,11 +146,15 @@ export async function POST(request: NextRequest) {
     const type = parseType(body.type)
 
     if (!type || !itemId || !quantity || !transactionDate) {
+      // The message says what is wrong: a type that is not one of the
+      // known ones is as wrong as a missing one, and the caller needs to
+      // know the names to use.
+      const message = !type
+        ? 'The transaction type is required. Valid types: {valid}'
+        : 'Missing required fields: itemId, quantity, transactionDate'
       return NextResponse.json(
         {
-          error: await translateError(
-            'Missing required fields: type, itemId, quantity, transactionDate'
-          ),
+          error: await translateError(message, { valid: TRANSACTION_TYPES.join(', ') }),
         },
         { status: 400 }
       )
