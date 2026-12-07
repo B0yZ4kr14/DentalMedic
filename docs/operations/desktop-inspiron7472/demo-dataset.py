@@ -51,6 +51,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -416,8 +417,10 @@ CLINIC = {
 
 # The password the demo staff members get. It follows the policy the script
 # sets for the clinic: ten characters, with a capital, a small letter, a
-# number and a symbol.
+# number and a symbol. The clinic administrator sets it; the person changes
+# it at their first sign-in, which is what the second password is for.
 DEMO_PASSWORD = "Demo@2026a"
+DEMO_PASSWORD_NEW = "Demo@2026b"
 
 WORKING_HOURS = {
     "monday": {"open": "08:00", "close": "19:00", "closed": False},
@@ -560,13 +563,25 @@ class Client:
         except json.JSONDecodeError:
             return status, {"error": text[:300]}
 
-    def login(self, email, password):
-        status, data = self.json(
-            "POST", "/api/auth/sign-in/email", {"email": email, "password": password}
-        )
-        if status != 200:
+    def login(self, email, password, attempts=3):
+        """Signs in, waiting when the installation asks the caller to slow down.
+
+        The sign-in is limited to a few tries a minute, so a script that has
+        just run a few times can be told to come back later. That is not a
+        failure of the installation: the answer is waited for.
+        """
+        for attempt in range(attempts):
+            status, data = self.json(
+                "POST", "/api/auth/sign-in/email", {"email": email, "password": password}
+            )
+            if status == 200:
+                return True
+            if status == 429 and attempt + 1 < attempts:
+                print("o acesso está limitado a cinco tentativas por minuto; a esperar")
+                time.sleep(65)
+                continue
             raise Failure(f"login falhou: HTTP {status} {json.dumps(data)[:200]}")
-        return True
+        raise Failure("login falhou: o acesso continuou limitado")
 
 
 def extract_id(data):
@@ -698,9 +713,31 @@ class Dataset:
             if not key.startswith("doctor:"):
                 continue
             client = Client(self.client.base)
-            if client.login(email, DEMO_PASSWORD):
-                self.doctor_client = client
-                return client
+            if not client.login(email, DEMO_PASSWORD):
+                continue
+            # The clinic administrator sets the password of a new member and
+            # the person changes it at their first sign-in. Until that
+            # happens the API refuses what the member does, so the change is
+            # done here — the same way the person would do it.
+            status, data = client.json(
+                "POST",
+                "/api/auth/change-password",
+                {
+                    "currentPassword": DEMO_PASSWORD,
+                    "newPassword": DEMO_PASSWORD_NEW,
+                    "revokeOtherSessions": True,
+                },
+            )
+            if status != 200:
+                self.notes.append(
+                    {
+                        "kind": "prescriptions",
+                        "detail": f"o médico não pôde mudar a palavra-passe: HTTP {status}",
+                    }
+                )
+                continue
+            self.doctor_client = client
+            return client
         return None
 
     def free_slot(self, doctor_id, date, hour, minute):
@@ -1460,8 +1497,13 @@ def module_inventory(ds):
                 "RETURNED",
                 "CONSUMPTION",
             ):
-                quantity = max(1, min(quantity, available))
-                available -= quantity
+                if available <= 0:
+                    # Nothing left to take out: the entry comes in instead.
+                    kind = "PURCHASE"
+                    available += quantity
+                else:
+                    quantity = max(1, min(quantity, available))
+                    available -= quantity
             else:
                 available += quantity
             ds.post(
@@ -1802,8 +1844,14 @@ def module_hr(ds):
         ]
         ds.put("shifts", f"/api/staff/{staff_id}/shifts", {"shifts": shifts})
 
+        # The leave of a person cannot overlap itself.
+        taken = []
         for _ in range(ds.rng.randint(0, 2)):
             start = -ds.rng.randint(1, 60)
+            end = start + ds.rng.randint(1, 3)
+            if any(not (end < a or start > b) for a, b in taken):
+                continue
+            taken.append((start, end))
             ds.post(
                 "leaves",
                 "/api/staff/leaves",
@@ -1813,7 +1861,7 @@ def module_hr(ds):
                         ["CASUAL", "SICK", "EARNED", "MATERNITY", "PATERNITY"]
                     ),
                     "startDate": iso_date(start),
-                    "endDate": iso_date(start + ds.rng.randint(1, 3)),
+                    "endDate": iso_date(end),
                     "reason": "Licença de demonstração.",
                 },
             )

@@ -33,6 +33,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -414,7 +415,7 @@ ORPHAN_QUERIES = [
     ("consultas sem paciente", "SELECT COUNT(*) FROM Appointment a LEFT JOIN Patient p ON p.id = a.patientId WHERE a.patientId IS NOT NULL AND p.id IS NULL;"),
     ("consultas sem médico", "SELECT COUNT(*) FROM Appointment a LEFT JOIN Staff s ON s.id = a.doctorId WHERE a.doctorId IS NOT NULL AND s.id IS NULL;"),
     ("odontograma sem paciente", "SELECT COUNT(*) FROM DentalChartEntry d LEFT JOIN Patient p ON p.id = d.patientId WHERE d.patientId IS NOT NULL AND p.id IS NULL;"),
-    ("tratamentos sem procedimento", "SELECT COUNT(*) FROM Treatment t LEFT JOIN Procedure p ON p.id = t.procedureId WHERE t.procedureId IS NOT NULL AND p.id IS NULL;"),
+    ("tratamentos sem procedimento", "SELECT COUNT(*) FROM Treatment t LEFT JOIN `Procedure` p ON p.id = t.procedureId WHERE t.procedureId IS NOT NULL AND p.id IS NULL;"),
     ("faturas sem paciente", "SELECT COUNT(*) FROM Invoice i LEFT JOIN Patient p ON p.id = i.patientId WHERE i.patientId IS NOT NULL AND p.id IS NULL;"),
     ("pagamentos sem fatura", "SELECT COUNT(*) FROM Payment y LEFT JOIN Invoice i ON i.id = y.invoiceId WHERE y.invoiceId IS NOT NULL AND i.id IS NULL;"),
     ("itens de fatura sem fatura", "SELECT COUNT(*) FROM InvoiceItem it LEFT JOIN Invoice i ON i.id = it.invoiceId WHERE it.invoiceId IS NOT NULL AND i.id IS NULL;"),
@@ -557,9 +558,9 @@ def check_flows(report, args, client):
             report.ok(group, "criar um paciente", patient_id)
 
         doctors = client.json("GET", "/api/staff/doctors")[1]
-        doctor_list = doctors.get("data") or doctors.get("doctors") or []
+        doctor_list = doctors.get("doctors") or doctors.get("data") or []
         if isinstance(doctor_list, dict):
-            doctor_list = doctor_list.get("doctors") or []
+            doctor_list = doctor_list.get("doctors") or doctor_list.get("items") or []
         doctor_id = doctor_list[0].get("id") if doctor_list else None
         if not doctor_id:
             report.warn(group, "criar uma consulta", "a clínica não tem médicos")
@@ -584,8 +585,12 @@ def check_flows(report, args, client):
                 created["appointment"] = appointment_id
                 report.ok(group, "criar uma consulta", appointment_id)
 
-        procedures = client.json("GET", "/api/procedures")[1]
-        procedure_list = procedures if isinstance(procedures, list) else (procedures.get("data") or [])
+        procedures = client.json("GET", "/api/procedures?all=true")[1]
+        procedure_list = (
+            procedures
+            if isinstance(procedures, list)
+            else (procedures.get("procedures") or procedures.get("data") or [])
+        )
         procedure_id = procedure_list[0].get("id") if procedure_list else None
         if not procedure_id or not doctor_id:
             report.warn(group, "criar um tratamento", "sem procedimentos ou médicos")
@@ -678,7 +683,7 @@ def check_flows(report, args, client):
             report.info(group, "a verificação não deixou registos", "o que criou foi removido")
 
     # The portal of the patient.
-    status, _ = http_get(args.base + "/portal/login")
+    status, _body, _headers = http_get(args.base + "/portal/login")
     if status == 200:
         report.ok(group, "o portal do paciente abre", "HTTP 200")
     else:
@@ -798,11 +803,20 @@ class Client:
         except json.JSONDecodeError:
             return status, {"error": text[:300]}
 
-    def login(self, email, password):
-        status, data = self.json(
-            "POST", "/api/auth/sign-in/email", {"email": email, "password": password}
-        )
-        return status == 200, data
+    def login(self, email, password, attempts=3):
+        """Signs in, waiting when the installation asks the caller to slow down."""
+        for attempt in range(attempts):
+            status, data = self.json(
+                "POST", "/api/auth/sign-in/email", {"email": email, "password": password}
+            )
+            if status == 200:
+                return True, data
+            if status == 429 and attempt + 1 < attempts:
+                print("o acesso está limitado a cinco tentativas por minuto; a esperar")
+                time.sleep(65)
+                continue
+            return False, data
+        return False, {"error": "o acesso continuou limitado"}
 
 
 def extract_id(data):
@@ -860,6 +874,23 @@ def container_env(container):
             key, _, value = line.partition("=")
             env[key] = value
     return env
+
+
+def mysql(query, container="dentalmedic-mysql-1"):
+    """Runs a statement against the MySQL container of the installation."""
+    script = (
+        'export MYSQL_PWD="$MYSQL_PASSWORD"; '
+        'mysql --user="$MYSQL_USER" --default-character-set=utf8mb4 -N --batch --raw '
+        '-e "$Q" "$MYSQL_DATABASE"'
+    )
+    out = subprocess.run(
+        ["docker", "exec", "-e", f"Q={query}", container, "sh", "-c", script],
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip() or "a consulta ao MySQL falhou")
+    return out.stdout.strip()
 
 
 def mysql_value(query, container="dentalmedic-mysql-1"):
