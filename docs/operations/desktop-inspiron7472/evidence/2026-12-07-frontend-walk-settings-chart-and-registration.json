@@ -3,8 +3,8 @@
   "release": {
     "version": "3.7.2",
     "tag": "v3.7.2",
-    "commit": "PENDING",
-    "image": "dentalmedic-local:source-PENDING"
+    "commit": "9c6f6b37cffbfb98dc23a460a0654a006960f416",
+    "image": "dentalmedic-local:source-9c6f6b37cffb"
   },
   "schema_change": false,
   "data_migration": false,
@@ -62,6 +62,8 @@
     "type_check": "clean",
     "lint": "0 errors, 211 warnings (the same as before)",
     "format": "clean",
-    "production_build": "clean"
+    "production_build": "clean",
+    "end_to_end": "477 passed, 3 skipped, 0 failed (chromium)",
+    "local_ci": "every step of docs/operations/desktop-inspiron7472/ci-local.sh passed"
   }
 }
