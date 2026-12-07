@@ -34,6 +34,12 @@ esquema (uma migração) e sem migração de dados.**
   a implementação tem de filtrar pela clínica: uma leitura sem filtro deixaria
   uma clínica consumir a indicação de outra. É uma lacuna da funcionalidade, não
   um risco activo, e fica para uma release própria.
+- **A 3.6.8 está implantada e a prova passou inteira:** migração aplicada pelo
+  serviço de migração (a unicidade global do token desapareceu e o par
+  (clínica, token) passou a ser único), `validate.py` PASS com 942 ficheiros no
+  manifesto, e o percurso funcional verde — 90 de 90 rotas, 116 de 116 páginas,
+  a cadeia de negócio completa, e a clínica fictícia removida com as contagens
+  exactamente no estado anterior.
 - Evidência saneada da auditoria:
   [2026-12-07-tenant-isolation-audit.json](evidence/2026-12-07-tenant-isolation-audit.json).
 
