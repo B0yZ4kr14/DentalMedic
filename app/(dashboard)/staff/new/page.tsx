@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useTranslations, useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useClinicFormatters } from '@/components/i18n/clinic-locale-provider'
+import { useClinicFormatters, useClinicLocale } from '@/components/i18n/clinic-locale-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,7 +20,6 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react'
 import { RegionField } from '@/components/geo/region-field'
-import { getLocaleDefaults } from '@/lib/i18n/config'
 import { useToast } from '@/hooks/use-toast'
 import { PasswordRules } from '@/components/auth/password-rules'
 import { usePasswordPolicy } from '@/hooks/use-password-policy'
@@ -32,7 +31,7 @@ export default function NewStaffPage() {
   // The clinic's password rules (Settings → Security).
   const { policy } = usePasswordPolicy()
   const { currencySymbol } = useClinicFormatters()
-  const clinicCountry = getLocaleDefaults(useLocale()).country
+  const { country: clinicCountry } = useClinicLocale()
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)

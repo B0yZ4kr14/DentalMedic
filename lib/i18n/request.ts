@@ -26,27 +26,56 @@ import { defaultLocale, getLocaleDefaults, resolveLocaleCascade, type Locale } f
  */
 
 /**
- * Staff locale, or `null` when there is no staff session.
+ * The clinic's own context for a request: the locale to render in and the
+ * time zone to render times in.
+ *
+ * The time zone comes from `Hospital.timezone`, not from the locale's regional
+ * default: a clinic that sets America/Sao_Paulo shows its appointments in São
+ * Paulo time even while the interface is in English.
+ */
+interface RequestContext {
+  locale: Locale
+  /** The clinic's IANA time zone, or null when the request has no clinic. */
+  timezone: string | null
+}
+
+/** A stored time zone that Intl cannot use must never reach a formatter. */
+function usableTimeZone(timezone: string | null | undefined): string | null {
+  if (!timezone) return null
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone })
+    return timezone
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Staff locale and clinic time zone, or `null` when there is no staff session.
  *
  * One query, not two. This runs on every server-rendered request, so the
- * clinic's locale is joined rather than fetched separately.
+ * clinic's locale and time zone are joined rather than fetched separately.
  */
-async function resolveStaffLocale(): Promise<Locale | null> {
+async function resolveStaffContext(): Promise<RequestContext | null> {
   const session = await getServerSession()
   const userId = session?.user?.id
   if (!userId) return null
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { locale: true, hospital: { select: { locale: true } } },
+    select: { locale: true, hospital: { select: { locale: true, timezone: true } } },
   })
   if (!user) return null
 
-  return resolveLocaleCascade(user.locale, user.hospital?.locale)
+  return {
+    locale: resolveLocaleCascade(user.locale, user.hospital?.locale),
+    timezone: usableTimeZone(user.hospital?.timezone),
+  }
 }
 
 /**
- * Patient locale, or `null` when there is no patient session.
+ * Patient locale and clinic time zone, or `null` when there is no patient
+ * session.
  *
  * The portal needs its own path: `auth()` is staff-only, and patients
  * authenticate through the OTP cookie in `lib/patient-auth.ts`. The extra
@@ -54,17 +83,39 @@ async function resolveStaffLocale(): Promise<Locale | null> {
  * reuse the token verification and the is-still-active check rather than
  * duplicating them here.
  */
-async function resolvePatientLocale(): Promise<Locale | null> {
+async function resolvePatientContext(): Promise<RequestContext | null> {
   const authenticated = await getAuthenticatedPatient()
   if (!authenticated) return null
 
   const patient = await prisma.patient.findUnique({
     where: { id: authenticated.id },
-    select: { locale: true, hospital: { select: { locale: true } } },
+    select: { locale: true, hospital: { select: { locale: true, timezone: true } } },
   })
   if (!patient) return null
 
-  return resolveLocaleCascade(patient.locale, patient.hospital?.locale)
+  return {
+    locale: resolveLocaleCascade(patient.locale, patient.hospital?.locale),
+    timezone: usableTimeZone(patient.hospital?.timezone),
+  }
+}
+
+/**
+ * The clinic's context for the current request, whoever is making it.
+ *
+ * Staff first, then patient — a browser can hold both cookies at once (a
+ * receptionist checking the portal), and the staff session is the more
+ * specific context in that case. Anonymous requests get no clinic, and so no
+ * time zone: the caller falls back to the locale's regional default.
+ */
+async function getRequestContext(): Promise<RequestContext | null> {
+  try {
+    const staff = await resolveStaffContext()
+    if (staff) return staff
+
+    return await resolvePatientContext()
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -78,17 +129,18 @@ async function resolvePatientLocale(): Promise<Locale | null> {
  * does not drag next-auth into a page that has no session to read.
  */
 export async function getLocaleForRequest(): Promise<Locale> {
-  try {
-    const staff = await resolveStaffLocale()
-    if (staff) return staff
+  const context = await getRequestContext()
+  return context?.locale ?? defaultLocale
+}
 
-    const patient = await resolvePatientLocale()
-    if (patient) return patient
-
-    return defaultLocale
-  } catch {
-    return defaultLocale
-  }
+/**
+ * The clinic's time zone for the current request, or `null` when the request
+ * has no clinic (an anonymous visitor). The interface falls back to the
+ * locale's regional zone in that case.
+ */
+export async function getTimezoneForRequest(): Promise<string | null> {
+  const context = await getRequestContext()
+  return context?.timezone ?? null
 }
 
 /**
@@ -127,7 +179,7 @@ export async function getLocaleForApiRequest(): Promise<Locale> {
  */
 export async function getLocaleForPatientRequest(): Promise<Locale> {
   try {
-    return (await resolvePatientLocale()) ?? defaultLocale
+    return (await resolvePatientContext())?.locale ?? defaultLocale
   } catch {
     return defaultLocale
   }
@@ -138,8 +190,11 @@ async function loadMessages(locale: Locale) {
 }
 
 export default getRequestConfig(async () => {
-  const locale = await getLocaleForRequest()
-  const { timezone } = getLocaleDefaults(locale)
+  const context = await getRequestContext()
+  const locale = context?.locale ?? defaultLocale
+  // The clinic's time zone wins over the locale's regional default, so the
+  // times the interface shows are the clinic's own wall-clock times.
+  const timezone = context?.timezone ?? getLocaleDefaults(locale).timezone
 
   return {
     locale,
