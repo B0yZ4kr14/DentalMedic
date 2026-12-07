@@ -2,6 +2,33 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.33.0 — 2026-12-07
+
+A release 3.7.11 — a que torna os registos perdidos reparáveis por comando —
+foi implantada no host. Sem alteração de esquema e sem migração de dados.
+
+- **O comando de reposição está no alvo**, ao lado do inventário, no mesmo
+  sítio do resto da documentação operacional.
+- **O fluxo completo correu nesta implantação:** inventário da base viva antes
+  e depois, inventário do snapshot lido do dump com `--missing-from`, e
+  comparação na estação de suporte com as etiquetas do snapshot. Com a base
+  intacta, a secção de reposição veio **vazia** — 0 registos a repor — e as
+  86 tabelas foram todas comparadas.
+- **Os dados não se mexeram:** 86 tabelas e 1818 registos antes, 86 tabelas e
+  1818 registos depois, diferença zero, com os 1818 identificadores
+  comparados um a um. A clínica continua a ser a E. Smith Odontologia, com os
+  32 pacientes fictícios, os 36 procedimentos de exemplo, as 64 consultas,
+  as 145 entradas de odontograma, os **8 feriados** e as 35 faturas; as 13
+  migrações não mudaram.
+- **O snapshot primeiro e a implantação depois**, em comandos separados, com o
+  snapshot verificado nos cinco ficheiros. O manifesto confirma 978 ficheiros
+  em `694058a0a98b`, com a imagem `dentalmedic-local:source-694058a0a98b`;
+  a imagem da 3.7.10 ficou em disco para reversão.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência saneada:
+  [2026-12-07-release-3711-deploy.json](evidence/2026-12-07-release-3711-deploy.json).
+
 ## 1.32.0 — 2026-12-07
 
 O snapshot dizia **o que** os registos perdidos eram; agora diz **como se
