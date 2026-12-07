@@ -308,7 +308,10 @@ describe('POST /api/memberships/plans', () => {
         name: 'Gold',
         price: 1999,
         duration: 12,
-        benefits: ['10% discount', 'Priority'],
+        benefits: [
+          { description: '10% discount', discountPercent: 10 },
+          { description: 'Priority' },
+        ],
       })
     )
     expect(res.status).toBe(201)

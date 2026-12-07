@@ -490,7 +490,7 @@ def main():
             {
                 "patientId": ids.get("patient2"),
                 "doctorId": ids.get("doctor"),
-                "preferredDays": '["monday"]',
+                "preferredDays": ["monday"],
                 "preferredTime": "MORNING",
                 "notes": "Teste",
             },
@@ -1004,7 +1004,7 @@ def main():
                 "name": "Laboratório de Teste",
                 "phone": "9100000077",
                 "email": "lab@example.invalid",
-                "specializations": '["Crowns"]',
+                "specializations": "Crowns, Implants",
             },
             "labVendor",
         )
@@ -1151,7 +1151,7 @@ def main():
                 "description": "Plano de teste",
                 "price": 999,
                 "duration": 12,
-                "benefits": '["Limpeza grátis"]',
+                "benefits": [{"description": "Limpeza grátis", "discountPercent": 10}],
             },
             "membershipPlan",
         )
@@ -1277,8 +1277,8 @@ def main():
             "/api/communications/automations",
             {
                 "name": "Automação de teste",
-                "trigger": {"type": "POST_APPOINTMENT"},
-                "action": {"type": "SEND_SMS"},
+                "trigger": {"type": "POST_APPOINTMENT", "params": {"days": 7}},
+                "action": {"type": "SEND_SMS", "params": {}},
                 "isActive": False,
             },
         )

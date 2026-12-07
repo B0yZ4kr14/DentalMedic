@@ -203,13 +203,31 @@ describe('Appointments Today & Waitlist API', () => {
           {},
           {
             patientId: 'p1',
-            preferredDays: 'Mon,Wed',
+            preferredDays: ['Mon', 'Wed'],
             preferredTime: 'morning',
             notes: 'Urgent',
           }
         )
       )
       expect(res.status).toBe(201)
+    })
+
+    // The interface maps over the preferred days, so a JSON text instead of a
+    // list is refused rather than stored.
+    it('returns 400 when the preferred days are not a list', async () => {
+      ;(prisma.patient.findFirst as any).mockResolvedValue({ id: 'p1' })
+
+      const res = await waitlistModule.POST(
+        makeWaitlistRequest(
+          'POST',
+          {},
+          {
+            patientId: 'p1',
+            preferredDays: '["Mon","Wed"]',
+          }
+        )
+      )
+      expect(res.status).toBe(400)
     })
 
     it('returns 400 when patientId missing', async () => {

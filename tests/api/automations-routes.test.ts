@@ -161,6 +161,27 @@ describe('POST /api/communications/automations', () => {
     expect(body.automation.isActive).toBe(true)
   })
 
+  // The interface reads trigger.params and action.params, so they are always
+  // there in what is stored, even when the rule has nothing to configure.
+  it('stores the params of the trigger and the action even when they are absent', async () => {
+    mockAuth()
+    const create = vi.mocked(prisma.marketingAutomation.create)
+    create.mockResolvedValue({ id: 'ma1' } as any)
+
+    const res = await automationsPOST(
+      makeReq('/api/communications/automations', 'POST', {
+        name: 'Regra sem parâmetros',
+        trigger: { type: 'POST_APPOINTMENT' },
+        action: { type: 'SEND_SMS' },
+      })
+    )
+
+    expect(res.status).toBe(201)
+    const data = create.mock.calls[0][0].data as any
+    expect(data.trigger).toEqual({ type: 'POST_APPOINTMENT', params: {} })
+    expect(data.action).toEqual({ type: 'SEND_SMS', params: {} })
+  })
+
   it('accepts all valid trigger types', async () => {
     const validTriggers = [
       'NO_VISIT',
