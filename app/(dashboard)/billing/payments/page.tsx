@@ -110,8 +110,11 @@ export default function PaymentsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [methodFilter, setMethodFilter] = useState('all')
-  const [dateFrom, setDateFrom] = useState('all')
-  const [dateTo, setDateTo] = useState('all')
+  // The date filters are date inputs, so their value must be a date. An empty
+  // string means "no filter"; the 'all' sentinel the other filters use is not
+  // a valid value for <input type="date"> and the browser rejects it.
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
 
   const fetchPayments = async () => {
     try {
@@ -292,12 +295,14 @@ export default function PaymentsPage() {
               </Select>
               <Input
                 type="date"
+                aria-label={tCommon('filters.fromDate')}
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 className="w-[140px]"
               />
               <Input
                 type="date"
+                aria-label={tCommon('filters.toDate')}
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 className="w-[140px]"
