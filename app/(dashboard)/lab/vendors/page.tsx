@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useTranslations, useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import { useClinicLocale } from '@/components/i18n/clinic-locale-provider'
 import { useConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -51,7 +52,6 @@ import {
   XCircle,
 } from 'lucide-react'
 import { RegionField } from '@/components/geo/region-field'
-import { getLocaleDefaults } from '@/lib/i18n/config'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -97,7 +97,7 @@ export default function LabVendorsPage() {
   const router = useRouter()
   const t = useTranslations('lab.vendors')
   const tStatus = useTranslations('lab.vendorStatus')
-  const clinicCountry = getLocaleDefaults(useLocale()).country
+  const { country: clinicCountry } = useClinicLocale()
   const { toast } = useToast()
   const { confirm, ConfirmDialogComponent } = useConfirmDialog()
   const [vendors, setVendors] = useState<LabVendor[]>([])

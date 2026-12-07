@@ -170,4 +170,22 @@ describe('createFormatters', () => {
     expect(createFormatters('fr-FR').locale).toBe('en-IN')
     expect(createFormatters(null).currency).toBe('INR')
   })
+
+  // The clinic's own time zone: a clinic in São Paulo shows its appointments
+  // in São Paulo time, whatever the server or the browser is set to.
+  it('binds the dates to the time zone of the clinic', () => {
+    const instant = new Date('2026-12-07T12:00:00Z')
+    const kolkata = createFormatters('en-IN', 'INR', 'Asia/Kolkata')
+    const saoPaulo = createFormatters('en-IN', 'INR', 'America/Sao_Paulo')
+
+    expect(kolkata.formatTime(instant)).toContain('05:30')
+    expect(saoPaulo.formatTime(instant)).toContain('09:00')
+  })
+
+  it('lets a caller override the time zone of the clinic', () => {
+    const fmt = createFormatters('en-IN', 'INR', 'Asia/Kolkata')
+    const instant = new Date('2026-12-07T12:00:00Z')
+
+    expect(fmt.formatTime(instant, { timeZone: 'UTC' })).toContain('12:00')
+  })
 })

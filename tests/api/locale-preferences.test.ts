@@ -26,7 +26,11 @@ import {
   GET as portalProfileGET,
   PATCH as portalProfilePATCH,
 } from '@/app/api/patient-portal/profile/route'
-import { getLocaleForRequest, getLocaleForPatientRequest } from '@/lib/i18n/request'
+import {
+  getLocaleForRequest,
+  getLocaleForPatientRequest,
+  getTimezoneForRequest,
+} from '@/lib/i18n/request'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { requirePatientAuth, getAuthenticatedPatient } from '@/lib/patient-auth'
 import { getServerSession } from '@/lib/auth'
@@ -323,8 +327,38 @@ describe('getLocaleForRequest', () => {
     expect(prisma.hospital.findUnique).not.toHaveBeenCalled()
     expect(prisma.user.findUnique).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      select: { locale: true, hospital: { select: { locale: true } } },
+      select: { locale: true, hospital: { select: { locale: true, timezone: true } } },
     })
+  })
+
+  // The clinic's time zone travels with the locale: the interface shows the
+  // times of the clinic, not of the server or of the browser.
+  it('reads the clinic time zone along with the locale', async () => {
+    getServerSession.mockResolvedValue({ user: STAFF })
+    prisma.user.findUnique.mockResolvedValue({
+      locale: null,
+      hospital: { locale: 'en-IN', timezone: 'America/Sao_Paulo' },
+    })
+
+    expect(await getTimezoneForRequest()).toBe('America/Sao_Paulo')
+  })
+
+  it('falls back to no time zone for an anonymous request', async () => {
+    getServerSession.mockResolvedValue(null)
+    getAuthenticatedPatient.mockResolvedValue(null)
+
+    expect(await getTimezoneForRequest()).toBeNull()
+  })
+
+  // A stored time zone that Intl cannot use must not reach a formatter.
+  it('ignores a time zone Intl does not know', async () => {
+    getServerSession.mockResolvedValue({ user: STAFF })
+    prisma.user.findUnique.mockResolvedValue({
+      locale: null,
+      hospital: { locale: 'en-IN', timezone: 'Not/AZone' },
+    })
+
+    expect(await getTimezoneForRequest()).toBeNull()
   })
 
   it('falls back to the patient session when there is no staff session', async () => {

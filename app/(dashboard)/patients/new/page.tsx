@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { useTranslations, useLocale } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import { useClinicLocale } from '@/components/i18n/clinic-locale-provider'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -19,7 +20,6 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { ArrowLeft, Loader2, Save } from 'lucide-react'
 import { RegionField } from '@/components/geo/region-field'
-import { getLocaleDefaults } from '@/lib/i18n/config'
 import { DuplicateDetector } from '@/components/ai/duplicate-detector'
 
 const BLOOD_GROUPS = [
@@ -39,7 +39,7 @@ export default function NewPatientPage() {
   const t = useTranslations('patients.new')
   const tGender = useTranslations('patients.gender')
   const tCommon = useTranslations('common')
-  const clinicCountry = getLocaleDefaults(useLocale()).country
+  const { country: clinicCountry } = useClinicLocale()
   const [submitting, setSubmitting] = useState(false)
 
   const [form, setForm] = useState({
