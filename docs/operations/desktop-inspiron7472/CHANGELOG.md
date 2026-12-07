@@ -2,6 +2,44 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.19.0 — 2026-12-07
+
+A varredura das páginas foi corrida também **contra a instalação no host**,
+não só contra a aplicação local, e aí apareceram **quatro páginas que
+rebentam** — com dados criados pela API, que a clínica semeada não tem. As
+quatro estão fechadas, e o que as rebentava está fechado na origem: a API
+aceitava o que lhe mandassem, e a interface partia com o que a API tinha
+aceitado. Sem alteração de esquema e sem migração de dados.
+
+- **A lista de espera rebentava com os dias preferidos.** São uma lista, e a
+  interface percorre essa lista. A API guardava o que lhe mandassem — um texto
+  JSON, por exemplo — e a página deixava de funcionar a meio da tabela. A API
+  passa a recusar o que não é uma lista de dias, e a página aguenta o que
+  ficou na base de antes.
+- **As automações rebentavam sem os parâmetros.** Um gatilho e uma acção são
+  `{type, params}`, e a interface lê `params`. A API guardava o gatilho sem
+  `params` quando o cliente não mandava, e a página partia a abrir o diálogo.
+  A API guarda sempre os parâmetros — vazios quando não há nada a
+  configurar — e a página deixa de os exigir.
+- **Os planos de membro rebentavam com os benefícios.** São uma lista de
+  `{description}`, e a interface percorre essa lista. A API passa a recusar o
+  que não é essa forma, e a página aguenta o que ficou na base de antes.
+- **Os fornecedores de laboratório rebentavam com a avaliação nula.** A
+  avaliação é uma coluna que pode ser nula, e a página chamava `toFixed()`
+  diretamente. Passa a tratar a ausência como zero, tanto na avaliação
+  média como na de cada fornecedor.
+- **A origem dos dados maus era o nosso próprio percurso de verificação**,
+  que mandava texto JSON onde a lista era devida. Corrigido: o percurso
+  manda a lista, os benefícios com a sua descrição, e a especialização do
+  fornecedor como texto separado por vírgulas, como a coluna é.
+- **As mesmas protecções noutros campos da mesma família**: os procedimentos
+  de uma pré-autorização passam a ser recusados se não forem uma lista.
+- **A varredura aceita agora um modo `--read-only`**, que não cria registos
+  nem toca em nenhuma configuração — para se poder correr contra uma
+  instalação cujos dados não devem mudar.
+- Evidência saneada:
+  [2026-12-07-frontend-walk-settings-chart-and-registration.json](evidence/2026-12-07-frontend-walk-settings-chart-and-registration.json).
+
 ## 1.18.0 — 2026-12-07
 
 A interface inteira foi percorrida, página a página, num browser contra a build
