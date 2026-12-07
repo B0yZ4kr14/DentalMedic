@@ -2,6 +2,26 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.12.0 — 2026-12-07
+
+O procedimento de implantação passa a estar no repositório. **Sem alteração de
+esquema, sem migração de dados e sem alteração do produto.**
+
+- **O procedimento de implantação vivia só em `/tmp`.** Cada release montava os
+  seus próprios scripts, e o procedimento — sincronizar a fonte, construir a
+  imagem, escrever o manifesto, provisionar, subir a stack e esperar pela
+  prontidão — não estava escrito em lado nenhum. Passa a estar versionado em
+  [`release.sh`](release.sh) e [`write-manifest.py`](write-manifest.py), com os
+  comandos no [runbook](RUNBOOK.md).
+- **Os cuidados que já custaram tempo ficaram escritos:** o snapshot é um
+  comando à parte do deploy (partilham o `operation.lock`); o build precisa de
+  `--network=host`; a imagem vem do `deployment_image` do manifesto, e se o
+  manifesto ficar com a imagem antiga o `compose up` não recria o contentor e
+  a instalação continua na release anterior — o sintoma observado na 3.6.7.
+- **O percurso funcional entrou no runbook**, com o que faz, o que cobre, o
+  limite de registos do endpoint público e o aviso do portal do paciente.
+- Runbook na versão documental 1.2.0.
+
 ## 1.11.0 — 2026-12-07
 
 Três releases: a cobertura funcional do produto, provada com um cadastro

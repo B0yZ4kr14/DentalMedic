@@ -1,6 +1,6 @@
 # Runbook — DentalMedic no desktop-inspiron7472
 
-**Versão documental:** 1.1.0 · **Referência:** [relatório da implantação](README.md).
+**Versão documental:** 1.2.0 · **Referência:** [relatório da implantação](README.md).
 
 Os comandos abaixo usam o wrapper e os scripts instalados nesta máquina. Execute
 com o usuário `abilidebob`; `~` designa `/home/abilidebob`. Não use os comandos de
@@ -98,6 +98,64 @@ Não anexar o snapshot, SQL, arquivos `.env` ou logs clínicos ao Git/chat.
 Backups do mesmo disco não cobrem falha física, roubo ou perda do host. Não há
 agendamento, retenção ou destino off-host configurado nesta entrega.
 
+## Implantar uma release
+
+Uma release é a fonte publicada, a imagem construída a partir dela e o manifesto
+que liga as duas. O procedimento é o mesmo em todas as releases e os scripts
+estão versionados em [`release.sh`](release.sh) e
+[`write-manifest.py`](write-manifest.py).
+
+Na **estação de suporte**, a partir do repositório:
+
+```sh
+git ls-files > /tmp/dm-source-files.txt
+scp -q /tmp/dm-source-files.txt \
+    docs/operations/desktop-inspiron7472/release.sh \
+    docs/operations/desktop-inspiron7472/write-manifest.py \
+    inspiron7472:/tmp/
+rsync -az --files-from=/tmp/dm-source-files.txt -e ssh ./ \
+    inspiron7472:/home/abilidebob/.local/share/dentalmedic/
+```
+
+O `rsync` **não** usa `--delete`: o runtime (`data/`, `browser/`, `backups/`) e
+os ficheiros que a release apaga ficam no alvo. A remoção de um ficheiro
+apagado pela release faz-se à mão, com o ficheiro identificado.
+
+No **alvo**, o snapshot primeiro e a implantação depois — são operações
+diferentes e partilham o `operation.lock`:
+
+```sh
+dentalmedic backup
+bash /tmp/release.sh --commit <sha40> --version <x.y.z> \
+    --image dentalmedic-local:source-<sha12> --files /tmp/dm-source-files.txt
+python3 ~/.config/dentalmedic/validate.py
+```
+
+O `release.sh` guarda o `compose.yaml`, o manifesto e o `provision.py`
+anteriores em `~/.config/dentalmedic/release-backup.bak.<hora>`, constrói a
+imagem, escreve o manifesto com o SHA-256 de cada ficheiro da árvore,
+provisiona, sobe a stack e espera pela prontidão.
+
+Cuidados que já custaram tempo:
+
+- **O snapshot é um comando à parte.** Snapshot e implantação partilham o
+  `flock`: dentro do mesmo `operation.lock` um bloqueia o outro.
+- **O build precisa de `--network=host`.** A rede bridge usa o resolvedor da
+  LAN, que esta máquina não responde, e o `apk add` falha com `EAI_AGAIN`.
+  É só o build: o runtime continua na rede Compose.
+- **A imagem vem do manifesto.** O `compose.yaml` é reescrito pelo
+  `provision.py` a partir do `deployment_image`; se o manifesto ficar com a
+  imagem antiga, o `compose up` não recria o contentor e a instalação continua
+  na release anterior — com o manifesto a dizer outra coisa. Depois de cada
+  implantação, confirmar a imagem em execução:
+  ```sh
+  docker ps --format '{{.Names}} {{.Image}}' | grep dentalmedic-app-1
+  ```
+- **O `provision.py` preserva as credenciais** e reescreve a configuração; não o
+  execute como diagnóstico de rotina.
+- O `Origin` que o Better Auth aceita é o da instalação (`http://localhost:3100`);
+  `http://127.0.0.1:3100` responde 403.
+
 ## Smoke test de acesso
 
 Verifica, de ponta a ponta, o registo, o login, o assistente de _onboarding_ e
@@ -124,6 +182,58 @@ Pontos a respeitar:
 - O script não toca na clínica do utilizador: trabalha numa clínica própria e
   apaga-a a seguir.
 - Não imprime segredos.
+
+## Percurso funcional
+
+O smoke test prova que o registo, o login, o _onboarding_ e o painel abrem. O
+percurso funcional prova o produto: regista uma clínica fictícia, percorre
+todos os módulos e varre todas as rotas e páginas da árvore de código. Está
+versionado em [`functional-walkthrough.py`](functional-walkthrough.py).
+
+No alvo, com o serviço a correr:
+
+```sh
+python3 /tmp/functional-walkthrough.py --report /tmp/walkthrough.json
+```
+
+O que ele faz:
+
+1. Regista a clínica fictícia pelo endpoint público, entra e conclui o
+   _onboarding_.
+2. Constrói a cadeia de negócio inteira: procedimento, paciente, consulta,
+   fila, odontograma, plano e tratamento, fatura, pagamento, plano de
+   pagamento, seguradora, apólice, pré-autorização, sinistro, fornecedor,
+   artigo e movimento de stock, encomenda de laboratório, medicamento,
+   prescrição, instrumentos e registos de esterilização, colaborador,
+   assiduidade, licença, plano de membro e inscrição, fidelidade, indicação,
+   formulário, modelo de mensagem, inquérito, automação, dispositivo, feriado e
+   definições da clínica.
+3. Varre **todas** as rotas API que respondem a GET e **todas** as páginas. As
+   rotas e as páginas são lidas da árvore de código, por isso uma rota nova
+   fica coberta na vez seguinte que o percurso corre.
+4. Remove tudo o que criou e confirma que as contagens voltaram ao estado
+   anterior.
+
+As rotas e as páginas são descobertas na fonte, o que quer dizer que uma rota
+nova precisa de ser coberta por um passo do percurso se o seu comportamento
+importar; a varredura automática cobre o resto. Termina com
+`RESULTADO: todos os passos passaram`.
+
+Cuidados:
+
+- **O limite de 30 registos por hora e por endereço** (`POST /api/public/signup`)
+  conta para o percurso. Uma execução por hora é o máximo seguro.
+- **A remoção percorre as chaves estrangeiras** e é partilhada com o smoke
+  test (`cleanup.py`). As linhas de uma clínica nem todas têm `hospitalId` — o
+  histórico médico aponta para o paciente —, e uma tabela pode ser alcançada
+  pela clínica e pelo utilizador: as linhas são acrescentadas ao que já se
+  sabe, não substituídas.
+- **O portal do paciente responde 502 no envio do código**: não há gateway de
+  SMS nesta instalação. É configuração, não defeito, e o percurso reporta-o
+  como aviso.
+- O percurso escreve e apaga dados. Correr contra a base de produção só é
+  aceitável se as contagens antes e depois coincidir, como o próprio script
+  verifica.
 
 ## Conferir a interface em português
 
