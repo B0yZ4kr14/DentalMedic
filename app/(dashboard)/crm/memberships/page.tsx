@@ -140,7 +140,14 @@ export default function MembershipPlansPage() {
       const res = await fetch('/api/memberships/plans')
       if (!res.ok) throw new Error('Failed to fetch plans')
       const data = await res.json()
-      setPlans(data)
+      // The benefits are a list. What was stored before the API refused
+      // anything else may still be a JSON text, and the page maps over it.
+      setPlans(
+        (Array.isArray(data) ? data : []).map((plan: MembershipPlan) => ({
+          ...plan,
+          benefits: Array.isArray(plan.benefits) ? plan.benefits : [],
+        }))
+      )
     } catch {
       toast({ title: t('toast.loadError'), variant: 'destructive' })
     } finally {

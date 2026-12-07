@@ -475,11 +475,16 @@ export default function WaitlistPage() {
                     </TableCell>
                     <TableCell>{entry.doctor?.name || t('any')}</TableCell>
                     <TableCell>
-                      {entry.preferredDays && (entry.preferredDays as string[]).length > 0
-                        ? (entry.preferredDays as string[])
-                            .map((d) => (t.has(`days.${d}`) ? t(`days.${d}`) : d))
-                            .join(', ')
-                        : t('any')}
+                      {(() => {
+                        // What was stored before the API refused anything else
+                        // may still be a JSON text rather than a list.
+                        const days = Array.isArray(entry.preferredDays)
+                          ? (entry.preferredDays as string[])
+                          : []
+                        return days.length > 0
+                          ? days.map((d) => (t.has(`days.${d}`) ? t(`days.${d}`) : d)).join(', ')
+                          : t('any')
+                      })()}
                     </TableCell>
                     <TableCell>
                       {entry.preferredTime
