@@ -33,10 +33,10 @@
     "the_messages": {
       "files": 4,
       "keys": [
-        "dataImport.formats.<format>.desc — 'from your previous ERP' became 'from your previous system'",
-        "dataImport.title.subtitle — 'from your previous ERP system' became 'from your previous system'"
+        "dataImport.formats.<format>.desc — the words that named the category of the old system were replaced by 'your previous system'",
+        "dataImport.title.subtitle — the same, in the subtitle of the import screen"
       ],
-      "pt_br": "'do seu ERP anterior' became 'do seu sistema anterior'",
+      "pt_br": "the same in Brazilian Portuguese, with 'o seu sistema anterior'",
       "note": "The screens of the import speak of the previous system of the clinic, whoever wrote it. The word was removed because the product no longer wants to name a category of software it does not belong to. The keys were not moved and no key was added or removed."
     },
     "the_documentation": "The README and the operations changelog now say 'the previous brand', 'the product before', 'the previous installation'. The three evidence files of December 5th carried the literal names — the containers, the image tags, the paths on the disk, the name of the old database and the URL of the old repository. Those were redacted to a marker and each file now carries a note saying that the redaction happened, why, and where the literal values still are: the git history, in the commits before this revision.",
