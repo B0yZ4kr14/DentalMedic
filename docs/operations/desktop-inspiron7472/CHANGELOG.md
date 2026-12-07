@@ -2,6 +2,34 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.26.0 — 2026-12-07
+
+A release 3.7.7 — a que versiona os scripts de inventário — foi implantada no
+host, e **esta implantação foi a primeira medida com eles**, nos caminhos que o
+RUNBOOK documenta. Sem alteração de esquema e sem migração de dados.
+
+- **A fonte veio da tag, num _worktree_ verificado em `v3.7.7`**, para que a
+  árvore implantada seja byte a byte o commit etiquetado. Esta release não
+  apaga ficheiro nenhum, por isso não houve nada para remover à mão.
+- **O inventário antes e depois saiu dos scripts versionados**, no alvo:
+  `python3 ~/.local/share/dentalmedic/docs/operations/desktop-inspiron7472/db-inventory.py`.
+  A comparação foi feita na **estação de suporte**, longe do alvo, como o
+  RUNBOOK diz.
+- **Os dados não se mexeram:** 86 tabelas e 1818 registos antes, 86 tabelas e
+  1818 registos depois, diferença zero e nenhum registo perdido. A clínica
+  continua a ser a E. Smith Odontologia, com os 32 pacientes fictícios, os 36
+  procedimentos de exemplo, as 64 consultas e as 145 entradas de odontograma;
+  as 13 migrações não mudaram.
+- **O snapshot primeiro e a implantação depois**, em comandos separados:
+  `snapshot.bak.20261207-141800`, verificado nos cinco ficheiros. O manifesto
+  confirma 973 ficheiros em `487f9facff1`, com a imagem
+  `dentalmedic-local:source-487f9facff1`; a imagem da 3.7.6 ficou em disco para
+  reversão.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência saneada:
+  [2026-12-07-release-377-deploy.json](evidence/2026-12-07-release-377-deploy.json).
+
 ## 1.25.0 — 2026-12-07
 
 Os scripts que provam que uma implantação não mexeu nos dados deixaram de ser
