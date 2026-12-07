@@ -122,7 +122,8 @@ test.describe('Patient Management', () => {
       const genderSelect = page.getByLabel(/gender/i)
       if (await genderSelect.isVisible()) {
         await genderSelect.click()
-        await page.getByRole('option', { name: /male/i }).click()
+        // "Male" and not /male/i: the pattern also matches "Female".
+        await page.getByRole('option', { name: 'Male', exact: true }).click()
       }
       const dobInput = page.getByLabel(/date of birth|dob/i)
       if (await dobInput.isVisible()) {
