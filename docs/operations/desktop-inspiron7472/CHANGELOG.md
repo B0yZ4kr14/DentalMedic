@@ -2,6 +2,36 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.14.0 — 2026-12-07
+
+A auditoria de isolamento multi-tenant está **fechada sobre toda a
+superfície**, e o último item em aberto — o código de indicação — passou de
+"registado" a corrigido. **Sem alteração de esquema e sem migração de
+dados.**
+
+- **3.6.9 — `56d4e91`**. O formulário de um novo paciente envia um código de
+  indicação e a API ignorava-o: a indicação nunca ficava ligada ao paciente
+  que chegava com ela. O código é único em toda a instalação, por isso a
+  procura tem de ser filtrada pela clínica — uma procura sem filtro deixaria
+  uma clínica consumir a indicação de outra, e o quem indicou desta clínica
+  receberia a recompensa por um paciente que veio de outro lado. A indicação
+  passa a _convertida_ quando a pessoa indicada se torna paciente; a
+  recompensa continua a ser um passo da equipa. Um código que não é desta
+  clínica não é consumido, e o paciente é registado na mesma.
+- **O percurso passa a provar o caminho:** a pessoa indicada chega com o
+  código e a indicação fica ligada.
+- **Quatro superfícies que faltavam ler, e que estão limpas:**
+  - o **registo de auditoria** lê o estado anterior com o mesmo filtro da
+    escrita, e a entrada leva a clínica do próprio registo — por isso não
+    pode levar o registo de uma clínica para o log de outra;
+  - a **autenticação do portal do paciente** amarra a clínica do token ao
+    registo que ele abre;
+  - o _**proxy**_ guarda a interface (cookie e papel) e não toca em dados de
+    clínica; cada página revalida do lado do servidor;
+  - as **rotas do portal do paciente** filtram todas pela clínica do token.
+- Evidência saneada da auditoria:
+  [2026-12-07-tenant-isolation-audit.json](evidence/2026-12-07-tenant-isolation-audit.json).
+
 ## 1.13.0 — 2026-12-07
 
 A auditoria de isolamento multi-tenant foi concluída: todas as rotas da API e
