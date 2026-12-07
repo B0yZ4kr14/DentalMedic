@@ -23,6 +23,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência da validação do cadastro do cliente e do odontograma](evidence/2026-12-07-patient-record-and-dental-chart.json).
 - [Evidência da sanitização: a marca antiga fora e o código morto removido](evidence/2026-12-07-sanitization.json).
 - [Evidência do deploy da 3.7.5, com os dados antes e depois](evidence/2026-12-07-release-375-deploy.json).
+- [Evidência do deploy da 3.7.6, com a marca antiga fora da árvore e da imagem](evidence/2026-12-07-release-376-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
