@@ -191,16 +191,15 @@ class TemplateService {
       isActive?: boolean
       isDefault?: boolean
     },
-    hospitalId?: string
+    hospitalId: string
   ) {
-    // If hospitalId provided, verify ownership first
-    if (hospitalId) {
-      const existing = await prisma.communicationTemplate.findFirst({
-        where: { id, hospitalId },
-      })
-      if (!existing) {
-        throw new Error('Template not found')
-      }
+    // The clinic is not optional: a template belongs to a clinic, and a
+    // caller that forgot the clinic would write on somebody else's template.
+    const existing = await prisma.communicationTemplate.findFirst({
+      where: { id, hospitalId },
+    })
+    if (!existing) {
+      throw new Error('Template not found')
     }
     return prisma.communicationTemplate.update({
       where: { id },
@@ -208,14 +207,9 @@ class TemplateService {
     })
   }
 
-  async getTemplate(id: string, hospitalId?: string) {
-    if (hospitalId) {
-      return prisma.communicationTemplate.findFirst({
-        where: { id, hospitalId },
-      })
-    }
-    return prisma.communicationTemplate.findUnique({
-      where: { id },
+  async getTemplate(id: string, hospitalId: string) {
+    return prisma.communicationTemplate.findFirst({
+      where: { id, hospitalId },
     })
   }
 
@@ -252,15 +246,14 @@ class TemplateService {
     })
   }
 
-  async deleteTemplate(id: string, hospitalId?: string) {
-    // If hospitalId provided, verify ownership first
-    if (hospitalId) {
-      const existing = await prisma.communicationTemplate.findFirst({
-        where: { id, hospitalId },
-      })
-      if (!existing) {
-        throw new Error('Template not found')
-      }
+  async deleteTemplate(id: string, hospitalId: string) {
+    // The clinic is not optional: a template belongs to a clinic, and a
+    // caller that forgot the clinic would delete somebody else's template.
+    const existing = await prisma.communicationTemplate.findFirst({
+      where: { id, hospitalId },
+    })
+    if (!existing) {
+      throw new Error('Template not found')
     }
     return prisma.communicationTemplate.delete({
       where: { id },

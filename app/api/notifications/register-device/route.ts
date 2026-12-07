@@ -34,16 +34,22 @@ export async function POST(req: NextRequest) {
     // session type, so narrow through unknown.
     const su = session.user as unknown as { id: string; hospitalId: string }
 
-    // Upsert device token - update if same token exists, create if new
+    // The registration belongs to the clinic. The upsert is keyed by the pair
+    // (clinic, token): a token on its own identifies the device, and the same
+    // physical device can be registered by the people of two clinics. Keyed by
+    // the token alone, the upsert rewrote the clinic and the user of whoever
+    // had registered it first.
     await prisma.pushDevice.upsert({
       where: {
-        token: token,
+        hospitalId_token: {
+          hospitalId: su.hospitalId,
+          token,
+        },
       },
       update: {
         platform,
         deviceName: deviceName || null,
         userId: su.id,
-        hospitalId: su.hospitalId,
         isActive: true,
         updatedAt: new Date(),
       },
@@ -89,6 +95,7 @@ export async function DELETE(req: NextRequest) {
       where: {
         token,
         userId: session.user.id as string,
+        hospitalId: (session.user as unknown as { hospitalId: string }).hospitalId,
       },
       data: {
         isActive: false,

@@ -292,15 +292,18 @@ describe('TemplateService - getTemplate', () => {
     })
   })
 
-  it('gets template by ID only when no hospitalId', async () => {
-    vi.mocked(prisma.communicationTemplate.findUnique).mockResolvedValue({
+  // The clinic is not optional: a template without a clinic would be a
+  // template of any clinic, and one clinic could read the words of another.
+  it('reads the template of the clinic that asks for it', async () => {
+    vi.mocked(prisma.communicationTemplate.findFirst).mockResolvedValue({
       id: 'tpl-1',
     } as any)
 
-    await templateService.getTemplate('tpl-1')
-    expect(prisma.communicationTemplate.findUnique).toHaveBeenCalledWith({
-      where: { id: 'tpl-1' },
+    await templateService.getTemplate('tpl-1', 'other-hospital')
+    expect(prisma.communicationTemplate.findFirst).toHaveBeenCalledWith({
+      where: { id: 'tpl-1', hospitalId: 'other-hospital' },
     })
+    expect(prisma.communicationTemplate.findUnique).not.toHaveBeenCalled()
   })
 })
 
