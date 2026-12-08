@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-08",
+  "release": {
+    "version": "3.7.14",
+    "app_code_changed": false,
+    "commits": {
+      "provisioner-in-the-repository": "e552391a4c03fea44c2ce6c366c5e4056618b1b7",
+      "rehearsal-on-a-deployed-tree": "c3f4687",
+      "rehearsal-accepts-the-ignore-file": "839d5daef691cfb326c3b9e6455f452b55534b3e"
+    },
+    "image_unchanged": "dentalmedic-local:source-6bfae916d37c",
+    "image_unchanged_why": "the change is operational: the application code is byte for byte the code of 3.7.14, so the image was neither rebuilt nor recreated, and the manifest records the image it is running on"
+  },
+  "schema_change": false,
+  "data_migration": false,
+  "scope": "The installer of the installation. The provisioner only lived on the target, so a clean installation from the repository had no provisioner at all, and every release ran whichever copy a past deployment had left behind. It is now versioned, it travels with the release inside the verified tree, and a clean installation is rehearsed instead of assumed.",
+  "the_gap": {
+    "before": "~/.config/dentalmedic/provision.py — 291 lines, only on the target; the repository carried the deployment scripts (release.sh, write-manifest.py, the inventory, the validation) but not the installer",
+    "consequence": "installing from the repository was not possible, and the release executed a file nobody in the release had reviewed",
+    "also": "the release backed up compose.yaml, the manifest and the provisioner with a plain cp, which fails on a clean installation where none of them exist yet"
+  },
+  "what_changed": {
+    "provisioner": "docs/operations/desktop-inspiron7472/provision.py — versioned; installed into the target by install-provision.py, which accepts it only after its SHA-256 matches the manifest, and writes it atomically",
+    "installer": "docs/operations/desktop-inspiron7472/install-provision.py — refuses a provisioner that is not listed in the manifest or whose bytes differ from the recorded digest; keeps the previous one as .bak.<timestamp>; a truncated file never reaches the final name",
+    "manifest": "docs/operations/desktop-inspiron7472/write-manifest.py — accepts the digests computed on the machine that published the release; a file whose bytes differ is refused instead of being recorded as it arrived; creates the manifest when there is none, so a clean installation has a starting point",
+    "release": "docs/operations/desktop-inspiron7472/release.sh — installs the provisioner from the verified tree before running it, runs the tools from the published tree, and backs up only the files that exist",
+    "rehearsal": "docs/operations/desktop-inspiron7472/test-provision.py — runs a clean installation in a disposable home"
+  },
+  "truncation": {
+    "the_hole": "the manifest used to be computed from whatever arrived on the target, so a file truncated in transit was recorded with the digest of the truncated content — and the verification then agreed with the damage",
+    "the_closing": "the digests are computed on the publishing machine and compared with the target before the manifest is written; the deployment stops there",
+    "measured": {
+      "truncated_file_refused": "1 ficheiros não são os que foram publicados (verificação de truncamento) — exit code 1",
+      "truncated_provisioner_refused": "The provisioner does not match the manifest: docs/operations/desktop-inspiron7472/provision.py (expected c1d66c59415b, found c36b0b4c7891). It is refused.",
+      "the_provisioner_in_place_survived": "the bytes and the mode of ~/.config/dentalmedic/provision.py were unchanged after the refusal"
+    }
+  },
+  "the_rehearsal": {
+    "how": "the provisioner resolves everything from the home directory, so a clean installation can be run in a disposable HOME, with the tree copied and the manifest written the way a release writes it; docker is stubbed, so nothing on the machine is touched",
+    "checks": 37,
+    "on_the_workstation": "37 of 37 passed",
+    "on_the_target": "37 of 37 passed, with the target's own toolchain: no rsvg-convert there, so the rasterisation fell back to headless Chrome",
+    "what_it_proves": [
+      "the credentials, the compose file, the wrapper, the desktop entry and the icon are created from nothing",
+      "the icon is rasterised from app/icon.svg into the six themed sizes, and each PNG has the dimensions it claims (16, 32, 48, 64, 128, 256)",
+      "the six PNGs are distinct from each other, so the renderer honours the size",
+      "a second run changes nothing: the same credentials, the same bytes, no backup written",
+      "a truncated file and a truncated provisioner are refused",
+      "no half-written file is left behind",
+      "the real home directory is exactly as it was"
+    ],
+    "the_test_is_not_vacuous": "with the rasterisation of the icon switched off, the same rehearsal fails on exactly the six PNG checks",
+    "two_defects_the_rehearsal_found_in_itself": [
+      "it looked for a git checkout, which the target is not: it now walks the tree and leaves out the runtime directories",
+      "it expected the Dockerfile.dockerignore to be a new file, but on the target a previous provisioning had already put it in the tree: it now accepts both shapes"
+    ]
+  },
+  "the_target": {
+    "tree": "991 files (988 + the provisioner, the installer and the rehearsal), verified against the digests computed on the publishing machine",
+    "manifest": "commit 839d5daef691cfb326c3b9e6455f452b55534b3e, version 3.7.14, 991 files, image dentalmedic-local:source-6bfae916d37c",
+    "provisioner_in_use": "c1d66c59415b8c1822da21a5beecf8962598b65d85de5c56766f72a4cefcc144 — the version in the repository; the previous one kept as provision.py.bak.20261208-011718",
+    "the_installation_did_not_churn": "the provisioning wrote nothing: 'Backups: none (new installation or unchanged files)' — compose.yaml, the wrapper, the desktop entry, the credentials and the icon files are byte for byte what they were",
+    "icons_unchanged": "the SHA-256 of the seven themed files, before and after: md5 f71ef10ed793785345117996ccdea07d of the list, identical",
+    "compose_unchanged": "439c3e3f6632105565159177f1f380c403ae2e57d09b149001bbf680ca367ae1",
+    "containers_untouched": "neither container was recreated; the app kept its uptime and the image it was running on",
+    "validate": "Source manifest PASS 991 files; permissions PASS; /api/health, /api/ready, /login and /signup 200; mysql and app healthy; the app is bound to the loopback and the database is not exposed",
+    "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}"
+  },
+  "the_data": {
+    "before": "86 tables, 1820 records",
+    "after": "86 tables, 1820 records",
+    "difference": "+0 records",
+    "verdict": "no record was lost (db-inventory-compare.py, exit code 0)",
+    "identifiers": "85 of the 86 tables were compared by identifier; 1 table has no primary key and was not dumped",
+    "why_it_matters": "a deployment can run without an error and take the records with it; the only proof is counting before and counting after"
+  },
+  "the_limits": {
+    "the_rehearsal_does_not_start_the_stack": "it provisions a home: it writes the configuration, the wrapper and the icon, and it verifies the tree. It does not bring up MySQL or the application, and it does not migrate a database.",
+    "docker_is_stubbed_in_the_rehearsal": "the ownership of the uploads is recorded, not performed; on the target that step is performed by the real docker, as it always was",
+    "the_image_was_not_rebuilt": "the application code did not change, so the image was neither rebuilt nor recreated; a release that changes the application still builds it as usual"
+  }
+}

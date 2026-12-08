@@ -47,6 +47,19 @@ O instalador passou a viajar com a release — e a instalação limpa ficou ensa
   instalação limpa não há `compose.yaml`, nem manifesto, nem provisionador
   anteriores para reverter, e a operação de reverter deixava de ser
   executável.
+- **No alvo:** a árvore passou a 991 ficheiros, o manifesto a
+  `839d5daef691` com os digest de origem, e o provisionador em vigor passou a
+  ser o do repositório (`c1d66c59415b`), com o anterior guardado em
+  `provision.py.bak.20261208-011718`. A provisionamento **não escreveu nada**
+  — "Backups: none" — o `compose.yaml` ficou com o mesmo SHA-256, os sete
+  ficheiros tematizados com os mesmos bytes, e nenhum contentor foi
+  recriado. Os dados: 86 tabelas e 1820 registos antes e depois, diferença
+  zero. A evidência está em
+  [`evidence/2026-12-08-provisioner-in-the-repository.json`](evidence/2026-12-08-provisioner-in-the-repository.json).
+- **O ensaio encontrou dois defeitos nele próprio**, ambos corrigidos: procurava
+  um checkout Git — que o alvo não é — e esperava o `Dockerfile.dockerignore`
+  como ficheiro novo, quando uma provisionação anterior já o tinha posto na
+  árvore.
 
 ## 1.40.0 — 2026-12-08
 
