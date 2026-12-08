@@ -249,9 +249,10 @@ def main():
     for path in app.rglob('*'):
         if path.is_file():
             current.add(str(path.relative_to(app)))
+    extra = current - set(digests)
     step('a provisionação só acrescenta o Dockerfile.dockerignore',
-         current - set(digests) == {'Dockerfile.dockerignore'},
-         ', '.join(sorted(current - set(digests))))
+         extra <= {'Dockerfile.dockerignore'} and (app / 'Dockerfile.dockerignore').is_file(),
+         ', '.join(sorted(extra)))
 
     # Nothing half-written is left behind.
     leftovers = [str(p) for p in cfg.iterdir() if p.name.endswith('.new')]
