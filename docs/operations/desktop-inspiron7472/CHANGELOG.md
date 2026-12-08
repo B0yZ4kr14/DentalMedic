@@ -2,6 +2,37 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.40.0 — 2026-12-08
+
+O ícone passou a ser regenerado pela instalação, e não copiado à mão.
+
+- **O que faltava:** o provisionador instalava o SVG escalável e mais nada. Os
+  seis PNG tematizados tinham sido postos no alvo à mão, uma vez — e lá
+  continuavam com o desenho antigo. A próxima alteração do vector deixá-los-ia
+  desatualizados, e o ícone do ecrã não era o do sistema.
+- **O que mudou:** o provisionador no alvo passa a rasterizar os seis
+  tamanhos a partir de `app/icon.svg` e a refazer os caches de ícones. Como o
+  `release.sh` corre o provisionador em cada implantação (linha 57), o ícone
+  passa a ser regenerado pela própria instalação.
+- **Com que renderizador:** `rsvg-convert` onde exista; senão o Chrome
+  headless, o mesmo motor que desenha o ícone no browser. O ImageMagick foi
+  medido e recusado: o seu delegate aponta para o `rsvg-convert`, que não
+  está instalado no alvo, por isso cai no renderizador interno — que perde os
+  gradientes e os filtros, e devolveu o dente em azul escuro chapado com a
+  sombra numa mancha preta.
+- **Medido:** 6 de 6 tamanhos rasterizados, cache do tema refeito, e uma
+  segunda passagem produziu ficheiros byte a byte idênticos — por isso nada
+  foi escrito e não houve cópia de segurança nova, que é como um renderizador
+  determinístico se denuncia.
+- **O backup** passou a levar o conjunto tematizado inteiro: o SVG e os seis
+  PNG, em vez de um ficheiro só.
+- **Onde vive o provisionador:** no alvo
+  (`~/.config/dentalmedic/provision.py`), não no repositório — uma lacuna
+  anterior: o repositório traz os scripts de implantação (`release.sh`,
+  `write-manifest.py`, as ferramentas de inventário e de validação) mas não o
+  instalador. A alteração fica aqui registada, e o provisionador anterior foi
+  guardado ao lado do novo com o sufixo `.bak.<timestamp>`.
+
 ## 1.39.0 — 2026-12-08
 
 O ícone da instalação passou a ser um dente azul com volume — em duas releases,
