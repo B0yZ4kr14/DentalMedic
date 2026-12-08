@@ -2,6 +2,19 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.38.0 — 2026-12-08
+
+A medição do antes e do depois do cancelamento ficou num script versionado,
+para que a comparação não dependa do que a interface mostra.
+
+- **`github-billing-check.py`** lê o consumo de todos os produtos mês a mês, com
+  bruto e líquido, a **última linha de Copilot**, os meses com valor a
+  liquidar e o estado das Actions do repositório. O token vem do ambiente e
+  nunca é impresso.
+- **Medição de referência (antes do cancelamento):** $80,00 a liquidar — Julho
+  $40,00 e Agosto $40,00 —, última linha de Copilot a **2026-08-11**,
+  **zero** linhas de Copilot de Setembro a Dezembro, e **Actions off**.
+
 ## 1.37.0 — 2026-12-08
 
 A assinatura do Copilot foi procurada de todas as formas disponíveis a partir

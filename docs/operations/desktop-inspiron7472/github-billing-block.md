@@ -187,6 +187,25 @@ Referências: [Copilot licenses](https://docs.github.com/en/billing/concepts/pro
 (planos e preços individuais) e
 [Manage payment and billing information](https://docs.github.com/en/billing/how-tos/set-up-payment/manage-payment-info).
 
+### Como medir antes e depois
+
+O script versionado `github-billing-check.py` mede o consumo do Copilot e o
+estado das Actions — para haver um antes e um depois comparáveis, e não uma
+impressão:
+
+```sh
+export GITHUB_CLASSIC_TOKEN=…            # nunca impresso
+python3 docs/operations/desktop-inspiron7472/github-billing-check.py \
+  --label before-cancel --output /tmp/gh-billing-before.json
+# ... o dono cancela o plano e remove o método de pagamento ...
+python3 docs/operations/desktop-inspiron7472/github-billing-check.py \
+  --label after-cancel --output /tmp/gh-billing-after.json
+```
+
+Na medição de 2026-12-08 (antes do cancelamento): **$80,00** a liquidar
+(Julho $40,00 + Agosto $40,00), última linha de Copilot em **2026-08-11**,
+**nenhuma** linha de Copilot em Setembro a Dezembro, e as **Actions off**.
+
 ### Se preferir não pagar os $80
 
 Abrir um ticket em <https://support.github.com/contact>, categoria
