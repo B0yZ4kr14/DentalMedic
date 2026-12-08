@@ -2,6 +2,34 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.36.0 — 2026-12-07
+
+As **Actions do repositório foram desabilitadas**, por decisão do dono,
+enquanto a conta estiver bloqueada por facturação.
+
+- **A causa foi apurada com a API de facturação**, não por suposição:
+  **$80,00 por pagar, de Copilot AI Credits** (Julho e Agosto de 2026). Todo o
+  resto — minutos de Actions, armazenamento, Codespaces — está a **$0,00
+  líquido**, coberto pela franquia. A cobrança recorrente do Copilot já tinha
+  parado em Setembro; ficaram duas facturas de $40 por liquidar.
+- **O bloqueio é de pagamento, não de consumo:** a GitHub aplica-o à
+  computação de Actions **mesmo em repositórios públicos**, onde os minutos
+  são grátis. Por isso desabilitar as Actions **não levanta o bloqueio** —
+  só impede que o GitHub volte a recusar os jobs. Ganhou-se o silêncio do
+  separador Actions; perdeu-se a verificação automática.
+- **O que fica em suspenso:** os cinco workflows (CI, CodeQL, E2E Tests,
+  Release e Dependabot Updates) param de correr. O **Release** é o que publica
+  a imagem multi-arch para o GHCR em cada tag: até isto ser reposto, uma tag
+  nova não terá imagem publicada.
+- **Como repor:** assim que o bloqueio levantar — pagando os $80, ou com o
+  Support a anular a dívida e a limpar o bloqueio —
+  `PUT /repos/B0yZ4kr14/DentalMedic/actions/permissions` com
+  `{"enabled": true, "allowed_actions": "all"}`, e a seguir re-correr os jobs
+  recusados a partir do separador Actions.
+- **A verificação não parou por isto:** a CI local (`ci-local.sh`) e a suite
+  E2E continuam a correr aqui. Na 3.7.12 foram 4944 testes e 477 E2E
+  aprovados, contra o mesmo número da release anterior.
+
 ## 1.35.0 — 2026-12-07
 
 A release 3.7.12 — a varredura que procura configuração truncada, configuração

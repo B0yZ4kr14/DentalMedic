@@ -189,6 +189,15 @@
     "the_new_module": "the size ceiling has its own test: it lowers, it never raises, and a value that is not a usable size leaves the limit alone",
     "the_ci_remote": "blocked — the account is locked for billing (ticket #5107026), so the GitHub jobs never start: every run on this repository fails in three to five seconds with 'The job was not started because your account is locked due to a billing issue.' That is the owner's to settle, in Settings → Billing & Licensing → Payment information.",
     "the_ci_local": "the local equivalent of the remote workflow was run step by step (docs/operations/desktop-inspiron7472/ci-local.sh): npm ci, the Prisma client, the type check, the lint, the format check, vitest with coverage and the production build — every step passed, the same commands and the same order as the workflow",
-    "the_e2e_local": "the Playwright suite was run against a migrated and seeded database, with the production build served and chromium only, exactly as the E2E workflow does: 477 passed, 3 skipped, 0 failed, in 4.5 minutes"
+    "the_e2e_local": "the Playwright suite was run against a migrated and seeded database, with the production build served and chromium only, exactly as the E2E workflow does: 477 passed, 3 skipped, 0 failed, in 4.5 minutes",
+    "the_actions_are_disabled_since": {
+      "when": "2026-12-07, after this deployment and at the owner's decision",
+      "what": "the repository's Actions were turned off, because the account is locked for billing and every job was being refused",
+      "the_cause_found_with_the_billing_api": "$80.00 owed for Copilot AI Credits — July and August 2026. Everything else — Actions minutes, storage, Codespaces — is $0.00 net, covered by the included allowance. The recurring Copilot charge had already stopped in September; two bills of $40 were left unsettled.",
+      "the_lock_is_about_payment_not_usage": "GitHub applies the lock to Actions compute even on public repositories, where the minutes are free. Turning Actions off therefore does not clear the lock — it only stops the refusals.",
+      "what_is_suspended": "the CI, CodeQL, E2E and Release workflows. The Release workflow is the one that publishes the multi-architecture image to GHCR on each tag, so a new tag gets no published image while this stands.",
+      "how_to_restore": "once the lock is cleared — by paying the $80, or by Support waiving the debt — PUT /repos/B0yZ4kr14/DentalMedic/actions/permissions with {\"enabled\": true, \"allowed_actions\": \"all\"}, then re-run the refused jobs from the Actions tab",
+      "the_verification_did_not_stop": "the local CI and the E2E suite keep running on the support station, and they passed for this release"
+    }
   }
 }
