@@ -2,6 +2,42 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.35.0 — 2026-12-07
+
+A release 3.7.12 — a varredura que procura configuração truncada, configuração
+em falta, código morto e a marca anterior — foi implantada no host. Sem
+alteração de esquema e sem migração de dados.
+
+- **A varredura encontrou um defeito real:** `MAX_FILE_SIZE` estava documentado
+  nos dois ficheiros de exemplo e **não era lido por ninguém**, enquanto sete
+  pontos de aplicação tinham cada um o seu limite fixo no código. Passou a ser
+  um tecto global que só pode baixar um limite, nunca levantá-lo, e as quatro
+  mensagens de tamanho passaram a ser uma, com o limite dentro.
+- **Foram documentadas as variáveis que o código lia e nenhum ficheiro
+  explicava:** as credenciais OAuth do Google Calendar e do Outlook Calendar, e
+  a alternativa da URL da aplicação.
+- **Saíram dois exports que ninguém chama** — `childLogger` e
+  `formatDateTime` —, confirmados por dois métodos independentes.
+- **O historial foi reescrito** (ver 1.34.0) e a release foi publicada com
+  `--force`: todos os ramos, um a um, e as 38 tags. A varredura do servidor
+  inteiro — **83 refs**, incluindo as dos pull requests — não encontrou a
+  marca em lado nenhum.
+- **O snapshot primeiro e a implantação depois**, em comandos separados, com o
+  snapshot verificado nos cinco ficheiros. O manifesto confirma 983 ficheiros
+  em `fd817219abfd`, com a imagem `dentalmedic-local:source-fd817219abfd`.
+- **Os dados não se mexeram:** 86 tabelas e 1820 registos antes, 86 tabelas e
+  1820 registos depois, diferença zero, e o inventário do snapshot diz **0
+  registos a repor**. A clínica continua a ser a E. Smith Odontologia, com os
+  32 pacientes fictícios, os 36 procedimentos, as 64 consultas, as 145 entradas
+  de odontograma, os 8 feriados e as 35 faturas; as 13 migrações não mudaram.
+  A contagem do registo de auditoria e a das sessões estão **cada uma com mais
+  uma** do que na 3.7.11: foram escritas pelo backup anterior à implantação, e
+  a comparação da própria implantação não mostra diferença nenhuma.
+- **A aplicação está saudável:** `validate.py` passa em todas as verificações,
+  o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- Evidência:
+  [2026-12-07-release-3712-deploy.json](evidence/2026-12-07-release-3712-deploy.json).
+
 ## 1.34.0 — 2026-12-07
 
 O historial git foi reescrito: a marca anterior deixou de aparecer em qualquer
@@ -28,7 +64,8 @@ já não a tinha; o historial tinha.
 - **Uma referência ficou com a marca, de propósito:** o remoto `upstream`
   aponta para o repositório do autor, que ainda existe com o nome antigo e não
   é nosso para renomear. É configuração da cópia local, não conteúdo do
-  repositório.
+  repositório. Um `git fetch upstream` traz de volta para a cópia local o
+  historial antigo: o que foi reescrito é o que **este** repositório publica.
 - Evidência:
   [2026-12-07-history-rewrite.json](evidence/2026-12-07-history-rewrite.json).
 

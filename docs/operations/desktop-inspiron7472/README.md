@@ -30,6 +30,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência do deploy da 3.7.10, com a etiqueta da entrada de odontograma corrigida](evidence/2026-12-07-release-3710-deploy.json).
 - [Evidência do deploy da 3.7.11, com os registos perdidos reparáveis por comando](evidence/2026-12-07-release-3711-deploy.json).
 - [Evidência da reescrita do historial, que removes a marca anterior do repositório](evidence/2026-12-07-history-rewrite.json), com o [mapa de SHAs](evidence/2026-12-07-history-rewrite-commit-map.txt).
+- [Evidência do deploy da 3.7.12, com a varredura de configuração e código morto](evidence/2026-12-07-release-3712-deploy.json).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de
   leitura realizada em `2026-12-05T10:05:18-03:00` para esta documentação.
