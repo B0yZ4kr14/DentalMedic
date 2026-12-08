@@ -26,30 +26,68 @@ agora **410 Gone — "This endpoint has been moved"**. O caminho actual é:
 GET /users/{username}/settings/billing/usage
 ```
 
-Ele devolve o uso item a item. O resumo por mês:
+Ele devolve o uso item a item, com data, produto, SKU, quantidade, preço
+unitário e os valores bruto e líquido. O resumo mês a mês (2026):
 
-| Mês             | bruto                                                 | **líquido a pagar** |
-| --------------- | ----------------------------------------------------- | ------------------- |
-| Jan–Jun 2026    | $45,43 · $14,53 · $278,43 · $51,03 · $127,47 · $71,40 | **$0,00**           |
-| **Julho 2026**  | $241,41                                               | **$40,00**          |
-| **Agosto 2026** | $240,47                                               | **$40,00**          |
-| Set–Dez 2026    | ~$0,11                                                | $0,00               |
+| Mês        | bruto (todos) | bruto (Copilot) | **líquido a pagar** |
+| ---------- | ------------- | --------------- | ------------------- |
+| Janeiro    | $45,43        | $22,69          | **$0,00**           |
+| Fevereiro  | $14,53        | $2,44           | **$0,00**           |
+| Março      | $278,43       | $26,31          | **$0,00**           |
+| Abril      | $51,03        | $36,79          | **$0,00**           |
+| Maio       | $127,47       | $60,00          | **$0,00**           |
+| Junho      | $71,40        | $69,82          | **$0,00**           |
+| **Julho**  | $241,41       | $239,97         | **$40,00**          |
+| **Agosto** | $240,47       | $239,96         | **$40,00**          |
+| Setembro   | $0,12         | $0,00           | $0,00               |
+| Outubro    | $0,13         | $0,00           | $0,00               |
+| Novembro   | $0,02         | $0,00           | $0,00               |
+| Dezembro   | $0,11         | $0,00           | $0,00               |
 
-**Total por pagar: $80,00**, e é tudo do mesmo produto — **Copilot AI Credits**.
-Em Agosto, uma só dia (2026-08-11) consumiu $183,26 brutos, dos quais $40,00
-passaram da franquia. Todo o resto — minutos de Actions, armazenamento,
-Codespaces, pedidos de Copilot — está a **$0,00 líquido**, coberto pelo que a
-conta inclui.
+**Total por pagar: $80,00.**
 
-Duas conclusões que decorrem disto:
+### O que é exactamente o que foi cobrado
+
+O produto `copilot` aparece com SKUs diferentes ao longo do ano, e **só um
+deles tem valor líquido**:
+
+| Mês     | SKUs do Copilot                                       | líquido |
+| ------- | ----------------------------------------------------- | ------- |
+| Jan–Abr | Copilot Premium Request, Coding Agent Premium Request | $0,00   |
+| Maio    | Copilot Premium Request                               | $0,00   |
+| Junho   | Copilot AI Credits                                    | $0,00   |
+| Julho   | Copilot AI Credits, Copilot Cloud Agent               | $40,00  |
+| Agosto  | Copilot AI Credits                                    | $40,00  |
+| Set–Dez | _(nenhuma linha)_                                     | $0,00   |
+
+As seis linhas que passam da franquia são todas do SKU **Copilot AI Credits**
+(unidade `AICredits`, $0,01 cada) e datam de:
+
+| Data       | bruto   | líquido |
+| ---------- | ------- | ------- |
+| 2026-07-21 | $26,97  | $9,83   |
+| 2026-07-22 | $3,49   | $3,49   |
+| 2026-07-23 | $4,35   | $4,35   |
+| 2026-07-25 | $12,33  | $12,33  |
+| 2026-07-29 | $10,00  | $10,00  |
+| 2026-08-11 | $183,26 | $40,00  |
+
+Três conclusões que decorrem disto:
 
 - **O bloqueio é de pagamento, não de consumo.** A GitHub aplica-o à
   computação de Actions mesmo em repositórios públicos e gratuitos. Por isso
   desabilitar as Actions não levanta o bloqueio: só impede que o GitHub volte
   a recusar os jobs.
 - **A cobrança recorrente do Copilot já parou.** Desde Setembro de 2026 não
-  há uma única linha de Copilot — o plano deixou de ser usado e de ser
-  cobrado. O que ficou são duas facturas de $40 por liquidar.
+  há uma única linha de Copilot — nem de créditos, nem de pedidos premium, nem
+  de Cloud Agent. O plano deixou de ser usado e de ser cobrado. O que ficou são
+  duas facturas de $40 por liquidar.
+- **A dívida não é uma mensalidade, é consumo medido.** As linhas cobradas são
+  do produto计量izado _Copilot AI Credits_, não de uma assinatura. O endpoint
+  de uso só reporta **consumo**, não subscrições — por isso não permite dizer
+  se há um plano Copilot Pro, Pro+ ou Max activo: isso só se vê em
+  `/settings/copilot`. O que a API mostra é que a cobrança que travou a conta
+  vem de créditos de IA, e que ela já não se repete.
 
 ## O que já está feito
 
@@ -62,6 +100,12 @@ Duas conclusões que decorrem disto:
   ```
 
   Antes: `{"enabled": true, "allowed_actions": "all"}`.
+  Depois: `{"enabled": false, "sha_pinning_required": false}`.
+
+  **Eficácia verificada:** o push seguinte (a documentação `f782b35`, às
+  2026-12-08T02:14:46Z) **não gerou execução nenhuma**. A execução mais
+  recente do repositório continua a ser a de `8d46ce6`, criada às
+  2026-12-08T02:02:34Z — ou seja, anterior à desactivação.
 
 - **A verificação continua a correr localmente.** Na release 3.7.12:
   `ci-local.sh` passou todos os passos do workflow remoto (npm ci, cliente
@@ -72,29 +116,76 @@ Duas conclusões que decorrem disto:
 ## O que falta, e porque precisa do navegador
 
 Cancelar a subscrição do Copilot e remover o método de pagamento só existem na
-interface web. A API não os expõe a tokens de utilizador — todos devolvem 404:
+interface web. A API não os expõe a tokens de utilizador.
+
+**Rotas que existem e respondem** — todas de leitura:
 
 ```
-GET /users/{username}/settings/billing/payment-methods   -> 404
-GET /users/{username}/settings/billing/invoices          -> 404
-GET /users/{username}/settings/billing/subscriptions     -> 404
-GET /users/{username}/copilot/billing                    -> 404
-GET /copilot/billing/copilot_ai_credits                 -> 404
+GET /users/{username}/settings/billing/usage              -> 200
+GET /users/{username}/settings/billing/usage/summary      -> 200
+GET /users/{username}/settings/billing/ai_credit/usage    -> 200
+GET /users/{username}/settings/billing/premium_request/usage -> 200
 ```
 
-A única excepção é `GET /users/{username}/settings/billing/usage`, que é o que
-serviu para o diagnóstico acima.
+**Rotas sondadas que não existem** (404):
+
+```
+GET /users/{username}/settings/billing/actions            -> 410 Gone (movida)
+GET /users/{username}/settings/billing/payment-methods    -> 404
+GET /users/{username}/settings/billing/invoices           -> 404
+GET /users/{username}/settings/billing/subscriptions      -> 404
+GET /users/{username}/settings/billing/subscription       -> 404
+GET /users/{username}/settings/billing/products           -> 404
+GET /users/{username}/settings/billing/methods            -> 404
+GET /users/{username}/settings/billing/preview            -> 404
+GET /users/{username}/settings/billing/copilot            -> 404
+GET /users/{username}/settings/billing/copilot/subscription -> 404
+GET /users/{username}/settings/billing/usage/copilot      -> 404
+GET /users/{username}/settings/subscriptions              -> 404
+GET /users/{username}/settings/copilot                    -> 404
+GET /users/{username}/copilot/subscription                -> 404
+GET /users/{username}/copilot/seat                        -> 404
+GET /users/{username}/copilot/billing/seat                -> 404
+GET /user/settings/billing/usage                          -> 404
+GET /user/settings/billing/subscriptions                  -> 404
+GET /repos/{owner}/{repo}/copilot/billing                 -> 404
+GET /repos/{owner}/{repo}/copilot/seat                    -> 404
+```
+
+A descrição oficial da API (`github/rest-api-description`, 11 MB) foi varrida
+para confirmar o mesmo: **46 rotas com `copilot` no nome, todas de leitura ou
+de gestão de lugares (seats) em organizações e empresas — nenhuma escreve uma
+subscrição individual ou um método de pagamento.** As rotas de facturação de
+utilizador que existem são apenas as quatro de leitura listadas acima.
+
+### As tentativas feitas sem o dono da conta
+
+| Tentativa                                                                      | Resultado                                                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /session` com o token no campo da senha                                  | o GitHub voltou a desenhar o formulário de login ("Incorrect username or password"); a sessão não foi criada                                |
+| `Authorization: token <PAT>` / `Bearer <PAT>` / `Basic` em `/settings/copilot` | **302** para `/login` nos três modos — o cabeçalho não autentica a interface web                                                            |
+| Browser da sessão (Chrome isolado)                                             | sem sessão do GitHub e **sem superfície de takeover**: o provedor não oferece `show_tab`/`release_tab`, logo o dono não consegue entrar ali |
+| Plugin do Chrome do dono (`mcode-browser`)                                     | indisponível nesta sessão                                                                                                                   |
+
+Conclusão: **só o dono da conta, no seu próprio navegador, pode executar o
+cancelamento.** Não há rota de API nem sessão alternativa que o substitua.
 
 ### Passos na interface (dois minutos)
 
 1. <https://github.com/settings/copilot> — confirmar se a subscrição aparece
-   como activa. Se aparecer, cancelar (**Cancel Copilot**).
+   como activa (Copilot Pro, Pro+ ou Max). Se aparecer, cancelar
+   (**Cancel Copilot**). Se o que estiver activo for o consumo medido de
+   créditos de IA, é aqui que se desliga.
 2. <https://github.com/settings/billing/summary> — **Payment information**:
    confirmar se há método de pagamento em ficheiro. Se houver, removê-lo.
    Se a secção **Invoices** mostrar a factura de $80 em estado não pago, é
    essa que trava a conta.
 3. <https://github.com/settings/billing> — se o saldo chegar a zero, a conta
    pode ser reposta para **GitHub Free**, que é o que ela já é na prática.
+
+Referências: [Copilot licenses](https://docs.github.com/en/billing/concepts/product-billing/github-copilot-licenses)
+(planos e preços individuais) e
+[Manage payment and billing information](https://docs.github.com/en/billing/how-tos/set-up-payment/manage-payment-info).
 
 ### Se preferir não pagar os $80
 

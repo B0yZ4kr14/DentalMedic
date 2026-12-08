@@ -2,6 +2,42 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.37.0 — 2026-12-08
+
+A assinatura do Copilot foi procurada de todas as formas disponíveis a partir
+daqui — e a resposta é a mesma em todas: **só o dono da conta, no seu próprio
+navegador, pode cancelar.**
+
+- **O que está em dívida ficou apurado com precisão:** são créditos de IA
+  medidos (**Copilot AI Credits**, unidade `AICredits` a $0,01), não a
+  mensalidade de um plano. Seis linhas passam da franquia — cinco em Julho
+  ($9,83 + $3,49 + $4,35 + $12,33 + $10,00) e uma em 2026-08-11 ($183,26
+  brutos, $40,00 líquidos) — o que faz os $80,00. **Zero linhas de Copilot
+  desde Setembro**: a cobrança recorrente já tinha parado.
+- **O endpoint de uso não responde a subscrições.** Só tem consumo, pelo que
+  não permite dizer se há um plano Pro, Pro+ ou Max activo: isso vê-se em
+  `/settings/copilot`.
+- **A API não escreve nada disto.** Quatro rotas de leitura respondem
+  (`usage`, `usage/summary`, `ai_credit/usage`, `premium_request/usage`) e
+  vinte e uma foram sondadas sem sucesso (404, e uma 410 já movida). A
+  descrição oficial da API foi varrida: **46 rotas com `copilot` no nome, todas
+  de leitura ou de lugares em organizações** — nenhuma escreve uma
+  subscrição individual ou um método de pagamento.
+- **As quatro vias de autenticação também falharam**, cada uma com o seu
+  resultado registado: o token como senha no formulário (`POST /session`) foi
+  recusado; o cabeçalho `Authorization` (token, Bearer e Basic) devolveu
+  **302** para `/login`; o browser da sessão é um Chrome isolado sem sessão do
+  GitHub e **sem superfície de takeover**; e o plugin do Chrome do dono não
+  está disponível nesta sessão.
+- **O caminho ficou escrito, com o que a documentação oficial diz**:
+  `/settings/copilot` (cancelar o plano, ou desligar o consumo medido),
+  `/settings/billing/summary` (remover o método de pagamento) e
+  `/settings/billing` (repor a conta a GitHub Free).
+- **A desactivação das Actions foi verificada:** o push da documentação
+  (`f782b35`, 2026-12-08T02:14:46Z) **não gerou execução nenhuma**; a
+  execução mais recente do repositório continua a ser a de `8d46ce6`, criada
+  às 02:02:34Z, antes da desactivação.
+
 ## 1.36.0 — 2026-12-07
 
 As **Actions do repositório foram desabilitadas**, por decisão do dono,

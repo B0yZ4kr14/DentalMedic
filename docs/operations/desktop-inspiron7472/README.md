@@ -1,6 +1,6 @@
 # DentalMedic — implantação no desktop-inspiron7472
 
-**Versão documental:** 1.5.0 · **Data:** 06/12/2026 · **Fuso dos registros:** UTC−03:00.
+**Versão documental:** 1.6.0 · **Data:** 08/12/2026 · **Fuso dos registros:** UTC−03:00.
 
 Registro da instalação do DentalMedic no desktop Linux `desktop-inspiron7472`,
 com aplicação e banco em containers, persistência nos caminhos XDG do usuário e
@@ -31,6 +31,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência do deploy da 3.7.11, com os registos perdidos reparáveis por comando](evidence/2026-12-07-release-3711-deploy.json).
 - [Evidência da reescrita do historial, que removes a marca anterior do repositório](evidence/2026-12-07-history-rewrite.json), com o [mapa de SHAs](evidence/2026-12-07-history-rewrite-commit-map.txt).
 - [Evidência do deploy da 3.7.12, com a varredura de configuração e código morto](evidence/2026-12-07-release-3712-deploy.json).
+- [Evidência da auditoria da assinatura do Copilot e da confirmação de que as Actions desligadas geram zero execuções](evidence/2026-12-08-copilot-subscription-audit.json).
 - [O bloqueio de facturação que impede a CI remota de correr, com o diagnóstico e o caminho para o levantar](github-billing-block.md).
 - Relatório operacional original no alvo: `~/.config/dentalmedic/DEPLOYMENT.md` (0600).
 - A evidência separa verificações históricas da implantação da coleta somente de

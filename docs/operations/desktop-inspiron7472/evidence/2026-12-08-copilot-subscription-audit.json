@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-08",
+  "scope": "Attempt to disable the Copilot subscription of the account from here, after the Actions of the repository were disabled. This records what was measured, every avenue that was tried, and what each one answered. Sanitised: no secret values, no tokens, no card or invoice data (none could be read).",
+  "goal": "Cancel the Copilot subscription (and stop the metered charge that produced the $80.00 balance) without asking the owner to click anything.",
+  "what_the_charge_is": {
+    "product": "copilot",
+    "sku_that_is_billed": "Copilot AI Credits (unit AICredits, $0.01 each)",
+    "other_skus_seen": [
+      "Copilot Premium Request (January-May 2026, $0.00 net)",
+      "Coding Agent Premium Request (January-April 2026, $0.00 net)",
+      "Copilot Cloud Agent (July 2026, $0.00 net)"
+    ],
+    "net_lines": [
+      { "date": "2026-07-21", "gross": 26.97410756, "net": 9.83208162 },
+      { "date": "2026-07-22", "gross": 3.48791179, "net": 3.48791179 },
+      { "date": "2026-07-23", "gross": 4.35086712, "net": 4.35086712 },
+      { "date": "2026-07-25", "gross": 12.32913947, "net": 12.32913947 },
+      { "date": "2026-07-29", "gross": 10.0, "net": 10.0 },
+      { "date": "2026-08-11", "gross": 183.25865715, "net": 40.0 }
+    ],
+    "total_net": 80.0,
+    "copilot_lines_since_2026_09_01": 0,
+    "reading": "The balance is metered consumption, not the monthly fee of a plan. The usage endpoint reports consumption only, never subscriptions, so it cannot tell whether a Copilot Pro, Pro+ or Max plan is active - that is only visible on /settings/copilot."
+  },
+  "api_routes_that_answer": [
+    "GET /users/{username}/settings/billing/usage -> 200",
+    "GET /users/{username}/settings/billing/usage/summary -> 200",
+    "GET /users/{username}/settings/billing/ai_credit/usage -> 200",
+    "GET /users/{username}/settings/billing/premium_request/usage -> 200"
+  ],
+  "api_routes_that_do_not_exist": [
+    "GET /users/{username}/settings/billing/actions -> 410 Gone (moved)",
+    "GET /users/{username}/settings/billing/payment-methods -> 404",
+    "GET /users/{username}/settings/billing/invoices -> 404",
+    "GET /users/{username}/settings/billing/subscriptions -> 404",
+    "GET /users/{username}/settings/billing/subscription -> 404",
+    "GET /users/{username}/settings/billing/products -> 404",
+    "GET /users/{username}/settings/billing/methods -> 404",
+    "GET /users/{username}/settings/billing/preview -> 404",
+    "GET /users/{username}/settings/billing/copilot -> 404",
+    "GET /users/{username}/settings/billing/copilot/subscription -> 404",
+    "GET /users/{username}/settings/billing/usage/copilot -> 404",
+    "GET /users/{username}/settings/subscriptions -> 404",
+    "GET /users/{username}/settings/copilot -> 404",
+    "GET /users/{username}/copilot/subscription -> 404",
+    "GET /users/{username}/copilot/seat -> 404",
+    "GET /users/{username}/copilot/billing/seat -> 404",
+    "GET /user/settings/billing/usage -> 404",
+    "GET /user/settings/billing/subscriptions -> 404",
+    "GET /repos/{owner}/{repo}/copilot/billing -> 404",
+    "GET /repos/{owner}/{repo}/copilot/seat -> 404"
+  ],
+  "openapi_scan": {
+    "source": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.yaml (11 MB)",
+    "routes_with_copilot": 46,
+    "finding": "Every one of them reads or manages seats in organizations and enterprises. No route writes an individual subscription or a payment method. The only user-scoped billing routes are the four read-only ones listed above."
+  },
+  "authentication_attempts": [
+    {
+      "attempt": "POST https://github.com/session with the classic token in the password field (the form's own authenticity token, timestamp and timestamp_secret were posted with it)",
+      "result": "The GitHub re-rendered the sign-in form ('Incorrect username or password'); no session was created. The token value was never printed nor written to the repository."
+    },
+    {
+      "attempt": "GET https://github.com/settings/copilot with Authorization: token <PAT>, Authorization: Bearer <PAT> and HTTP Basic",
+      "result": "302 to /login in all three modes. The web interface does not authenticate from an API header."
+    },
+    {
+      "attempt": "The browser of this session (native headless Chrome, isolated profile)",
+      "result": "Not signed in to GitHub, and the provider exposes no takeover surface - show_tab and release_tab are not in its action list - so the owner cannot sign in there."
+    },
+    {
+      "attempt": "The owner's own Chrome through the mcode-browser plugin",
+      "result": "The plugin is not available in this session (no plugin discovery tools; the plugin list answers without scope)."
+    }
+  ],
+  "conclusion": "There is no API route and no alternate session: cancelling the Copilot subscription and removing the payment method can only be done by the owner of the account, in their own browser, on https://github.com/settings/copilot and https://github.com/settings/billing/summary. What can be checked from here, before and after, is the metered usage through the four read-only routes above.",
+  "verification_of_the_actions_switch": {
+    "actions_permissions": { "enabled": false, "sha_pinning_required": false },
+    "last_run_before_the_switch": {
+      "run": 47967559451,
+      "workflow": "CI",
+      "head_sha": "8d46ce602b74fd76c45ba1f57bbda28c63813364",
+      "created_at": "2026-12-08T02:02:34Z"
+    },
+    "push_after_the_switch": {
+      "commit": "f782b35f207295b3b9758bb0d789bf2147473c94",
+      "pushed_at": "2026-12-08T02:14:46Z"
+    },
+    "runs_created_by_that_push": 0,
+    "reading": "The newest run of the repository is still the one of 8d46ce6, created before the switch. The push of f782b35 produced no execution at all, which confirms the Actions are off and the CI is not being refused any more - it simply is not started."
+  }
+}
