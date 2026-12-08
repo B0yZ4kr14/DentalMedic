@@ -66,14 +66,45 @@ def png_size(path):
 
 
 def tracked_files():
-    """The files that make up the deployed tree."""
-    out = subprocess.run(
-        ['git', '-C', str(ROOT), 'ls-files', '--cached', '--others', '--exclude-standard'],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [line for line in out.stdout.splitlines() if line.strip()]
+    """The files that make up the deployed tree.
+
+    In the repository it is the list of tracked files. On the target the tree
+    is not a git checkout - it is a copy - so the tree itself is walked, with
+    the runtime directories left out.
+    """
+    try:
+        out = subprocess.run(
+            ['git', '-C', str(ROOT), 'ls-files', '--cached', '--others', '--exclude-standard'],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        files = [line for line in out.stdout.splitlines() if line.strip()]
+        if files:
+            return files
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return deployed_tree_files()
+
+
+def deployed_tree_files():
+    """The files of a deployed tree that is not a git checkout."""
+    skip_dirs = {'.git', 'node_modules', '.next', 'coverage', 'data', 'browser', 'backups'}
+    files = []
+    for base, directories, names in os.walk(ROOT):
+        directories[:] = [name for name in directories if name not in skip_dirs]
+        for name in names:
+            path = pathlib.Path(base) / name
+            relative = path.relative_to(ROOT)
+            if str(relative).startswith('lib/generated'):
+                continue
+            if path.is_symlink() or not path.is_file():
+                continue
+            # Backups and half-written files are not part of the tree.
+            if '.bak.' in name or name.endswith('.new'):
+                continue
+            files.append(str(relative))
+    return sorted(files)
 
 
 def run(command, env=None, cwd=None):
