@@ -11,6 +11,46 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.12] - 2026-12-07
+
+The sweep came back with a real finding: a setting the installation could
+change that nothing was reading.
+
+### Fixed
+
+- **`MAX_FILE_SIZE` is now a real ceiling.** It was documented in both
+  example files and read by nobody, while seven endpoints each carried their
+  own hardcoded limit — so an operator who set it changed nothing, and the
+  value in the example (10 MB) silently disagreed with the limit on a data
+  import (20 MB). It is now a global ceiling over the uploads: it can only
+  lower a limit, never raise one, and unset every endpoint keeps exactly the
+  limit it had. The error states the limit that was applied, so the number the
+  person is given is the number that was enforced.
+- **The variables the code reads and no file documented are documented**:
+  the Google Calendar and Outlook Calendar OAuth credentials, and the app URL
+  fallback.
+
+### Removed
+
+- **Two exports nobody calls are out**: `childLogger` in `lib/logger.ts` and
+  `formatDateTime` in `lib/treatment-utils.ts` — confirmed dead by the
+  compiler and by a search of the whole repository.
+
+### Changed
+
+- **The git history was rewritten**, so that the old brand appears in no
+  commit, file, commit message or tag message. The content of this release
+  did not change — the tree of `HEAD` is byte for byte identical — but every
+  commit has a new SHA, so the branches and the tags were pushed with
+  `--force`. The map of the old and the new SHAs is published in the
+  operations documentation, so the evidence of the earlier deployments stays
+  traceable. The backup of the previous history was written before the
+  rewrite and verified.
+- **The size messages became one message with the limit in it**, so that the
+  limit that is enforced is the limit that is stated.
+- **The tax backfill script has an entry point** (`npm run tax:backfill`),
+  like the other maintenance scripts.
+
 ## [3.7.11] - 2026-12-07
 
 The snapshot said what the lost records were; it now says how to put them

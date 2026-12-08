@@ -1,6 +1,6 @@
 {
   "name": "dentalmedic",
-  "version": "3.7.11",
+  "version": "3.7.12",
   "description": "Free, open-source dental clinic and hospital management system for India and beyond — AI-powered, GST billing, patient portal, tele-dentistry, self-hosted with Docker",
   "private": true,
   "engines": {

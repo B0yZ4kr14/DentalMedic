@@ -1,6 +1,6 @@
 {
   "redaction": {
-    "note": "Occurrences of the previous brand were replaced with markers. The literal original values were not deleted: they remain in the git history of this repository, in the commits before the sanitisation revision of 2026-12-07.",
+    "note": "Occurrences of the previous brand were replaced with markers. The literal original values were not deleted at the time: they were in the git history, in the commits before the sanitisation revision of 2026-12-07. That history was rewritten on the same day, so the literals are no longer in this repository — the copy taken before the rewrite is kept outside it, and the map of the old and the new SHAs says which commit each of them became.",
     "applied_at": "2026-12-07",
     "reason": "Removal of the mentions of the previous brand of the product."
   },

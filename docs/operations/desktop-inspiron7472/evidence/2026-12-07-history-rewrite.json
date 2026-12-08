@@ -1,0 +1,238 @@
+{
+  "date": "2026-12-07",
+  "what_was_done": "The git history was rewritten so that no commit, file, commit message or tag message carries the old brand any more. The working tree was already free of it; the history was not.",
+  "why": "The owner chose to rewrite the history rather than leave the old brand in it. The rewrite is destructive by nature: every commit gets a new SHA and the tags are rewritten with it.",
+  "the_tool": {
+    "what": "git-filter-repo 2.47.0",
+    "how_it_was_installed": "uv tool install git-filter-repo — isolated from the project and from the system python",
+    "the_backup": "a bundle of every ref was written first and verified: /home/b0yz4kr14/Projects/dentalmedic-history-before-rewrite-2026-12-07.bundle (complete history, sha1)"
+  },
+  "the_rules": {
+    "the_substitutions": [
+      "the name as a capitalised word -> DentalMedic",
+      "the name as two capitalised words -> DentalMedic (the sidebar version label and the PDF footer)",
+      "the name as two lower-case words -> dental records management software (the metadata keyword)",
+      "the name in kebab-case -> dentalmedic (the package name, the image name, the directory)",
+      "the name concatenated -> dentalmedic (the domain examples)",
+      "the name in snake-case -> dental_medic (the database name)",
+      "the name in upper-case -> DENTAL_MEDIC (the environment variables)",
+      "the name in camel-case -> dentalMedic",
+      "the name escaped for a shields.io badge -> dentalmedic (the hyphen of the old name was doubled there)",
+      "the old repository URL -> the current one",
+      "the old image URL -> the current one"
+    ],
+    "the_commit_messages": "two messages were rewritten by hand rather than by rule, so that they stay true: the initial commit reads 'Initial commit — open-source dental hospital management system' and the rename reads 'refactor: rename the product to DentalMedic'",
+    "the_second_pass": "the generic word 'ERP' was left in the old catalogue wording; a second pass replaced it with the wording the tree uses today, so the history converges with the current files"
+  },
+  "the_verification": {
+    "the_mentions_in_the_files": "zero — every one of the 410 commits was searched for the old name and each of its spellings, including the one escaped in the badge",
+    "the_mentions_in_the_commit_messages": "zero",
+    "the_mentions_in_the_tag_messages": "zero — the tags v2.0.0 to v3.2.0 carried the brand in their annotation",
+    "the_tree_of_head": "byte for byte identical before and after: f77d152998deade440d7b0954df4a4831698c5a2",
+    "what_survived": "410 commits, 37 tags and 6 branches, all of them rewritten and all of them still pointing at the same history"
+  },
+  "the_map": {
+    "the_file": "evidence/2026-12-07-history-rewrite-commit-map.txt — every commit, old SHA then new SHA",
+    "main": {
+      "old": "13364df3a1292607bc53c810e74d5801acf6c07d",
+      "new": "9c17a195f8245f8a52047ef97f25751186d38135"
+    },
+    "the_branches": {
+      "dependabot/npm_and_yarn/dev-dependencies-372038164d": {
+        "old": "7af52d7d9947a74a2d97747441097753f0d90ef6",
+        "new": "cd136f5b8e1ed9fdcbb2caba3c4b77597d9a768c"
+      },
+      "dependabot/npm_and_yarn/production-minor-patch-d3fe1f75e5": {
+        "old": "9a17d59493f2f78b73c99d01d75cf94eabd920c4",
+        "new": "3e1364804eba26932874cd3c40bb8210458737a4"
+      },
+      "docs/desktop-inspiron7472-deployment": {
+        "old": "eebbb676e5cc731e39ad0fe3f7dcf218ad2f4c95",
+        "new": "2d72fff13df1cff068b84d0d2bc2b910b06b6ee3"
+      },
+      "feat/dental-chart-odontogram": {
+        "old": "95ddd7522f9d2be05f98ce57b836a87efd87adc8",
+        "new": "c8ad0e33ecc685f9db7496e5b0c00687a9fe1945"
+      },
+      "main": {
+        "old": "13364df3a1292607bc53c810e74d5801acf6c07d",
+        "new": "9c17a195f8245f8a52047ef97f25751186d38135"
+      },
+      "refactor/rename-dentalmedic": {
+        "old": "1df36cfee836b2fdb5f59d7ffdc9c8f052b5e19d",
+        "new": "091ddc4855b2278232a8d322208cb5e9f181f04a"
+      }
+    },
+    "the_tags": {
+      "v2.0.0": {
+        "old": "210f0539ea76e7d4a69f1758f4277182b36b11cd",
+        "new": "c15e42dc08d586824fce9bed7f5f80ab06b49799"
+      },
+      "v2.0.1": {
+        "old": "f70e7e0d9f9d914e417ecb813f425b01f48e631b",
+        "new": "821b4141b996a7b38529d0f25bd031f194d8cdb5"
+      },
+      "v2.1.0": {
+        "old": "38222b1c2c8f46cb1b519ac602cf9b8b57f5657c",
+        "new": "3f1c0d6a34d18333d1fc96ecafab1e567ae7c286"
+      },
+      "v2.1.1": {
+        "old": "9e65ebce3a5012e27507108f0e1483beac5cc5b8",
+        "new": "9fbce92dd41cbcc77403ad2d68e268bbe3b700cf"
+      },
+      "v2.1.2": {
+        "old": "a8b56f9ed0b89291a273719f192fcbb080133af1",
+        "new": "931ad0d4d962867ba23b8872469e5aeca99382b3"
+      },
+      "v3.0.0": {
+        "old": "2ed815dab5c3d9a19c85734f252a8acbd459f2de",
+        "new": "88a1e01dc1d93805366788aa97f239c46af57e1b"
+      },
+      "v3.1.0": {
+        "old": "9a988b2567be535262dc3c01b894af6e3608042a",
+        "new": "7c153320cda95d0262646fcb1e4f8d9dd8731e18"
+      },
+      "v3.2.0": {
+        "old": "e6aaaea57195868775462a5cb8c442aa8394ef50",
+        "new": "09b3f3aabc36ed5eefa64bac3f6d99cbf11cac56"
+      },
+      "v3.3.0": {
+        "old": "795ba9a366d1a3af6856f6d1e26437fb4507a771",
+        "new": "f150edd255fb0ca7d90531040ec7525fbae7d541"
+      },
+      "v3.3.1": {
+        "old": "41f67cb3c75771eea8bb1958903a4bfa56e30af3",
+        "new": "257b435f2db098bbcf8e175ad701799ff2df950a"
+      },
+      "v3.4.0": {
+        "old": "ba5bace2ce11e628acb306d17023ed1ff61e412e",
+        "new": "118ee1fb00e323f3872c6d323e59c2b2ce8625b2"
+      },
+      "v3.4.1": {
+        "old": "04915934431babf752e65fc9c81087c473894666",
+        "new": "4fa23dfda08289e7b4052d96c4e91d6ae1fceecf"
+      },
+      "v3.5.0": {
+        "old": "dfcdf7aa99f8b9103f082a88c82de1f2092c8c88",
+        "new": "b4ebac0c304bd7582f283a5aeea3a9864f778776"
+      },
+      "v3.5.1": {
+        "old": "b76364cefcf1196fc2d1dd6f3bfd45af1333dfce",
+        "new": "0a560624905e42777ea2b07e4c213fea5b464cd2"
+      },
+      "v3.5.2": {
+        "old": "25e92179e61a1c97feb100a31d075382bf149f80",
+        "new": "794cdacca8a20e374d7e99dd104463d0e9dc90ce"
+      },
+      "v3.6.0": {
+        "old": "2f80dd8f821764e36c5e983c023bc6d073ab66cf",
+        "new": "eacdde341a2245b15539ba02c2b6becf8f771954"
+      },
+      "v3.6.1": {
+        "old": "c99136fc5c956c438346d84653645c095f3e8136",
+        "new": "15deb34426214aef5e203bf36245d8f7724125b2"
+      },
+      "v3.6.2": {
+        "old": "6ddd3d6503f6a833186358546793fd95c5732f19",
+        "new": "2a34c23ef106b507a5d554fb7b7010bfc4003912"
+      },
+      "v3.6.3": {
+        "old": "8e8e5630cc06da92eac0847e3fe19c27f70d2556",
+        "new": "6cc0407fea2a322d295f51fe1b969708a7822276"
+      },
+      "v3.6.4": {
+        "old": "025e038fce92c4aae9e17fbf93f42aa830708252",
+        "new": "0fda81ab4a14d1066dc6c8aea3d070b02bd4b32b"
+      },
+      "v3.6.5": {
+        "old": "aee2ac38c6b011fdf9324e216ad8dcc7b075bc3a",
+        "new": "8ae56ef42d26aaa7c05ae88c96e3a81d9ecce359"
+      },
+      "v3.6.6": {
+        "old": "82f1b8b3aeef2e9051a05546e4afd826ad441589",
+        "new": "96a0e788e41b4c8f2fe1fc04fb5956f02f7a464d"
+      },
+      "v3.6.7": {
+        "old": "25a3f87c4fad915b8b9ed0bac842d82de024cf04",
+        "new": "f406cf99cfec37e5064c0110e2a5fffa9ef16add"
+      },
+      "v3.6.8": {
+        "old": "63754e9b5fca1acecc4928bafdb9c5b2b63de7db",
+        "new": "b2650a63e1ce07c75cf8f646b6bc3c022abef948"
+      },
+      "v3.6.9": {
+        "old": "f55a3b67b339b3475a604d7819bdc934586d6a5a",
+        "new": "53f92ab8f3435298ebca42b274ead06219ad96cb"
+      },
+      "v3.7.0": {
+        "old": "4370b350ab34d30c5fafd4941d528d298812a569",
+        "new": "d1b87a6b5f278cefd55b6753b0c6a3ca3fe78c1a"
+      },
+      "v3.7.1": {
+        "old": "297fd6352087b8d411f974739bffb68c97f44e61",
+        "new": "ab93c6c986a378d950084b3cc412a769dbd4f493"
+      },
+      "v3.7.10": {
+        "old": "b10a091ed596c131a54098bf453b1361b4a0f660",
+        "new": "0ed1e7812e222c77dc05b29bb00bdb5de3517f9a"
+      },
+      "v3.7.11": {
+        "old": "5c40a6bfe639ff0aca9b34c310748ff50476c6a9",
+        "new": "7b95532cd631e0af85b5240e5961ee9a21ed1970"
+      },
+      "v3.7.2": {
+        "old": "9efeffd31621ea0cf80e5bf1d272504adc79e824",
+        "new": "4dc4661cb96484ba91c3f73ff1b69f95c37040f6"
+      },
+      "v3.7.3": {
+        "old": "0703774aaa6507cea23e81aa050f5a34d0468e01",
+        "new": "9e87297fbf5952288f675e293b2b5292c099b2a5"
+      },
+      "v3.7.4": {
+        "old": "96a80cfe4b0c0eb0ae5f5d31fdf746ec8739ec62",
+        "new": "ed8657c382e97ed185f2e1a65b26f07bd3c19bec"
+      },
+      "v3.7.5": {
+        "old": "e22036d82ccb29ea7d1f9de93da27b95c0ef48be",
+        "new": "8a53158790cf9c228497be30ba0d4404825db8db"
+      },
+      "v3.7.6": {
+        "old": "d58d89e96af49762cc13787214d7a7225a415705",
+        "new": "70d2b1e7887417a18b8c7918804b3e3afe87379e"
+      },
+      "v3.7.7": {
+        "old": "228408cc5600ba06f24d4868cce11c80ab5e2b29",
+        "new": "9915340622d072e952f570c97c55e6a3b90f981f"
+      },
+      "v3.7.8": {
+        "old": "5293ac81d58a16ddf34387ea4e9b163d2591dce4",
+        "new": "eb89f01ea28f2f69540a4f6e9075c5b86985ad61"
+      },
+      "v3.7.9": {
+        "old": "eef261d7a04a6da4dc2018b1125c84aba762cd92",
+        "new": "38b4d3a16d24cb444bad3f0869a3dba2ea7749d5"
+      }
+    },
+    "the_commits_the_evidence_files_cite": {
+      "the_release_3_7_11": {
+        "old": "694058a0a98b814e378a1c494b25dddb7efcc37c",
+        "new": "32a9955dc952337c10c898896a2f5169ee116bf5"
+      },
+      "the_initial_commit": {
+        "old": "abef6cb7a3d887508cfde7ddc9ca31013bae6047",
+        "new": "ea77542c7e1539323f38971fb069a958b37b586f"
+      }
+    }
+  },
+  "what_was_left_on_purpose": {
+    "three_lines_of_evidence": "the sanitisation evidence quotes the old wording of the import prompt in order to record what it was replaced by; rewriting that record would make it say the same thing became itself, so it was left as it is — the word there is the old wording being quoted, not the name of the product",
+    "the_upstream_remote": "the upstream remote points at the author's own repository, which still exists under its old name and is not ours to rename; it is configuration of the local clone, not content of the repository",
+    "the_image_on_the_host": "the running image is named after the SHA it was built from, and the old SHA is what its name carries; the name stays as it is until the next deployment"
+  },
+  "the_consequences": {
+    "the_publication": "every branch and every tag was pushed with --force, because their SHAs changed",
+    "the_evidence_of_the_past_deployments": "the older evidence files cite the SHAs those releases were deployed from; those SHAs no longer resolve, and the map above says which commit each of them became",
+    "the_rollback_on_the_host": "the image of the previous release stays on disk under its own name, so the rollback does not depend on the SHA continuing to resolve"
+  },
+  "a_note_on_the_markers": "the previous name is not written in this file on purpose: the same convention as the other redacted evidence — a marker instead of the literal — so that a search for the old name in this repository finds nothing"
+}

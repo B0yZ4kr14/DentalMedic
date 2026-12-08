@@ -2,6 +2,36 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.34.0 — 2026-12-07
+
+O historial git foi reescrito: a marca anterior deixou de aparecer em qualquer
+commit, ficheiro, mensagem de commit ou mensagem de tag. A árvore de trabalho
+já não a tinha; o historial tinha.
+
+- **A reescrita foi feita com o git-filter-repo 2.47.0**, instalado de forma
+  isolada (`uv tool install`), depois de uma cópia de segurança de todas as
+  refs — verificada, com o historial completo.
+- **O conteúdo da release actual não mudou:** a árvore de `HEAD` é byte a byte
+  igual antes e depois (`f77d152998deade440d7b0954df4a4831698c5a2`). O que
+  mudou foram os SHA: 410 commits, 37 tags e 6 ramos reescritos.
+- **Duas mensagens foram reescritas à mão, para continuarem verdadeiras:** o
+  commit inicial passou a "Initial commit — open-source dental hospital
+  management system" e o da marca a "refactor: rename the product to
+  DentalMedic".
+- **Três linhas ficaram como estavam, de propósito:** a evidência da
+  sanitização cita a frase antiga ("from your previous ERP") para registar o
+  que mudou; reescrevê-la faria a evidência dizer que a frase se substituiu
+  por si mesma.
+- **O mapa de SHAs está publicado**, para que as evidências das implantações
+  antigas continuem a ser localizáveis:
+  [2026-12-07-history-rewrite-commit-map.txt](evidence/2026-12-07-history-rewrite-commit-map.txt).
+- **Uma referência ficou com a marca, de propósito:** o remoto `upstream`
+  aponta para o repositório do autor, que ainda existe com o nome antigo e não
+  é nosso para renomear. É configuração da cópia local, não conteúdo do
+  repositório.
+- Evidência:
+  [2026-12-07-history-rewrite.json](evidence/2026-12-07-history-rewrite.json).
+
 ## 1.33.0 — 2026-12-07
 
 A release 3.7.11 — a que torna os registos perdidos reparáveis por comando —
