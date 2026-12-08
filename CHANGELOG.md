@@ -11,6 +11,21 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.13] - 2026-12-08
+
+The icon was flat. Now it has a light source.
+
+### Changed
+
+- **The icon is a blue tooth with volume.** The old one was a white shape on a
+  flat cyan tile — a silhouette with no light in it. The new one is a molar seen
+  from the front, wide crown and two roots, filled with a gradient that runs
+  from a lit upper left to a deep lower right, with a specular sheen on the
+  crown, a rim light down the right edge, occlusion where the roots meet, and a
+  soft contact shadow on the tile. It is drawn once, as vector, and rasterised
+  from that single source, so the browser icon and the desktop launcher show
+  the same drawing.
+
 ## [3.7.12] - 2026-12-07
 
 The sweep came back with a real finding: a setting the installation could

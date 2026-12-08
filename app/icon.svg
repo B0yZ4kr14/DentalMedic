@@ -1,5 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#0891B2"/>
-  <path d="M16 6c-2.5 0-4.5 1-5.5 3-.8 1.6-.5 3.5.2 5.2.5 1.2 1 2.5 1 3.8v4c0 2.2 1.8 4 4 4h.6c2.2 0 4-1.8 4-4v-4c0-1.3.5-2.6 1-3.8.7-1.7 1-3.6.2-5.2C20.5 7 18.5 6 16 6z" fill="white" opacity="0.9"/>
-  <path d="M13 14.5c0-.3.2-.5.5-.5h5c.3 0 .5.2.5.5s-.2.5-.5.5h-5c-.3 0-.5-.2-.5-.5z" fill="#0891B2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DentalMedic">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#EAF3FE"/>
+      <stop offset="1" stop-color="#C6DCFA"/>
+    </linearGradient>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="46" y2="51">
+      <stop offset="0" stop-color="#9BD3FB"/>
+      <stop offset="0.4" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#123296"/>
+    </linearGradient>
+    <radialGradient id="spec" gradientUnits="userSpaceOnUse" cx="24" cy="16" r="20">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="43" cy="47" r="25">
+      <stop offset="0" stop-color="#05205A" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#05205A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <filter id="blurSoft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.8"/>
+    </filter>
+    <path id="half" d="M32 11c5 0 9.5 1 12 3.4 2 2 2.6 5 2 8-1 3.4-3.2 6.6-5.6 8.6-.4 2.6-.6 8-.8 13.8-.1 2.6-.8 5-2.2 5.8-1.4.8-2.8 0-3.2-2-.6-3.4-.8-9.6-.9-14.4-.1-1.2-.7-1.5-1.3-1.5V11z"/>
+    <clipPath id="tooth">
+      <path d="M32 11c5 0 9.5 1 12 3.4 2 2 2.6 5 2 8-1 3.4-3.2 6.6-5.6 8.6-.4 2.6-.6 8-.8 13.8-.1 2.6-.8 5-2.2 5.8-1.4.8-2.8 0-3.2-2-.6-3.4-.8-9.6-.9-14.4-.1-1.2-.7-1.5-1.3-1.5V11z"/>
+      <path d="M32 11c-5 0-9.5 1-12 3.4-2 2-2.6 5-2 8 1 3.4 3.2 6.6 5.6 8.6.4 2.6.6 8 .8 13.8.1 2.6.8 5 2.2 5.8 1.4.8 2.8 0 3.2-2 .6-3.4.8-9.6.9-14.4.1-1.2.7-1.5 1.3-1.5V11z"/>
+    </clipPath>
+  </defs>
+
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#tile)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#B4D2F2" stroke-width="1"/>
+
+  <g opacity="0.3" filter="url(#blurSoft)" fill="#0A2A6B">
+    <use href="#half"/>
+    <use href="#half" transform="translate(64,0) scale(-1,1)"/>
+  </g>
+
+  <g clip-path="url(#tooth)">
+    <rect width="64" height="64" fill="url(#body)"/>
+    <rect width="64" height="64" fill="url(#shade)"/>
+    <rect width="64" height="64" fill="url(#spec)"/>
+    <ellipse cx="32" cy="9.5" rx="15" ry="5" fill="#FFFFFF" opacity="0.28" filter="url(#blur)"/>
+    <ellipse cx="45.5" cy="25" rx="2.8" ry="15" fill="#E4F2FF" opacity="0.42" filter="url(#blur)"/>
+    <ellipse cx="32" cy="33.5" rx="4" ry="7" fill="#05205A" opacity="0.35" filter="url(#blur)"/>
+  </g>
+
+  <path d="M22.6 12.6c-2.4 1.8-3.6 4.8-3.4 7.6.2 2.3 1.9 3.5 3.8 3.1 2.1-.5 3.3-2.7 2.7-5-.6-2.1-.7-3.8.4-5.2-1.1-.5-2.3-.7-3.5-.5z" fill="#FFFFFF" opacity="0.4" filter="url(#blur)"/>
 </svg>
