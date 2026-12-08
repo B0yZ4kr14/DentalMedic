@@ -11,6 +11,19 @@ before it are not itemized here; see the git history and the
 
 ## [Unreleased]
 
+## [3.7.14] - 2026-12-08
+
+The icon was installed and nobody could see it.
+
+### Fixed
+
+- **The favicon reaches the browser without a session.** The proxy redirected
+  the icon request to the sign-in page, so the first thing anyone saw — the
+  sign-in page, and the patient portal — showed no icon at all. The icon route
+  is now excluded from the matcher, next to the probes that were already
+  excluded for the same kind of reason: it is a static file of the
+  installation, and the browser asks for it before it has a session.
+
 ## [3.7.13] - 2026-12-08
 
 The icon was flat. Now it has a light source.

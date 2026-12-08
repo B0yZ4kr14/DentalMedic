@@ -94,6 +94,7 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - icon.svg (the app icon served by the router metadata)
      * - public folder
      * - api/health and api/ready — the liveness and readiness probes.
      *
@@ -103,7 +104,12 @@ export const config = {
      * session is wasted work, and it couples the probe to the auth layer, so
      * a fault in auth would take the health check down with it — exactly when
      * an accurate health signal matters most.
+     *
+     * The icon is excluded for the same kind of reason, one step softer: it is
+     * a static file of the installation, and the browser asks for it before it
+     * has a session — the sign-in page, the first thing anyone sees, was
+     * showing no icon at all because the request was sent to /login.
      */
-    '/((?!_next/static|_next/image|favicon.ico|public|api/health|api/ready).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.svg|public|api/health|api/ready).*)',
   ],
 }

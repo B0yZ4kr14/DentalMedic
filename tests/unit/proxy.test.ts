@@ -200,4 +200,16 @@ describe('middleware config', () => {
     expect(config.matcher).toBeDefined()
     expect(Array.isArray(config.matcher)).toBe(true)
   })
+
+  it('excludes the icon route from the matcher', () => {
+    // The browser asks for the icon before it has a session. If the matcher
+    // caught it, the request was sent to /login and the sign-in page showed
+    // no icon at all.
+    const [pattern] = config.matcher as string[]
+    const matcher = new RegExp(`^${pattern}$`)
+    expect(matcher.test('/icon.svg')).toBe(false)
+    expect(matcher.test('/favicon.ico')).toBe(false)
+    expect(matcher.test('/login')).toBe(true)
+    expect(matcher.test('/dashboard')).toBe(true)
+  })
 })
