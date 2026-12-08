@@ -183,7 +183,7 @@ describe('POST /api/data-import/upload', () => {
     const res = await mod.POST(req)
     expect(res.status).toBe(400)
     const body = await res.json()
-    expect(body.error).toContain('20MB')
+    expect(body.error).toContain('20 MB')
   })
 
   it('returns 400 when file has no columns', async () => {

@@ -6,8 +6,8 @@ import { parseFile } from '@/lib/import/parsers'
 import { ENTITY_SCHEMAS } from '@/lib/import/schema-definitions'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { formatUploadLimit, uploadLimitBytes } from '@/lib/upload-limits'
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024 // 20MB
 const ALLOWED_EXTENSIONS = ['csv', 'xlsx', 'xls', 'pdf']
 const PREVIEW_ROWS = 100
 
@@ -52,9 +52,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate file size
-    if (file.size > MAX_FILE_SIZE) {
+    const maxSize = uploadLimitBytes(20 * 1024 * 1024)
+    if (file.size > maxSize) {
       return NextResponse.json(
-        { error: await translateError('File exceeds 20MB limit') },
+        {
+          error: await translateError('File exceeds the {limit} limit', {
+            limit: formatUploadLimit(maxSize),
+          }),
+        },
         { status: 400 }
       )
     }

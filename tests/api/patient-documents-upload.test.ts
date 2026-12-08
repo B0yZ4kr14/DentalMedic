@@ -253,7 +253,7 @@ describe('POST /api/patients/[id]/documents', () => {
     const res = await mod.POST(req, ctx)
     expect(res.status).toBe(400)
     const body = await res.json()
-    expect(body.error).toContain('10MB')
+    expect(body.error).toContain('10 MB')
   })
 
   it('returns 401 when not authenticated', async () => {

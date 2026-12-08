@@ -207,7 +207,7 @@ describe('POST /api/patient-portal/upload-photo', () => {
     const res = await photoModule.POST(req)
     expect(res.status).toBe(400)
     const body = await res.json()
-    expect(body.error).toContain('10MB')
+    expect(body.error).toContain('10 MB')
   })
 
   it('returns 401 when patient not authenticated', async () => {

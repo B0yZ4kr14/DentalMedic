@@ -4,9 +4,9 @@ import { prisma } from '@/lib/prisma'
 import { buildStorageKey, getStorage } from '@/lib/storage'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { formatUploadLimit, uploadLimitBytes } from '@/lib/upload-limits'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
-const MAX_SIZE = 2 * 1024 * 1024 // 2 MB
 
 // A logo lives at `{hospitalId}/logo{ext}`, and the extension is derived from
 // the validated MIME type rather than the uploaded filename. That is a small
@@ -63,9 +63,14 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    if (file.size > MAX_SIZE) {
+    const maxSize = uploadLimitBytes(2 * 1024 * 1024)
+    if (file.size > maxSize) {
       return NextResponse.json(
-        { error: await translateError('File size exceeds 2 MB limit') },
+        {
+          error: await translateError('File exceeds the {limit} limit', {
+            limit: formatUploadLimit(maxSize),
+          }),
+        },
         { status: 400 }
       )
     }

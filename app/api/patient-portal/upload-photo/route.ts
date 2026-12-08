@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto'
 import { buildStorageKey, getStorage } from '@/lib/storage'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { formatUploadLimit, uploadLimitBytes } from '@/lib/upload-limits'
 
 /**
  * POST /api/patient-portal/upload-photo
@@ -36,9 +37,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Max 10MB
-    if (file.size > 10 * 1024 * 1024) {
+    const maxSize = uploadLimitBytes(10 * 1024 * 1024)
+    if (file.size > maxSize) {
       return NextResponse.json(
-        { error: await translateError('File size must be under 10MB') },
+        {
+          error: await translateError('File exceeds the {limit} limit', {
+            limit: formatUploadLimit(maxSize),
+          }),
+        },
         { status: 400 }
       )
     }

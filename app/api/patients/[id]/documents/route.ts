@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto'
 import { buildStorageKey, getStorage } from '@/lib/storage'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { formatUploadLimit, uploadLimitBytes } from '@/lib/upload-limits'
 
 // GET /api/patients/[id]/documents - Get all documents for a patient
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -148,10 +149,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     // Validate file size (max 10MB)
-    const maxSize = 10 * 1024 * 1024
+    const maxSize = uploadLimitBytes(10 * 1024 * 1024)
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: await translateError('File size exceeds 10MB limit') },
+        {
+          error: await translateError('File exceeds the {limit} limit', {
+            limit: formatUploadLimit(maxSize),
+          }),
+        },
         { status: 400 }
       )
     }

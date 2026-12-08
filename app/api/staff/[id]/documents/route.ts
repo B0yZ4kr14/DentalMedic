@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto'
 import { buildStorageKey, getStorage } from '@/lib/storage'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { formatUploadLimit, uploadLimitBytes } from '@/lib/upload-limits'
 
 const ALLOWED_TYPES = [
   'image/jpeg',
@@ -16,7 +17,6 @@ const ALLOWED_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]
-const MAX_SIZE = 10 * 1024 * 1024 // 10MB
 
 async function verifyStaff(id: string, hospitalId: string) {
   return prisma.staff.findFirst({ where: { id, hospitalId }, select: { id: true } })
@@ -92,9 +92,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         { status: 400 }
       )
     }
-    if (file.size > MAX_SIZE) {
+    const maxSize = uploadLimitBytes(10 * 1024 * 1024)
+    if (file.size > maxSize) {
       return NextResponse.json(
-        { error: await translateError('File size exceeds 10MB limit') },
+        {
+          error: await translateError('File exceeds the {limit} limit', {
+            limit: formatUploadLimit(maxSize),
+          }),
+        },
         { status: 400 }
       )
     }
