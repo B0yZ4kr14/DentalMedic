@@ -143,16 +143,22 @@ uma e são as do parágrafo acima. A evidência está em
 
 Uma release é a fonte publicada, a imagem construída a partir dela e o manifesto
 que liga as duas. O procedimento é o mesmo em todas as releases e os scripts
-estão versionados em [`release.sh`](release.sh) e
-[`write-manifest.py`](write-manifest.py).
+estão versionados em [`release.sh`](release.sh),
+[`write-manifest.py`](write-manifest.py),
+[`provision.py`](provision.py) e
+[`install-provision.py`](install-provision.py).
 
 Na **estação de suporte**, a partir do repositório:
 
 ```sh
 git ls-files > /tmp/dm-source-files.txt
-scp -q /tmp/dm-source-files.txt \
+# Os digest são calculados aqui, na máquina onde a release é publicada. O
+# alvo compara os seus ficheiros com eles: um ficheiro truncado durante a
+# cópia para a release, em vez de ser registado como está.
+xargs -a /tmp/dm-source-files.txt -d '\n' sha256sum -- \
+    > /tmp/dm-source-digests.txt
+scp -q /tmp/dm-source-files.txt /tmp/dm-source-digests.txt \
     docs/operations/desktop-inspiron7472/release.sh \
-    docs/operations/desktop-inspiron7472/write-manifest.py \
     inspiron7472:/tmp/
 rsync -az --files-from=/tmp/dm-source-files.txt -e ssh ./ \
     inspiron7472:/home/abilidebob/.local/share/dentalmedic/
@@ -168,14 +174,43 @@ diferentes e partilham o `operation.lock`:
 ```sh
 dentalmedic backup
 bash /tmp/release.sh --commit <sha40> --version <x.y.z> \
-    --image dentalmedic-local:source-<sha12> --files /tmp/dm-source-files.txt
+    --image dentalmedic-local:source-<sha12> --files /tmp/dm-source-files.txt \
+    --digests /tmp/dm-source-digests.txt
 python3 ~/.config/dentalmedic/validate.py
 ```
 
-O `release.sh` guarda o `compose.yaml`, o manifesto e o `provision.py`
-anteriores em `~/.config/dentalmedic/release-backup.bak.<hora>`, constrói a
-imagem, escreve o manifesto com o SHA-256 de cada ficheiro da árvore,
-provisiona, sobe a stack e espera pela prontidão.
+O `release.sh` guarda o `compose.yaml`, o manifesto, o `provision.py` e o
+`validate.py` anteriores em `~/.config/dentalmedic/release-backup.bak.<hora>`,
+constrói a imagem, escreve o manifesto com o SHA-256 de cada ficheiro da
+árvore, **instala o provisionador a partir dessa árvore**, provisiona, sobe a
+stack e espera pela prontidão.
+
+O provisionador **viaja com a release**: está versionado em
+[`provision.py`](provision.py), dentro da árvore verificada, e o
+`install-provision.py` copia-o para `~/.config/dentalmedic/provision.py` — o
+destino só o recebe depois de o SHA-256 do ficheiro coincidir com o que o
+manifesto regista, e a escrita é atómica. O release passa assim a correr
+sempre a versão que foi publicada, e não a que ficou de uma implantação
+anterior. Sem os digest, um ficheiro truncado seria registado no manifesto
+tal como chegou; com eles, a implantação pára.
+
+### Ensaiar uma instalação limpa
+
+O provisionador é relocatable: tudo é resolvido a partir do directório
+home. Isso permite ensaiar a instalação **do zero** sem tocar na instalação
+viva — num `HOME` descartável, com a árvore copiada e o manifesto escrito
+como numa release:
+
+```sh
+python3 docs/operations/desktop-inspiron7472/test-provision.py
+```
+
+O ensaio prova que uma instalação limpa cria as credenciais, o `compose.yaml`,
+o comando, a entrada do menu e o ícone (o SVG e os seis PNG tematizados,
+cada um com o tamanho que diz ter); que uma segunda passagem não muda nada e
+não escreve cópias de segurança; que um ficheiro truncado é recusado pelo
+manifesto e um provisionador truncado não é instalado; e que o `HOME` real
+fica como estava. Corre na estação de suporte e no alvo.
 
 ### Provar que os dados não mudaram
 
@@ -379,6 +414,10 @@ Cuidados que já custaram tempo:
   comparação diz **quais** registos se perderam, não só quantos.
 - **O `provision.py` preserva as credenciais** e reescreve a configuração; não o
   execute como diagnóstico de rotina.
+- **O manifesto só vale se os digest forem de origem.** Sem a lista de digest
+  calculada na máquina onde a release foi publicada, o manifesto regista o que
+  chegou ao alvo — e um ficheiro truncado fica registado como está, sem que
+  nada se queixe. Com a lista, a implantação pára antes de provisionar.
 - O `Origin` que o Better Auth aceita é o da instalação (`http://localhost:3100`);
   `http://127.0.0.1:3100` responde 403.
 
@@ -784,7 +823,11 @@ launcher salvo, recolocá-lo no nome original, atualizar os caches e executar
   KDE e GTK confirmaram registro. Um hint não equivale a falha de lançamento.
 - **Provisionamento:** `provision.py` verifica o manifesto e preserva credenciais,
   mas escreve configuração e pode ajustar a raiz de uploads. Não executá-lo como
-  diagnóstico de rotina nem como atualizador genérico.
+  diagnóstico de rotina nem como atualizador genérico. É versionado e é
+  instalado a partir da árvore da release, verificado contra o manifesto; a
+  cópia em `~/.config/dentalmedic/provision.py` é a que o release executa, e
+  o ensaio de instalação limpa está em
+  [`test-provision.py`](test-provision.py).
 - **Logs:** inspecionar localmente e sanear antes de compartilhar. Não imprimir
   `docker compose config` expandido, `.env`, dump SQL ou anexos em suporte externo.
 - **Sem correio:** a instalação **não envia e-mails**. A autenticação é local

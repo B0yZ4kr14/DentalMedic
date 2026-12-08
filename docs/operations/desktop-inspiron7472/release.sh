@@ -3,6 +3,7 @@
 # sincronizada para lá. Nunca imprime segredos.
 #
 #   release.sh --commit <sha40> --version <x.y.z> --image <tag> --files <lista>
+#              [--digests <lista de digest>]
 #
 # O snapshot do banco é um comando à parte (`dentalmedic backup`): o snapshot e
 # esta operação partilham o operation.lock e um bloqueia o outro.
@@ -11,11 +12,13 @@ set -euo pipefail
 APP=/home/abilidebob/.local/share/dentalmedic
 CFG=/home/abilidebob/.config/dentalmedic
 BASE=http://127.0.0.1:3100
+OPS="$APP/docs/operations/desktop-inspiron7472"
 
 COMMIT=""
 VERSION=""
 IMAGE=""
 FILES=""
+DIGESTS=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -23,12 +26,13 @@ while [ $# -gt 0 ]; do
     --version) VERSION="$2"; shift 2 ;;
     --image) IMAGE="$2"; shift 2 ;;
     --files) FILES="$2"; shift 2 ;;
+    --digests) DIGESTS="$2"; shift 2 ;;
     *) echo "argumento desconhecido: $1" >&2; exit 2 ;;
   esac
 done
 
 if [ -z "$COMMIT" ] || [ -z "$VERSION" ] || [ -z "$IMAGE" ] || [ -z "$FILES" ]; then
-  echo "uso: release.sh --commit <sha40> --version <x.y.z> --image <tag> --files <lista>" >&2
+  echo "uso: release.sh --commit <sha40> --version <x.y.z> --image <tag> --files <lista> [--digests <lista>]" >&2
   exit 2
 fi
 if [ ! -f "$FILES" ]; then
@@ -39,7 +43,13 @@ fi
 stamp=$(date +%Y%m%d-%H%M%S)
 backup="$CFG/release-backup.bak.$stamp"
 mkdir -p "$backup"
-cp -p "$CFG/compose.yaml" "$CFG/source-manifest.json" "$CFG/provision.py" "$backup/"
+# Numa instalação limpa não há ainda nada para reverter: o que existe é
+# guardado, o que não existe não trava a operação.
+for previous in compose.yaml source-manifest.json provision.py validate.py; do
+  if [ -f "$CFG/$previous" ]; then
+    cp -p "$CFG/$previous" "$backup/"
+  fi
+done
 echo "reversão da release: $backup"
 
 cd "$APP"
@@ -50,8 +60,20 @@ echo "--- build da imagem ---"
 docker build --network=host -t "$IMAGE" .
 
 echo "--- manifesto da fonte ---"
-python3 "$(dirname "$0")/write-manifest.py" \
-  --commit "$COMMIT" --version "$VERSION" --image "$IMAGE" --files "$FILES"
+# As ferramentas correm de dentro da árvore publicada: o release usa o que
+# foi publicado, e não uma cópia parada no /tmp.
+manifest_args=(--commit "$COMMIT" --version "$VERSION" --image "$IMAGE" --files "$FILES")
+if [ -n "$DIGESTS" ]; then
+  manifest_args+=(--digests "$DIGESTS")
+fi
+python3 "$OPS/write-manifest.py" "${manifest_args[@]}"
+
+echo "--- instalador do provisionador (verificado pelo manifesto) ---"
+# O provisionador viaja com a release, dentro da árvore verificada. É
+# instalado aqui, a partir dessa árvore, antes de correr: o release passa a
+# executar sempre a versão que foi publicada, e não a que ficou de uma
+# implantação anterior.
+python3 "$OPS/install-provision.py" --app "$APP" --cfg "$CFG"
 
 echo "--- provisionamento (verifica o manifesto e preserva as credenciais) ---"
 python3 "$CFG/provision.py"

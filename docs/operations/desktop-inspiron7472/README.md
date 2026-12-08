@@ -263,23 +263,37 @@ sobre o host; arquivos 0600 não isolam segredos de administradores do sistema.
 
 Todos os caminhos abaixo são relativos ao home de `abilidebob`:
 
-| Caminho                                           | Finalidade / controle                                   |
-| ------------------------------------------------- | ------------------------------------------------------- |
-| `~/.local/share/dentalmedic/`                     | Fonte copiada, Dockerfile e arquivos de execução        |
-| `~/.local/share/dentalmedic/data/mysql/`          | Banco persistente; gerenciado pelo container MySQL      |
-| `~/.local/share/dentalmedic/data/uploads/`        | Anexos; UID 1001, GID 1000, modo 2770                   |
-| `~/.local/share/dentalmedic/browser/`             | Perfil exclusivo do Chrome; diretório 0700              |
-| `~/.local/share/dentalmedic/backups/`             | Snapshots privados; diretório 0700                      |
-| `~/.config/dentalmedic/`                          | Configuração, manifesto, scripts e logs; diretório 0700 |
-| `~/.config/dentalmedic/compose.yaml`              | Compose específico da instalação; 0600                  |
-| `~/.config/dentalmedic/app.env`, `db.env`         | Segredos gerados no alvo; 0600; não versionar           |
-| `~/.local/bin/dentalmedic`                        | Wrapper operacional; 0755; encontrado no PATH           |
-| `~/.local/share/applications/dentalmedic.desktop` | Launcher; 0644                                          |
-| `~/.local/share/icons/hicolor/`                   | SVG e PNG de 16, 32, 48, 64, 128 e 256 px               |
+| Caminho                                           | Finalidade / controle                                     |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| `~/.local/share/dentalmedic/`                     | Fonte copiada, Dockerfile e arquivos de execução          |
+| `~/.local/share/dentalmedic/data/mysql/`          | Banco persistente; gerenciado pelo container MySQL        |
+| `~/.local/share/dentalmedic/data/uploads/`        | Anexos; UID 1001, GID 1000, modo 2770                     |
+| `~/.local/share/dentalmedic/browser/`             | Perfil exclusivo do Chrome; diretório 0700                |
+| `~/.local/share/dentalmedic/backups/`             | Snapshots privados; diretório 0700                        |
+| `~/.config/dentalmedic/`                          | Configuração, manifesto, scripts e logs; diretório 0700   |
+| `~/.config/dentalmedic/compose.yaml`              | Compose específico da instalação; 0600                    |
+| `~/.config/dentalmedic/app.env`, `db.env`         | Segredos gerados no alvo; 0600; não versionar             |
+| `~/.config/dentalmedic/provision.py`              | Instalador, instalado a partir da árvore verificada; 0700 |
+| `~/.local/bin/dentalmedic`                        | Wrapper operacional; 0755; encontrado no PATH             |
+| `~/.local/share/applications/dentalmedic.desktop` | Launcher; 0644                                            |
+| `~/.local/share/icons/hicolor/`                   | SVG e PNG de 16, 32, 48, 64, 128 e 256 px                 |
 
 O GID de uploads permite ao usuário do host executar backup. O ajuste foi limitado
 à raiz dedicada de uploads, sem `chown` recursivo em arquivos de pacientes ou no
 banco. O diretório pai `data/` permanece 0700.
+
+### O instalador e o ensaio de instalação limpa
+
+O provisionador é versionado em
+[`provision.py`](provision.py) e viaja com a release, dentro da árvore
+verificada. O [`install-provision.py`](install-provision.py) copia-o para
+`~/.config/dentalmedic/provision.py` — o destino só o recebe se o SHA-256
+coincidir com o que o manifesto regista, e a escrita é atómica. O
+[`test-provision.py`](test-provision.py) ensaia a instalação **do zero** num
+`HOME` descartável, sem tocar nesta instalação: prova que uma instalação
+limpa cria a configuração e regenera o ícone (o SVG e os seis PNG
+tematizados), que uma segunda passagem não muda nada, e que um ficheiro
+truncado é recusado em vez de ser registado como está.
 
 ## Execução realizada
 

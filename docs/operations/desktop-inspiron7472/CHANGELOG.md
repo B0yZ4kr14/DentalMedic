@@ -2,6 +2,52 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.41.0 — 2026-12-08
+
+O instalador passou a viajar com a release — e a instalação limpa ficou ensaiável.
+
+- **O que faltava:** o provisionador vivia só no alvo
+  (`~/.config/dentalmedic/provision.py`). O repositório trazia as ferramentas
+  de implantação — `release.sh`, `write-manifest.py`, o inventário, a
+  validação — mas não o instalador. Quem instalasse do zero a partir do
+  repositório ficaria sem provisionador; e o `release.sh` executava a cópia
+  que tivesse ficado de uma implantação anterior, que ninguém revê.
+- **O que mudou:** o provisionador está versionado em
+  [`provision.py`](provision.py), dentro da árvore verificada, e o
+  [`install-provision.py`](install-provision.py) instala-o a partir dessa
+  árvore. O destino só o recebe depois de o SHA-256 coincidir com o que o
+  manifesto regista, e a escrita é atómica: um ficheiro meio escrito nunca
+  aparece com o nome final. O `release.sh` instala-o antes de o executar, e
+  passa a correr as ferramentas de dentro da árvore publicada.
+- **Truncamento:** o manifesto passa a poder ser escrito a partir dos digest
+  calculados na máquina onde a release foi publicada. Sem eles, o manifesto
+  regista o que chegou ao alvo — e um ficheiro truncado fica registado como
+  está, sem que nada se queixe. Com eles, a escreve pára antes de
+  provisionar. É a lacuna que a escrita atómica sozinha não fechava: um
+  ficheiro truncado _é_ um ficheiro completo, apenas mais curto.
+- **O provisionador endurecido:** escrita atómica e durável (o conteúdo é
+  escrito num ficheiro temporário no mesmo directório, descarregado para o
+  disco, e só então renomeado), um lock próprio que serializa dois
+  provisionamentos em simultâneo, e erros legíveis em vez de tracebacks —
+  manifesto em falta, ícone em falta, `docker` indisponível. O conteúdo do
+  `compose.yaml`, do comando e da entrada do menu **não mudou**: a
+  instalação viva não gera ruído com esta versão.
+- **Ensaio de instalação limpa:** o provisionador é relocatable — tudo é
+  resolvido a partir do directório home — o que permite correr a instalação
+  do zero num `HOME` descartável, com a árvore copiada e o manifesto escrito
+  como numa release. [`test-provision.py`](test-provision.py) prova que a
+  instalação limpa cria as credenciais, a configuração e o ícone (o SVG e os
+  seis PNG, cada um com o tamanho que diz ter); que uma segunda passagem não
+  muda nada; que um ficheiro truncado é recusado e um provisionador truncado
+  não substitui o que está em vigor; e que o `HOME` real fica intacto.
+- **Medido:** 37 verificações passam na estação de suporte. O ensaio não é
+  vácuo: com a rasterização do ícone desligada, o mesmo ensaio falha
+  exatamente nos seis passos do PNG.
+- **O backup da release** passou a tolerar a ausência de ficheiros: numa
+  instalação limpa não há `compose.yaml`, nem manifesto, nem provisionador
+  anteriores para reverter, e a operação de reverter deixava de ser
+  executável.
+
 ## 1.40.0 — 2026-12-08
 
 O ícone passou a ser regenerado pela instalação, e não copiado à mão.
