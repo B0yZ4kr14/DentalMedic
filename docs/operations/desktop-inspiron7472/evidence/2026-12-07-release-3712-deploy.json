@@ -186,6 +186,9 @@
     "lint": "eslint over the repo — 0 errors, 211 warnings (the same warnings as before)",
     "format": "prettier --check over the repo — every file matches",
     "tests": "vitest — 252 files, 4944 tests, all passed",
-    "the_new_module": "the size ceiling has its own test: it lowers, it never raises, and a value that is not a usable size leaves the limit alone"
+    "the_new_module": "the size ceiling has its own test: it lowers, it never raises, and a value that is not a usable size leaves the limit alone",
+    "the_ci_remote": "blocked — the account is locked for billing (ticket #5107026), so the GitHub jobs never start: every run on this repository fails in three to five seconds with 'The job was not started because your account is locked due to a billing issue.' That is the owner's to settle, in Settings → Billing & Licensing → Payment information.",
+    "the_ci_local": "the local equivalent of the remote workflow was run step by step (docs/operations/desktop-inspiron7472/ci-local.sh): npm ci, the Prisma client, the type check, the lint, the format check, vitest with coverage and the production build — every step passed, the same commands and the same order as the workflow",
+    "the_e2e_local": "the Playwright suite was run against a migrated and seeded database, with the production build served and chromium only, exactly as the E2E workflow does: 477 passed, 3 skipped, 0 failed, in 4.5 minutes"
   }
 }

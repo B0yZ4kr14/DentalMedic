@@ -35,6 +35,11 @@ alteração de esquema e sem migração de dados.
   a comparação da própria implantação não mostra diferença nenhuma.
 - **A aplicação está saudável:** `validate.py` passa em todas as verificações,
   o `dentalmedic status` sai com código 0, e a imagem em execução é a nova.
+- **A CI remota continua bloqueada pela facturação da conta** (ticket
+  #5107026): os jobs do GitHub nem sequer arrancam. Em contrapartida, a
+  **CI local** — `ci-local.sh`, que repete o workflow remoto passo a passo —
+  passou todos os passos, e a **suite E2E** correu aqui com a base migrada e
+  semeada: **477 aprovados, 3 ignorados, 0 falhados**.
 - Evidência:
   [2026-12-07-release-3712-deploy.json](evidence/2026-12-07-release-3712-deploy.json).
 
