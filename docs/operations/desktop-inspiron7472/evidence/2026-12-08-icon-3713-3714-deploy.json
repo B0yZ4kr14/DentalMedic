@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-08",
+  "release": {
+    "version": "3.7.14",
+    "tags": ["v3.7.13", "v3.7.14"],
+    "commits": {
+      "v3.7.13": "a407697a1391de7c3ab2ba89741ed12c7ab063f6",
+      "v3.7.14": "6bfae916d37cdec7c555ff3e15e4d073c4003d9c"
+    },
+    "images": ["dentalmedic-local:source-a407697a1391", "dentalmedic-local:source-6bfae916d37c"]
+  },
+  "schema_change": false,
+  "data_migration": false,
+  "scope": "The icon of the installation. A tooth, in blue, with a light source: the old one was a white shape on a flat tile — a silhouette with no volume. The new one is drawn once as vector and rasterised from that single source, for the browser and for the desktop. Two releases, because the second one fixes what the first one exposed: the icon was installed but the proxy was sending the browser's request for it to the sign-in page, so nobody without a session ever saw it.",
+  "the_icon": {
+    "source": "app/icon.svg — the only icon in the repository, and the one Next.js serves as the app icon and the favicon",
+    "shape": "a molar seen from the front: wide crown, two roots, drawn as a half and mirrored so the silhouette is exactly symmetric",
+    "volume": "the fill runs from a lit upper left to a deep lower right; a specular sheen sits on the crown, a rim light down the right edge, occlusion where the roots meet, and a soft contact shadow on the tile",
+    "colours": "tile #FFFFFF to #C6DCFA; tooth #9BD3FB to #123296, with #E4F2FF on the rim and #05205A in the shade",
+    "how_it_was_drawn": "four silhouettes were drawn side by side and compared at size before the final one was chosen; the proportions were corrected by looking at the rendering, not by guessing the coordinates",
+    "rasterised_with": "rsvg-convert, from that single vector source"
+  },
+  "the_surfaces": {
+    "browser": "the favicon is the router metadata at /icon.svg; the served file is byte for byte the drawing in the repository (md5 5e98ac1a2e3850779d98b6135215e858, 2955 bytes, image/svg+xml, HTTP 200)",
+    "desktop": {
+      "path": "~/.local/share/icons/hicolor/",
+      "files": [
+        "scalable/apps/dentalmedic.svg",
+        "16x16/apps/dentalmedic.png",
+        "32x32/apps/dentalmedic.png",
+        "48x48/apps/dentalmedic.png",
+        "64x64/apps/dentalmedic.png",
+        "128x128/apps/dentalmedic.png",
+        "256x256/apps/dentalmedic.png"
+      ],
+      "previous_kept": "each replaced file was kept next to the new one with the .bak.<timestamp> suffix",
+      "caches": "gtk-update-icon-cache rebuilt the theme cache (460 bytes) and update-desktop-database refreshed the applications database; the theme cache now resolves the name dentalmedic"
+    }
+  },
+  "the_favicon_defect": {
+    "what_it_was": "the proxy redirected the icon request to /login, so the sign-in page — the first thing anyone sees, and the patient portal with it — showed no icon at all",
+    "why_it_was_not_asked_for": "it was not: the request was to replace the icon, and the icon was not reaching the browser. The exclusion is one entry in the matcher, next to the probes that were already excluded for the same kind of reason — a static file of the installation, asked for before there is a session.",
+    "the_change": "proxy.ts: the matcher excludes icon.svg; tests/unit/proxy.test.ts asserts the exclusion and that /login and /dashboard are still matched"
+  },
+  "the_snapshot": {
+    "taken": "before each of the two deployments, as a command of its own",
+    "snapshots": ["snapshot.bak.20261208-004120", "snapshot.bak.20261208-004905"],
+    "verified": "five of five files in each: database.sql, uploads.tar.gz, config.tar.gz, source.tar.gz, desktop.tar.gz"
+  },
+  "the_manifest": {
+    "files": 987,
+    "verified": "Source verified: 987 files at a407697a1391de7db3a2793c7bde251dee76f0584 and at 6bfae916d37cdec7c555ff3e15e4d073c4003d9c"
+  },
+  "the_data": {
+    "before": "86 tables, 1820 records",
+    "after": "86 tables, 1820 records",
+    "difference": "+0 records",
+    "snapshot": "0 records to restore, with the statement that puts them back",
+    "clinic": "the demonstration clinic is untouched — the deployment changed an icon and a matcher, nothing else"
+  },
+  "the_health": {
+    "validate": "PASS — HTTP /login 200, HTTP /signup 200, mysql healthy, app healthy, loopback binding and unexposed database PASS",
+    "readiness": "{\"status\":\"ready\",\"checks\":{\"database\":\"ok\"}}",
+    "version_reported": "3.7.14 6bfae916d37cdec7c555ff3e15e4d073c4003d9c",
+    "binding": "127.0.0.1:3100 only, nothing exposed on the LAN"
+  },
+  "the_verification": {
+    "type_check": "pass",
+    "lint": "0 errors",
+    "format": "pass",
+    "tests": "4944 passed, 252 files, plus the new proxy test",
+    "visual": "the 256 px themed icon, the 192 px served favicon and the 16 px rendering were each looked at; the 16 px still reads as a tooth"
+  }
+}

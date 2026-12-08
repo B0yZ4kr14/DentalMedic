@@ -31,6 +31,7 @@ sistema, sem `sudo` e sem alterar os serviços DentalPin existentes.
 - [Evidência do deploy da 3.7.11, com os registos perdidos reparáveis por comando](evidence/2026-12-07-release-3711-deploy.json).
 - [Evidência da reescrita do historial, que removes a marca anterior do repositório](evidence/2026-12-07-history-rewrite.json), com o [mapa de SHAs](evidence/2026-12-07-history-rewrite-commit-map.txt).
 - [Evidência do deploy da 3.7.12, com a varredura de configuração e código morto](evidence/2026-12-07-release-3712-deploy.json).
+- [Evidência do ícone: o dente azul com volume, do browser ao launcher do host (3.7.13 e 3.7.14)](evidence/2026-12-08-icon-3713-3714-deploy.json).
 - [Evidência da auditoria da assinatura do Copilot e da confirmação de que as Actions desligadas geram zero execuções](evidence/2026-12-08-copilot-subscription-audit.json).
 - [Medidor da facturação da conta, para comparar o antes e o depois do cancelamento](github-billing-check.py).
 - [O bloqueio de facturação que impede a CI remota de correr, com o diagnóstico e o caminho para o levantar](github-billing-block.md).

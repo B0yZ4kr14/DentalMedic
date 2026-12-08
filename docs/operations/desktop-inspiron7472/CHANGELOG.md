@@ -2,6 +2,36 @@
 
 Este histórico versiona a documentação operacional, não releases do DentalMedic.
 
+## 1.39.0 — 2026-12-08
+
+O ícone da instalação passou a ser um dente azul com volume — em duas releases,
+porque a segunda resolve o que a primeira expôs.
+
+- **O ícone foi desenhado uma vez e rasterizado dessa fonte única.** Um molar
+  de frente, coroa larga e duas raízes: o contorno foi desenhado como metade e
+  espelhado, para a silhueta ser exactamente simétrica. O volume vem do
+  gradiente que corre do alto-esquerdo iluminado para o baixo-direito
+  profundo, do especular na coroa, da luz de contorno na aresta direita, da
+  oclusão onde as raízes se encontram e da sombra de contacto sobre o azulejo.
+  Quatro silhuetas foram desenhadas lado a lado e comparadas ao tamanho antes
+  de se escolher a final — as proporções corrigiram-se olhando para o desenho
+  renderizado, não a adivinhar coordenadas.
+- **O ícone do host foi substituído nos sete ficheiros tematizados** — o SVG
+  escalável e os PNG de 16, 32, 48, 64, 128 e 256 px — com cópia de segurança
+  de cada ficheiro antigo, e os caches do GTK e das aplicações foram refeitos.
+- **O favicon chegou ao browser.** O proxy mandava o pedido do ícone para
+  `/login`, por isso a página de entrada — e o portal do paciente com ela —
+  não mostrava ícone nenhum. A rota do ícone passou a estar excluída do
+  matcher, ao lado das sondas que já lá estavam excluídas pelo mesmo motivo:
+  um ficheiro estático da instalação, pedido antes de haver sessão. É a única
+  alteração de código desta sequência, e tem teste.
+- **Duas implantações, com snapshot antes de cada uma** (verificado nos cinco
+  ficheiros), manifesto de 987 ficheiros confirmado, `validate.py` PASS e a
+  prontidão em `ready`.
+- **Os dados não se mexeram:** 86 tabelas e 1820 registos antes, 86 tabelas e
+  1820 registos depois, diferença zero, e o inventário do snapshot diz **0
+  registos a repor**.
+
 ## 1.38.0 — 2026-12-08
 
 A medição do antes e do depois do cancelamento ficou num script versionado,
