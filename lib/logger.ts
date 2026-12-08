@@ -32,8 +32,3 @@ export const logger = pino({
     remove: true,
   },
 })
-
-/** A child logger tagged with a module/component name. */
-export function childLogger(name: string) {
-  return logger.child({ name })
-}

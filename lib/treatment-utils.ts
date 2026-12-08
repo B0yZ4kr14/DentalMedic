@@ -1,7 +1,6 @@
 import {
   formatCurrency as baseFormatCurrency,
   formatDate as baseFormatDate,
-  formatDateTime as baseFormatDateTime,
 } from '@/lib/i18n/format'
 
 // Treatment status colors and labels
@@ -374,11 +373,6 @@ export function getToothType(toothNumber: number): 'molar' | 'premolar' | 'canin
 // Format date for display
 export function formatDate(date: Date | string, locale?: string): string {
   return baseFormatDate(date, { locale })
-}
-
-// Format date and time
-export function formatDateTime(date: Date | string, locale?: string): string {
-  return baseFormatDateTime(date, { locale, hour12: true })
 }
 
 // Calculate treatment plan progress percentage
